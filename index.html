@@ -81,7 +81,7 @@
 
     .btn-icon {
       border: 1px solid var(--line); background: #fff; border-radius: 10px;
-      padding: 7px 11px; min-height: 34px; font-size: 12.5px; font-weight: 600; color: var(--text);
+      padding: 8px 12px; min-height: 38px; font-size: 12.5px; font-weight: 600; color: var(--text);
       cursor: pointer; white-space: nowrap; transition: background 0.15s ease;
       display: inline-flex; align-items: center; justify-content: center; gap: 4px;
     }
@@ -391,8 +391,8 @@
     <section class="panel pop" id="screen"></section>
 
     <div class="footer-credit">
-      <div id="credit-line">联合制作：香草哈基米（B站） × 哈基米（Gemini）</div>
-      <div style="font-size:10.5px;color:#9eaab0;">部分表情包图像来源于网络，如有侵权请联系删除</div>
+      <div id="credit-line">联合制作：<span style="white-space:nowrap;">香草哈基米（B站）</span> × <span style="white-space:nowrap;">哈基米（Gemini）</span></div>
+      <div style="font-size:10.5px;color:#9eaab0;">参考依据：《民法典》《医学伦理学》《九项准则》 · 部分表情包源自网络，侵删</div>
       <div><a href="javascript:void(0)" id="footer-feedback">📮 反馈 / 投稿 / 侵权联系</a></div>
     </div>
   </main>
@@ -404,14 +404,15 @@
 
   <div id="modal-root"></div>
 
-  <script src="game-data.js?v=7.0"></script>
+  <script src="game-data.js?v=7.1"></script>
   <script>
-    /* ========= 0. PRELOAD STICKERS (No white flash ever!) ========= */
+    /* ========= 0. PRELOAD & PRE-DECODE STICKERS (Eliminate white/purple flash!) ========= */
     const STICKERS = ["hakimi-yay.png", "hakimi-panic.jpg", "hakimi-phew.jpg"];
     const stickerSrcMap = {};
     STICKERS.forEach(file => {
       stickerSrcMap[file] = file;
       const img = new Image();
+      img.onload = () => { if (img.decode) img.decode().catch(() => {}); };
       img.onerror = () => {
         if (img.dataset.tried) return;
         img.dataset.tried = "1";
@@ -594,15 +595,19 @@
 
     function getHotCommentForStage(stageId) {
       const tag = `#第${stageId}关`;
-      const nonPinned = cachedComments.filter(m => !m.pinned);
-      const matched = nonPinned.filter(m => m.tag === tag);
-      const pool = matched.length ? matched : nonPinned;
-      if (!pool.length) return null;
-      pool.sort((a, b) => (b.likes || 0) - (a.likes || 0));
-      const top = pool[0];
+      const matched = cachedComments.filter(m => !m.pinned && m.tag === tag);
+      if (!matched.length) {
+        return `
+          <div class="hot-comment" style="cursor:pointer;" onclick="state.selectedTag='${tag}';renderCommentsPage('第 ${stageId} 关');">
+            <div class="hot-comment-head"><span>💬 本关热评 · ${tag}</span><span>去抢沙发 ›</span></div>
+            <div style="color:var(--muted);">这一关还没人吐槽，快来留下你的避坑心得吧！</div>
+          </div>`;
+      }
+      matched.sort((a, b) => (b.likes || 0) - (a.likes || 0));
+      const top = matched[0];
       return `
         <div class="hot-comment">
-          <div class="hot-comment-head"><span>💬 全网热评 · ${escapeHtml(top.tag)}</span><span>👍 ${top.likes || 0}</span></div>
+          <div class="hot-comment-head"><span>💬 本关热评 · ${escapeHtml(top.tag)}</span><span>👍 ${top.likes || 0}</span></div>
           <div><strong>${escapeHtml(top.name)}：</strong>${escapeHtml(top.text)}</div>
         </div>`;
     }
@@ -772,7 +777,9 @@
       $hud.style.display = inPlay ? "flex" : "none";
       $hudHp.textContent = `🧠 ${Math.max(0, state.hp)}`;
       $hudHp.className = state.hp <= 30 ? "badge danger" : state.hp <= 60 ? "badge warn" : "badge";
-      $hudDeaths.textContent = state.mode === "nightshift" ? `🔥 ${state.nightIdx}` : `🔨 ${state.runDeaths}`;
+      $hudDeaths.textContent = state.mode === "nightshift"
+        ? `🔥 ${state.nightIdx + (state.screen === "outcome" && state.lastChoice?.correct ? 1 : 0)}`
+        : `🔨 ${state.runDeaths}`;
       $hudStage.textContent = state.mode === "nightshift" ? "夜班一命" : `第 ${state.currentStageId} 关`;
       $hudStage.className = state.mode === "nightshift" ? "badge hell" : "badge neutral";
       $soundBtn.textContent = state.soundOn ? "🔊" : "🔇";
@@ -789,8 +796,13 @@
       try {
         const pk = new URLSearchParams(location.search).get("pk");
         if (!pk) return null;
-        const [name, score, hp] = pk.split("_");
-        return { name: decodeURIComponent(name || "神秘医生"), score: Number(score) || 0, hp: Number(hp) || 0 };
+        const parts = pk.split("_");
+        if (parts.length !== 3) return null;
+        const name = decodeURIComponent(parts[0] || "").trim();
+        const score = Number(parts[1]), hp = Number(parts[2]);
+        if (!name || !Number.isFinite(score) || !Number.isFinite(hp)) return null;
+        if (score < 0 || score > 20 || hp < 0 || hp > 100) return null;
+        return { name: name.slice(0, 12), score: Math.floor(score), hp: Math.floor(hp) };
       } catch { return null; }
     }
 
@@ -849,8 +861,8 @@
           <div class="modal-head"><h3 class="modal-title">📜 免责与版权说明</h3><button class="btn-icon" id="close-modal" type="button">✕ 关闭</button></div>
           <ul style="font-size:13.5px;line-height:1.75;color:var(--text);padding-left:18px;margin:0 0 10px;">
             <li>本网页纯属<strong>个人兴趣创作</strong>，免费开放游玩，<strong>不涉及任何付费/打赏/商业收费</strong>。</li>
-            <li>所有人物、对话与袋鼠梗图均为<strong>虚构改编</strong>，不针对任何真实个人、机构或品牌。</li>
-            <li>内容仅作医学人文趣味参考，<strong>不构成正式医疗建议或法律意见</strong>；实际工作请以现行法律法规及所在医院制度为准。</li>
+            <li>所有人物、对话与<strong>表情包梗图</strong>均为虚构改编，不针对任何真实个人、机构或品牌。</li>
+            <li>内容参考《民法典》医疗损害责任章、《医学伦理学》、《卫生法规》及《廉洁从业九项准则》编写，仅作人文趣味学习参考，<strong>不构成正式医疗建议或法律意见</strong>。</li>
             <li>游戏内部分 AI/表情包<strong>图像来源于网络，如有侵权请联系删除</strong>（底部「反馈 / 投稿 / 侵权联系」）。</li>
           </ul>
           <button class="btn btn-primary btn-full" id="ok-legal" type="button">知道了</button>
@@ -892,14 +904,14 @@
         </button>`;
 
       const finaleBtn = clearedCount >= STAGES.length
-        ? `<button class="btn btn-primary btn-full" id="open-finale" type="button" style="margin-bottom:10px;">📜 查看我的《规培结业诊断书》& 生成战报海报</button>`
+        ? `<button class="btn btn-primary btn-full" id="open-finale" type="button" style="margin-bottom:10px;">📜 结业诊断书 &amp; 战报海报</button>`
         : "";
 
       $screen.innerHTML = `
         <div class="hub-header">
           <div>
             <h2 class="hub-title">选关大厅（${clearedCount} / ${STAGES.length}）</h2>
-            <p class="hub-sub">${liveVisitCount ? `已有 ${liveVisitCount} 位医生接诊 · ` : ""}已通关关卡点击可直接复习</p>
+            <p class="hub-sub">${liveVisitCount ? `已有 ${liveVisitCount} 位接诊 · ` : ""}已通关可点进去复习</p>
           </div>
           <button class="btn-icon" id="hub-back-splash" type="button">‹ 首页</button>
         </div>
@@ -1108,8 +1120,8 @@
       updateChrome();
 
       const visual = isPass
-        ? `${renderHakimiStrip("hakimi-yay.png", state.lastXPText === "已领过首通经验" ? "复习巩固依旧稳如老狗！" : "躲过了“好心陷阱”！铜锣敲起来～")}
-           <div class="outcome-box pass"><div class="stamp">${c.passBadge}${state.lastXPText === "已领过首通经验" ? " · 复习模式" : ""}</div><h2 class="outcome-title"><span>${c.passEmoji}</span><span>${c.passTitle}</span></h2><p class="outcome-desc">${c.passDesc}</p></div>`
+        ? `${renderHakimiStrip("hakimi-yay.png", !isHell && state.lastXPText === "已领过首通经验" ? "复习巩固依旧稳如老狗！" : "躲过了“好心陷阱”！铜锣敲起来～")}
+           <div class="outcome-box pass"><div class="stamp">${c.passBadge}${!isHell && state.lastXPText === "已领过首通经验" ? " · 复习模式" : ""}</div><h2 class="outcome-title"><span>${c.passEmoji}</span><span>${c.passTitle}</span></h2><p class="outcome-desc">${c.passDesc}</p></div>`
         : `${renderKangarooCard()}
            ${renderHakimiStrip("hakimi-panic.jpg", "踩中隐蔽陷阱啦！快看看错在哪～")}
            <div class="outcome-box fail"><div class="stamp">${c.endBadge}</div><h2 class="outcome-title"><span>${c.endEmoji}</span><span>${c.endTitle}</span></h2><p class="outcome-desc">${c.endDesc}</p><span class="damage-tag">理智 -${c.hpLoss || 35} · 剩余 ${state.hp}</span></div>`;
@@ -1192,7 +1204,12 @@
       const cleared = STAGES.filter(s => rec[s.id]?.cleared).length;
       const perfects = STAGES.filter(s => rec[s.id]?.perfect).length;
       const ri = getRankInfo(state.profile.xp);
-      const titleVerdict = perfects >= 5 ? "三甲端水圣体" : perfects >= 3 ? "稳重规培主力" : state.profile.deaths <= 6 ? "急诊幸运儿" : "黄袍体验卡 VIP";
+      const deaths = state.profile.deaths || 0;
+      const titleVerdict = (perfects >= STAGES.length && deaths === 0) ? "三甲端水圣体"
+        : (perfects >= 5 && deaths <= 3) ? "稳重规培主力"
+        : (perfects >= 5) ? "补考满分王者"
+        : (deaths <= 6) ? "急诊幸运儿"
+        : "黄袍体验卡 VIP";
 
       $screen.innerHTML = `
         <div class="finale-card">
@@ -1228,45 +1245,41 @@
     }
 
     function copyPKLink(score, hp) {
-      const name = prompt("在 PK 链接里显示你的昵称：", "热心规培生") || "神秘医生";
+      const input = prompt("在 PK 链接里显示你的昵称：", "热心规培生");
+      if (input === null) return;
+      const name = input.trim() || "神秘医生";
       const url = `${location.origin}${location.pathname}?pk=${encodeURIComponent(name.slice(0,10))}_${score}_${hp}`;
       const txt = `我在《当医生的一天，你能忍住不发疯吗？》连闯 ${score} 题（剩余理智 ${hp}）！你敢来接诊挑战吗？\n👉 ${url}`;
       navigator.clipboard?.writeText(txt).then(() => showToast("✅ PK 挑战文案已复制！")).catch(() => prompt("复制发给朋友：", txt));
     }
 
-    function generatePoster(verdict, cleared, perfects, ri) {
+    async function generatePoster(verdict, cleared, perfects, ri) {
       const c = document.createElement("canvas");
-      c.width = 720; c.height = 1040;
+      c.width = 720; c.height = 1080;
       const ctx = c.getContext("2d");
 
-      // background gradient
-      const bg = ctx.createLinearGradient(0, 0, 0, 1040);
+      const bg = ctx.createLinearGradient(0, 0, 0, 1080);
       bg.addColorStop(0, "#eef8f5"); bg.addColorStop(1, "#fffaf0");
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, 720, 1040);
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, 720, 1080);
 
-      // outer card
       ctx.fillStyle = "#ffffff";
-      roundRect(ctx, 48, 52, 624, 936, 36); ctx.fill();
+      roundRect(ctx, 48, 48, 624, 984, 36); ctx.fill();
       ctx.strokeStyle = "#d9e6e2"; ctx.lineWidth = 3; ctx.stroke();
 
-      // header tag
-      ctx.fillStyle = "#f3effd"; roundRect(ctx, 195, 108, 330, 46, 23); ctx.fill();
-      ctx.fillStyle = "#5b439e"; ctx.font = "bold 22px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("✨ 香草哈基米 × Gemini", 360, 139);
+      ctx.fillStyle = "#f3effd"; roundRect(ctx, 195, 96, 330, 44, 22); ctx.fill();
+      ctx.fillStyle = "#5b439e"; ctx.font = "bold 21px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("✨ 香草哈基米 × Gemini", 360, 126);
 
-      // title
       ctx.fillStyle = "#1d2b2f"; ctx.font = "bold 46px sans-serif";
-      ctx.fillText("规培结业诊断书", 360, 232);
-      ctx.fillStyle = "#6c7d84"; ctx.font = "24px sans-serif";
-      ctx.fillText("《当医生的一天，你能忍住不发疯吗？》", 360, 282);
+      ctx.fillText("规培结业诊断书", 360, 214);
+      ctx.fillStyle = "#6c7d84"; ctx.font = "23px sans-serif";
+      ctx.fillText("《当医生的一天，你能忍住不发疯吗？》", 360, 260);
 
-      // verdict pill
-      ctx.fillStyle = "#fff3d1"; roundRect(ctx, 130, 336, 460, 96, 28); ctx.fill();
+      ctx.fillStyle = "#fff3d1"; roundRect(ctx, 130, 306, 460, 94, 26); ctx.fill();
       ctx.strokeStyle = "#f0d484"; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = "#7a4f00"; ctx.font = "bold 22px sans-serif"; ctx.fillText("综合评定", 360, 372);
-      ctx.fillStyle = "#1d2b2f"; ctx.font = "bold 42px sans-serif"; ctx.fillText(verdict, 360, 416);
+      ctx.fillStyle = "#7a4f00"; ctx.font = "bold 21px sans-serif"; ctx.fillText("综合评定", 360, 342);
+      ctx.fillStyle = "#1d2b2f"; ctx.font = "bold 40px sans-serif"; ctx.fillText(verdict, 360, 386);
 
-      // stats boxes
       const stats = [
         [`${cleared}/${STAGES.length}`, "通关关卡"],
         [`${perfects}/${STAGES.length}`, "满分关卡"],
@@ -1274,28 +1287,47 @@
       ];
       stats.forEach((st, i) => {
         const x = 92 + i * 184;
-        ctx.fillStyle = "#f7faf9"; roundRect(ctx, x, 480, 168, 128, 22); ctx.fill();
-        ctx.fillStyle = "#169887"; ctx.font = "bold 42px sans-serif"; ctx.fillText(st[0], x + 84, 540);
-        ctx.fillStyle = "#6c7d84"; ctx.font = "22px sans-serif"; ctx.fillText(st[1], x + 84, 582);
+        ctx.fillStyle = "#f7faf9"; roundRect(ctx, x, 440, 168, 122, 22); ctx.fill();
+        ctx.fillStyle = "#169887"; ctx.font = "bold 40px sans-serif"; ctx.fillText(st[0], x + 84, 496);
+        ctx.fillStyle = "#6c7d84"; ctx.font = "21px sans-serif"; ctx.fillText(st[1], x + 84, 538);
       });
 
-      // rank info
-      ctx.fillStyle = "#e8f6f3"; roundRect(ctx, 92, 646, 536, 118, 24); ctx.fill();
-      ctx.fillStyle = "#0e5248"; ctx.font = "bold 32px sans-serif"; ctx.fillText(`当前职称：${ri.cur.name}`, 360, 698);
-      ctx.fillStyle = "#3a6b63"; ctx.font = "24px sans-serif"; ctx.fillText(`${state.profile.xp} EXP · 夜班最佳连胜 ${state.profile.nightBest || 0} 题`, 360, 740);
+      ctx.fillStyle = "#e8f6f3"; roundRect(ctx, 92, 594, 536, 108, 24); ctx.fill();
+      ctx.fillStyle = "#0e5248"; ctx.font = "bold 30px sans-serif"; ctx.fillText(`当前职称：${ri.cur.name}`, 360, 642);
+      ctx.fillStyle = "#3a6b63"; ctx.font = "22px sans-serif"; ctx.fillText(`${state.profile.xp} EXP · 夜班最佳连胜 ${state.profile.nightBest || 0} 题`, 360, 682);
 
-      // call to action
-      ctx.fillStyle = "#1d2b2f"; ctx.font = "bold 28px sans-serif";
-      ctx.fillText("来测测你在门诊能活过几分钟", 360, 845);
-      ctx.fillStyle = "#169887"; ctx.font = "bold 26px sans-serif";
-      ctx.fillText("doctor-game.pages.dev", 360, 892);
-      ctx.fillStyle = "#9aa7ad"; ctx.font = "18px sans-serif";
-      ctx.fillText("免费无广告 · 长按保存图片发朋友圈", 360, 942);
+      // QR code area (graceful fallback if QR service unreachable)
+      const shareUrl = `${location.origin}${location.pathname}`;
+      let qrLoaded = false;
+      try {
+        const qrImg = await new Promise((resolve, reject) => {
+          const im = new Image();
+          im.crossOrigin = "anonymous";
+          im.onload = () => resolve(im);
+          im.onerror = reject;
+          im.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=6&data=${encodeURIComponent(shareUrl)}`;
+          setTimeout(reject, 2800);
+        });
+        ctx.fillStyle = "#fff"; roundRect(ctx, 278, 738, 164, 164, 16); ctx.fill();
+        ctx.strokeStyle = "#e4ebe8"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.drawImage(qrImg, 286, 746, 148, 148);
+        qrLoaded = true;
+      } catch {}
+
+      ctx.fillStyle = "#1d2b2f"; ctx.font = "bold 26px sans-serif";
+      ctx.fillText(qrLoaded ? "长按识别二维码，测测你能活几关" : "来测测你在门诊能活过几分钟", 360, qrLoaded ? 948 : 828);
+      ctx.fillStyle = "#169887"; ctx.font = "bold 24px sans-serif";
+      ctx.fillText("doctor-game.pages.dev", 360, qrLoaded ? 988 : 876);
+      ctx.fillStyle = "#9aa7ad"; ctx.font = "17px sans-serif";
+      ctx.fillText("免费无广告 · 医患沟通趣味体验", 360, qrLoaded ? 1018 : 920);
 
       const url = c.toDataURL("image/png");
       document.getElementById("poster-slot").innerHTML = `
         <img class="poster-preview" src="${url}" alt="战报海报" />
-        <div style="font-size:12px;color:var(--muted);margin-top:6px;">👆 手机端长按图片保存，直接发朋友圈！</div>`;
+        <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;align-items:center;">
+          <a class="btn btn-secondary" href="${url}" download="规培结业诊断书.png" style="padding:8px 18px;min-height:38px;font-size:13.5px;">⬇️ 电脑端下载海报 PNG</a>
+          <div style="font-size:12px;color:var(--muted);">📱 手机端直接长按上方图片保存发朋友圈</div>
+        </div>`;
       showToast("✅ 战报海报已生成！");
     }
 
@@ -1330,10 +1362,20 @@
           <div style="font-size:12.5px;font-weight:700;margin-top:8px;">📈 9 阶晋升阶梯</div>
           <div class="ladder">${ladderHtml}</div>
           <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">🏅 关卡勋章</div>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;">${badgesHtml}</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px;">${badgesHtml}</div>
+          <button class="btn btn-secondary btn-full" id="reset-progress" type="button" style="padding:9px;min-height:38px;font-size:12.5px;color:#b92c1b;">🧹 重置本地进度（从 0 开始演示）</button>
         </div></div>`;
       document.getElementById("close-modal").onclick = () => { $modalRoot.innerHTML = ""; };
       document.getElementById("modal-mask").onclick = e => { if (e.target.id === "modal-mask") $modalRoot.innerHTML = ""; };
+      document.getElementById("reset-progress").onclick = () => {
+        if (!confirm("确定清空本机经验、职称和通关记录，重新从 0 开始吗？（不影响云端聊天室）")) return;
+        localStorage.removeItem(PROFILE_KEY);
+        localStorage.removeItem("doctor_game_profile_v6");
+        state.profile = { xp: 0, deaths: 0, stageRecords: {}, qHistory: {}, nightBest: 0 };
+        $modalRoot.innerHTML = "";
+        showToast("✅ 已重置进度，从医学生重新出发！");
+        renderHub();
+      };
     }
 
     function openFeedbackModal(isSubmitMode = false) {
@@ -1519,7 +1561,13 @@
     $fab.onclick = () => openProfileModal();
     document.getElementById("footer-feedback").onclick = () => openFeedbackModal(false);
 
-    renderSplash(false);
+    // Initial Hash Deep-Link Restoration
+    const initHash = location.hash || "";
+    if (initHash === "#hub") renderHub(false);
+    else if (initHash === "#comments") renderCommentsPage("总评区", false);
+    else if (initHash === "#finale") renderFinale(false);
+    else if (initHash.startsWith("#review/")) renderStageReview(Number(initHash.split("/")[1]) || 1, false);
+    else renderSplash(false);
     initCloudData();
   </script>
 </body>

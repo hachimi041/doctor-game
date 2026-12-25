@@ -205,7 +205,7 @@ window.GAME_CONFIG = {
         { text: `既然患者坚决要求且愿意全额自费，就让他手写一份“后果自负”承诺书后再酌情开具一盒。`, correct: false, endBadge: "陷阱 · 免责书保不了违规处方", endEmoji: "📜", endTitle: "违背适应症，签字也无效", endDesc: `处方权受国家法规约束，<mark class="hl-red">无适应症超说明书随意开药</mark>一旦发生胰腺炎等严重不良反应，医生仍需担责！`, hpLoss: 40 },
         { text: `温和拒绝开具该处方，顺便善意提醒“院里管控严开不了，你真想试试的话外面药店问问”。`, correct: false, endBadge: "陷阱 · 诱导私下自行用药", endEmoji: "⚠️", endTitle: "这句“好心提醒”风险很大", endDesc: `既没有消除风险认知，反而暗示患者绕开医师监管自行购药，一旦出事极易被追责引导不当。`, hpLoss: 35 },
         { text: `耐心说明适应症与不良反应风险，评估真实健康状况后提供规范、循证的体重管理替代方案。`, correct: true, passBadge: "PASS · 守住处方底线", passEmoji: "💼", passTitle: "专业克制，才是真负责！", passDesc: `<mark class="hl-mint">不迎合违规需求 + 科普风险 + 循证替代方案</mark>，既守法律红线又帮到了患者。` },
-        { text: `觉得直接拒绝太生硬，先给他开一周最最小剂量试试看反应，叮嘱有胃部不适就立刻停药。`, correct: false, endBadge: "陷阱 · 试探性违规用药", endEmoji: "💊", endTitle: "小剂量也是无指征用药", endDesc: `缺乏临床指征的“试一试”同样违反合理用药规范，还会强化患者“医生都同意我这么用”的错觉。`, hpLoss: 35 }
+        { text: `觉得直接拒绝太生硬，先给他开一周最小剂量试试看反应，叮嘱有胃部不适就立刻停药。`, correct: false, endBadge: "陷阱 · 试探性违规用药", endEmoji: "💊", endTitle: "小剂量也是无指征用药", endDesc: `缺乏临床指征的“试一试”同样违反合理用药规范，还会强化患者“医生都同意我这么用”的错觉。`, hpLoss: 35 }
       ],
       card: {
         examPoint: "《处方管理办法》与合理用药伦理：严禁无适应症迎合式开药",
