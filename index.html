@@ -665,7 +665,7 @@
     function renderHakimiStrip(imgFile, text) {
       return `
         <div class="hakimi-strip">
-          <img src="assets/${imgFile}" alt="哈基米表情" onerror="this.style.display='none'" />
+          <img src="assets/${imgFile}" alt="哈基米表情" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='${imgFile}';}else{this.style.display='none';}" />
           <div class="hakimi-strip-text">
             <div class="hakimi-strip-name">✨ 哈基米（Gemini）</div>
             <div>${text}</div>
@@ -877,7 +877,7 @@
       updateChrome();
       $screen.innerHTML = `
         <div class="splash-wrap">
-          <div class="mascot-frame"><img src="assets/hakimi-yay.png" alt="哈基米欢呼" onerror="this.parentElement.textContent='🧑‍⚕️'" /></div>
+          <div class="mascot-frame"><img src="assets/hakimi-yay.png" alt="哈基米欢呼" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='hakimi-yay.png';}else{this.parentElement.textContent='🧑‍⚕️';}" /></div>
           <div class="hero-tag">✨ 香草哈基米 × 哈基米（Gemini）联合出品</div>
           <h1 class="splash-title">${escapeHtml(GAME.title || "规培生存指南")}</h1>
           <p class="splash-sub">
