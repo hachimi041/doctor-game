@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>当医生的一天，你能忍住不发疯吗？</title>
-  <link rel="preload" as="image" href="hakimi-yay.png" />
+  <link rel="preload" as="image" href="hakimi-yay.jpg" />
   <link rel="preload" as="image" href="hakimi-panic.jpg" />
   <link rel="preload" as="image" href="hakimi-phew.jpg" />
   <style>
@@ -392,7 +392,7 @@
 
     <div class="footer-credit">
       <div id="credit-line">联合制作：<span style="white-space:nowrap;">香草哈基米（B站）</span> × <span style="white-space:nowrap;">哈基米（Gemini）</span></div>
-      <div style="font-size:10.5px;color:#9eaab0;">参考依据：《民法典》《医学伦理学》《九项准则》 · 部分表情包源自网络，侵删</div>
+      <div style="font-size:10.5px;color:#9eaab0;">参考依据：《民法典》《医学伦理学》《九项准则》 · 角色设定参考：ZipZipPipe（表情包为 AI 重绘二创）</div>
       <div><a href="javascript:void(0)" id="footer-feedback">📮 反馈 / 投稿 / 侵权联系</a></div>
     </div>
   </main>
@@ -404,10 +404,10 @@
 
   <div id="modal-root"></div>
 
-  <script src="game-data.js?v=7.1"></script>
+  <script src="game-data.js?v=7.2"></script>
   <script>
     /* ========= 0. PRELOAD & PRE-DECODE STICKERS (Eliminate white/purple flash!) ========= */
-    const STICKERS = ["hakimi-yay.png", "hakimi-panic.jpg", "hakimi-phew.jpg"];
+    const STICKERS = ["hakimi-yay.jpg", "hakimi-panic.jpg", "hakimi-phew.jpg"];
     const stickerSrcMap = {};
     STICKERS.forEach(file => {
       stickerSrcMap[file] = file;
@@ -431,7 +431,7 @@
       contact: {
         bilibili: "B站搜索：香草哈基米",
         email: "xiangcaohachimi@foxmail.com",
-        notice: "如发现内容不当、事实错误或涉及版权疑问，请通过以上方式联系，我们将尽快修改或删除。部分表情包图像来源于网络，如有侵权请联系删除。"
+        notice: "如发现内容不当、事实错误或涉及版权疑问，请通过以上方式联系，我们将尽快修改或删除。角色设定参考：ZipZipPipe，本站表情包为 Gemini AI 重绘二创。"
       },
       stages: [], questions: []
     };
@@ -830,7 +830,7 @@
           <button class="btn-icon" id="splash-sound" type="button">${state.soundOn ? "🔊 音效开" : "🔇 已静音"}</button>
         </div>
         <div class="splash-wrap">
-          <div class="mascot-frame"><img src="${stickerSrcMap["hakimi-yay.png"]}" alt="哈基米欢呼" onerror="this.parentElement.textContent='🧑‍⚕️'" /></div>
+          <div class="mascot-frame"><img src="${stickerSrcMap["hakimi-yay.jpg"]}" alt="哈基米欢呼" onerror="this.parentElement.textContent='🧑‍⚕️'" /></div>
           <div class="hero-tag">✨ 香草哈基米 × 哈基米（Gemini）</div>
           <h1 class="splash-title">${escapeHtml(GAME.title)}</h1>
           <p class="splash-sub">${escapeHtml(GAME.subtitle || "规培 / 医患沟通向 · 12 道临床两难陷阱")}</p>
@@ -863,7 +863,7 @@
             <li>本网页纯属<strong>个人兴趣创作</strong>，免费开放游玩，<strong>不涉及任何付费/打赏/商业收费</strong>。</li>
             <li>所有人物、对话与<strong>表情包梗图</strong>均为虚构改编，不针对任何真实个人、机构或品牌。</li>
             <li>内容参考《民法典》医疗损害责任章、《医学伦理学》、《卫生法规》及《廉洁从业九项准则》编写，仅作人文趣味学习参考，<strong>不构成正式医疗建议或法律意见</strong>。</li>
-            <li>游戏内部分 AI/表情包<strong>图像来源于网络，如有侵权请联系删除</strong>（底部「反馈 / 投稿 / 侵权联系」）。</li>
+            <li>角色原设计参考：<strong>ZipZipPipe</strong>；本站表情包为 <strong>Gemini AI 重绘二创</strong>（底部「反馈 / 投稿 / 侵权联系」）。</li>
           </ul>
           <button class="btn btn-primary btn-full" id="ok-legal" type="button">知道了</button>
         </div></div>`;
@@ -1120,7 +1120,7 @@
       updateChrome();
 
       const visual = isPass
-        ? `${renderHakimiStrip("hakimi-yay.png", !isHell && state.lastXPText === "已领过首通经验" ? "复习巩固依旧稳如老狗！" : "躲过了“好心陷阱”！铜锣敲起来～")}
+        ? `${renderHakimiStrip("hakimi-yay.jpg", !isHell && state.lastXPText === "已领过首通经验" ? "复习巩固依旧稳如老狗！" : "躲过了“好心陷阱”！铜锣敲起来～")}
            <div class="outcome-box pass"><div class="stamp">${c.passBadge}${!isHell && state.lastXPText === "已领过首通经验" ? " · 复习模式" : ""}</div><h2 class="outcome-title"><span>${c.passEmoji}</span><span>${c.passTitle}</span></h2><p class="outcome-desc">${c.passDesc}</p></div>`
         : `${renderKangarooCard()}
            ${renderHakimiStrip("hakimi-panic.jpg", "踩中隐蔽陷阱啦！快看看错在哪～")}

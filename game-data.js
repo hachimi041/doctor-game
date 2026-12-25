@@ -10,7 +10,7 @@ window.GAME_CONFIG = {
   contact: {
     bilibili: "B站搜索：香草哈基米（私信反馈 / 投稿新关卡）",
     email: "xiangcaohachimi@foxmail.com",
-    notice: "如发现内容不当、事实错误或涉及版权疑问，请第一时间通过以上方式联系，我们将尽快修改或删除。部分表情包图像来源于网络，如有侵权请联系删除。"
+    notice: "如发现内容不当、事实错误或涉及版权疑问，请第一时间通过以上方式联系，我们将尽快修改或删除。角色设定参考：ZipZipPipe，本站表情包为 Gemini AI 重绘二创。"
   },
   stages: [
     { id: 1, name: "门诊初体验", emoji: "🏥", shortDesc: "拒查老爸·儿科安抚", rewardIcon: "🛡️", rewardTitle: "门诊防暴盾牌", perfectTitle: "黄金免锤盾", qIds: [1, 2] },
