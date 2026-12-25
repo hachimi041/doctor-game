@@ -302,8 +302,8 @@
     /* Group-Chat Style Messages */
     .live-pill {
       display: inline-flex; align-items: center; gap: 5px;
-      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
-      background: #e8f6f3; color: #0e5248;
+      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: #e8f6f3; color: #0e5248; white-space: nowrap; flex-shrink: 0;
     }
     .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #16a34a; display: inline-block; }
     .chat-list { display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow-y: auto; padding: 4px 2px; }
@@ -444,7 +444,7 @@
       creatorCredit: "联合制作：香草哈基米（B站） × 哈基米（Gemini）",
       contact: {
         bilibili: "B站搜索：香草哈基米（私信反馈 / 投稿新关卡）",
-        email: "xiangcaohakimi@foxmail.com",
+        email: "xiangcaohachimi@foxmail.com",
         notice: "如发现内容不当、事实错误或涉及版权疑问，请第一时间通过以上方式联系，我们将尽快修改或删除。部分表情包图像来源于网络，如有侵权请联系删除。"
       },
       stages: [
@@ -682,7 +682,7 @@
 
     async function fetchMessages(board) {
       const url = `${SUPABASE_URL}/rest/v1/messages?board=eq.${encodeURIComponent(board)}&order=pinned.desc,created_at.asc&limit=100`;
-      const res = await fetch(url, { headers: sbHeaders() });
+      const res = await fetch(url, { headers: { "apikey": SUPABASE_KEY } });
       if (!res.ok) throw new Error("fetch failed " + res.status);
       return await res.json();
     }
@@ -1032,14 +1032,16 @@
           <button class="btn-icon" id="rev-back-hub" type="button">‹ 选关</button>
         </div>
         ${qsHtml}
-        <div class="action-row">
+        <div class="action-row" style="margin-bottom:9px;">
           <button class="btn btn-secondary" id="rev-hub-bottom" type="button">🏠 返回选关</button>
           <button class="btn btn-primary" id="rev-retry-stage" type="button">🔄 重新挑战本关</button>
-        </div>`;
+        </div>
+        <button class="btn btn-amber btn-full" id="rev-comments" type="button">💬 吐槽第 ${st.id} 关 / 查看评论区</button>`;
       animatePanel();
       document.getElementById("rev-back-hub").onclick = () => { playSound("click"); renderHub(); };
       document.getElementById("rev-hub-bottom").onclick = () => { playSound("click"); renderHub(); };
       document.getElementById("rev-retry-stage").onclick = () => startStage(stageId);
+      document.getElementById("rev-comments").onclick = () => { playSound("click"); state.selectedTag = `#第${st.id}关`; renderCommentsPage(`第 ${st.id} 关`); };
     }
 
     function startStage(stageId) {
@@ -1223,7 +1225,7 @@
           <p style="font-size:12.5px;line-height:1.55;margin:0 0 8px;color:var(--text);">${escapeHtml(ct.notice || "")}</p>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px;">
             <div class="summary-item" style="padding:8px 9px;font-size:12px;"><strong>📺 B站</strong><div style="margin-top:2px;">${escapeHtml(ct.bilibili || "香草哈基米")}</div></div>
-            <div class="summary-item" style="padding:8px 9px;font-size:12px;"><strong>📧 邮箱</strong><div style="margin-top:2px;word-break:break-all;">${escapeHtml(ct.email || "xiangcaohakimi@foxmail.com")}</div></div>
+            <div class="summary-item" style="padding:8px 9px;font-size:12px;"><strong>📧 邮箱</strong><div style="margin-top:2px;word-break:break-all;">${escapeHtml(ct.email || "xiangcaohachimi@foxmail.com")}</div></div>
           </div>
           <button class="btn btn-secondary btn-full" id="copy-contact" type="button" style="padding:8px;font-size:13px;margin-bottom:12px;">📋 复制私密联系 / 侵权投诉信息</button>
           <div class="comments-box" style="margin-bottom:0;">

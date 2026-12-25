@@ -9,7 +9,7 @@ window.GAME_CONFIG = {
   creatorCredit: "联合制作：香草哈基米（B站） × 哈基米（Gemini）",
   contact: {
     bilibili: "B站搜索：香草哈基米（私信反馈 / 投稿新关卡）",
-    email: "xiangcaohakimi@foxmail.com",
+    email: "xiangcaohachimi@foxmail.com",
     notice: "如发现内容不当、事实错误或涉及版权疑问，请第一时间通过以上方式联系，我们将尽快修改或删除。部分表情包图像来源于网络，如有侵权请联系删除。"
   },
   stages: [
