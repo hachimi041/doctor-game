@@ -382,6 +382,21 @@
       background: #fff; border: 1px solid currentColor;
     }
 
+    /* Global Live Stats Pill & Bar */
+    .visit-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11.5px; font-weight: 600; color: var(--mint-dark);
+      background: var(--mint-soft); padding: 3px 11px; border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .global-stat-bar {
+      background: #f5f7f6; border: 1px solid var(--line); border-radius: 12px;
+      padding: 9px 12px; margin-bottom: 11px; font-size: 12.8px; color: var(--text);
+    }
+    .global-stat-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; font-weight: 600; }
+    .global-stat-track { width: 100%; height: 7px; background: #fde2de; border-radius: 999px; overflow: hidden; }
+    .global-stat-fill { height: 100%; background: var(--mint); border-radius: 999px; transition: width 0.45s ease; }
+
     /* Footer */
     .footer-credit { text-align: center; font-size: 11.5px; color: #909fa5; margin-top: 16px; line-height: 1.75; }
     .footer-credit a { color: #72848c; text-decoration: none; border-bottom: 1px dashed #c4d0d4; }
@@ -437,7 +452,7 @@
 
   <div id="modal-root"></div>
 
-  <script src="game-data.js?v=6.2"></script>
+  <script src="game-data.js?v=6.3"></script>
   <script>
     const BUILTIN_GAME_CONFIG = {
       title: "规培生存指南：医患沟通大冒险",
@@ -705,6 +720,77 @@
       if (!res.ok) throw new Error("vote failed " + res.status);
     }
 
+    /* ========= GLOBAL STATS (Total Visits + Per-Question Trap Rate) ========= */
+    let liveVisitCount = null;
+    const liveQStats = {};
+
+    async function initGlobalStats() {
+      try {
+        if (!sessionStorage.getItem("doctor_visit_counted_v6")) {
+          const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/bump_visit`, { method: "POST", headers: sbHeaders(), body: "{}" });
+          if (r.ok) {
+            liveVisitCount = await r.json();
+            sessionStorage.setItem("doctor_visit_counted_v6", "1");
+          }
+        } else {
+          const r = await fetch(`${SUPABASE_URL}/rest/v1/site_stats?id=eq.visits&select=count`, { headers: { "apikey": SUPABASE_KEY } });
+          if (r.ok) {
+            const arr = await r.json();
+            if (arr[0]) liveVisitCount = arr[0].count;
+          }
+        }
+        updateVisitBadge();
+      } catch {}
+    }
+
+    function updateVisitBadge() {
+      if (liveVisitCount == null) return;
+      document.querySelectorAll(".js-visit-count").forEach(el => {
+        el.textContent = `👥 累计已有 ${liveVisitCount} 位规培生打卡`;
+        el.style.display = "inline-flex";
+      });
+    }
+
+    async function recordGlobalAnswer(qId, isRight) {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/record_answer`, {
+          method: "POST",
+          headers: sbHeaders(),
+          body: JSON.stringify({ qid: qId, is_right: isRight })
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        liveQStats[qId] = data;
+        return data;
+      } catch { return null; }
+    }
+
+    async function fetchAllQuestionStats() {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/question_stats?select=q_id,attempts,correct,wrong`, { headers: { "apikey": SUPABASE_KEY } });
+        if (!res.ok) return;
+        const rows = await res.json();
+        rows.forEach(r => { liveQStats[r.q_id] = { attempts: r.attempts, correct: r.correct, wrong: r.wrong }; });
+      } catch {}
+    }
+
+    function buildStatBarHtml(s, isPassContext) {
+      if (!s || !s.attempts) return "";
+      const accPct = Math.round((s.correct / s.attempts) * 100);
+      const trapPct = 100 - accPct;
+      const headline = isPassContext
+        ? `🎉 你避开了全网 ${trapPct}% 的人踩过的雷`
+        : `😅 全网 ${trapPct}% 的人也在这里踩了雷`;
+      return `
+        <div class="global-stat-bar">
+          <div class="global-stat-top">
+            <span>${headline}</span>
+            <span style="font-size:11.5px;color:var(--muted);white-space:nowrap;">正确率 ${accPct}% · ${s.attempts}次作答</span>
+          </div>
+          <div class="global-stat-track"><div class="global-stat-fill" style="width:${accPct}%;"></div></div>
+        </div>`;
+    }
+
     function renderChatBubbles(list, clsPrefix) {
       const myVotes = loadMyVotes();
       if (!list.length) return `<div style="text-align:center;color:var(--muted);font-size:13px;padding:18px 0;">还没有消息，快来抢沙发吧～</div>`;
@@ -906,6 +992,7 @@
           <div class="mascot-frame"><img src="hakimi-yay.png" alt="哈基米欢呼" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='assets/hakimi-yay.png';}else{this.parentElement.textContent='🧑‍⚕️';}" /></div>
           <div class="hero-tag">✨ 香草哈基米 × 哈基米（Gemini）联合出品</div>
           <h1 class="splash-title">${escapeHtml(GAME.title || "规培生存指南")}</h1>
+          <div class="visit-pill js-visit-count" style="display:${liveVisitCount != null ? "inline-flex" : "none"};">👥 累计已有 ${liveVisitCount ?? 0} 位规培生打卡</div>
 
           <div class="disclaimer-box">
             <div class="disclaimer-title">📜 游玩前免责告示</div>
@@ -950,7 +1037,7 @@
         <div class="hub-header">
           <div>
             <h2 class="hub-title">选关大厅（${clearedCount} / ${STAGES.length}）</h2>
-            <p class="hub-sub">已通关关卡点击可直接复习已选记录</p>
+            <p class="hub-sub">已通关关卡点击可直接复习已选记录 <span class="js-visit-count" style="display:${liveVisitCount != null ? "inline" : "none"};color:var(--mint-dark);font-weight:600;">· 👥 累计已有 ${liveVisitCount ?? 0} 位规培生打卡</span></p>
           </div>
           <button class="btn-icon" id="hub-back-splash" type="button">‹ 首页</button>
         </div>
@@ -1019,6 +1106,7 @@
             <h3 class="q-title" style="font-size:17px;">${escapeHtml(q.title)}</h3>
             <div class="case-card"><p class="case-text">${q.narrator}</p>${quotesHtml ? `<div class="quote-list">${quotesHtml}</div>` : ""}</div>
             <div class="choices" style="margin-bottom:11px;">${optsHtml}</div>
+            <div class="js-rev-stat" data-qid="${q.id}">${buildStatBarHtml(liveQStats[q.id], true)}</div>
             ${renderRxCard(q.card)}
           </div>`;
       }).join("");
@@ -1042,6 +1130,13 @@
       document.getElementById("rev-hub-bottom").onclick = () => { playSound("click"); renderHub(); };
       document.getElementById("rev-retry-stage").onclick = () => startStage(stageId);
       document.getElementById("rev-comments").onclick = () => { playSound("click"); state.selectedTag = `#第${st.id}关`; renderCommentsPage(`第 ${st.id} 关`); };
+      fetchAllQuestionStats().then(() => {
+        if (state.screen !== "review") return;
+        $screen.querySelectorAll(".js-rev-stat").forEach(el => {
+          const qid = Number(el.dataset.qid);
+          el.innerHTML = buildStatBarHtml(liveQStats[qid], true);
+        });
+      });
     }
 
     function startStage(stageId) {
@@ -1108,6 +1203,12 @@
         state.hp = Math.max(0, state.hp - (choice.hpLoss || 25));
       }
       renderOutcome();
+      recordGlobalAnswer(q.id, choice.correct).then(s => {
+        const box = document.getElementById("live-q-stat");
+        if (box && s && state.screen === "outcome") {
+          box.innerHTML = buildStatBarHtml(s, choice.correct);
+        }
+      });
     }
 
     function renderRxCard(card) {
@@ -1142,6 +1243,7 @@
 
       $screen.innerHTML = `
         ${visual}
+        <div id="live-q-stat">${buildStatBarHtml(liveQStats[q.id], isPass)}</div>
         ${isPass ? renderRxCard(q.card) : `<details class="summary-item" style="margin-bottom:12px;"><summary><span>👀 查看本题【复盘小卡片】</span><span>▾</span></summary><div style="margin-top:10px;">${renderRxCard(q.card)}</div></details>`}
         <div class="action-row">${actionsHtml}</div>`;
       animatePanel(!isPass);
@@ -1354,6 +1456,7 @@
     document.getElementById("footer-feedback").onclick = () => openFeedbackModal();
 
     renderSplash();
+    initGlobalStats();
   </script>
 </body>
 </html>
