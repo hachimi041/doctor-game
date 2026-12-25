@@ -43,7 +43,7 @@
 
     /* Toast */
     .toast {
-      position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-90px);
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(90px);
       background: #1b272c; color: #ffe98a; border: 2px solid #ffe98a;
       padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 900;
       box-shadow: 0 6px 18px rgba(0,0,0,0.2); z-index: 1500;
@@ -665,7 +665,7 @@
     function renderHakimiStrip(imgFile, text) {
       return `
         <div class="hakimi-strip">
-          <img src="assets/${imgFile}" alt="哈基米表情" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='${imgFile}';}else{this.style.display='none';}" />
+          <img src="${imgFile}" alt="哈基米表情" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='assets/${imgFile}';}else{this.style.display='none';}" />
           <div class="hakimi-strip-text">
             <div class="hakimi-strip-name">✨ 哈基米（Gemini）</div>
             <div>${text}</div>
@@ -877,7 +877,7 @@
       updateChrome();
       $screen.innerHTML = `
         <div class="splash-wrap">
-          <div class="mascot-frame"><img src="assets/hakimi-yay.png" alt="哈基米欢呼" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='hakimi-yay.png';}else{this.parentElement.textContent='🧑‍⚕️';}" /></div>
+          <div class="mascot-frame"><img src="hakimi-yay.png" alt="哈基米欢呼" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='assets/hakimi-yay.png';}else{this.parentElement.textContent='🧑‍⚕️';}" /></div>
           <div class="hero-tag">✨ 香草哈基米 × 哈基米（Gemini）联合出品</div>
           <h1 class="splash-title">${escapeHtml(GAME.title || "规培生存指南")}</h1>
           <p class="splash-sub">
@@ -1171,32 +1171,111 @@
       document.getElementById("modal-mask").onclick = e => { if (e.target.id === "modal-mask") $modalRoot.innerHTML = ""; };
     }
 
+    const FEEDBACK_KEY = "doctor_game_feedback_v5";
+    function loadFeedback() {
+      try { const r = localStorage.getItem(FEEDBACK_KEY); if (r) return JSON.parse(r); } catch {}
+      return [{
+        id: "fb-pin", name: "香草哈基米（作者）", tag: "#置顶说明", pinned: true,
+        text: "无论是批评、吐槽、抓 BUG 还是投稿新关卡，都可以直接发在这里，欢迎大家畅所欲言！",
+        time: "置顶", likes: 0, dislikes: 0, myVote: null
+      }];
+    }
+    function saveFeedback(list) { try { localStorage.setItem(FEEDBACK_KEY, JSON.stringify(list)); } catch {} }
+    let selectedFbTag = "#批评指正";
+
     function openFeedbackModal() {
       playSound("click");
       const ct = GAME.contact || {};
+      const fbList = loadFeedback();
+      const fbTags = ["#批评指正", "#台词吐槽", "#功能建议", "#BUG反馈", "#新关卡投稿"];
+      const fbCards = fbList.map(item => `
+        <div class="comment-card ${item.pinned ? "pinned" : ""}">
+          <div class="comment-meta">
+            <div><span class="comment-name">${escapeHtml(item.name)}</span><span class="comment-tag">${escapeHtml(item.tag)}</span></div>
+            <span style="color:var(--muted);">${escapeHtml(item.time)}</span>
+          </div>
+          <p class="comment-text">${escapeHtml(item.text)}</p>
+          <div class="comment-foot">
+            <span>公开反馈墙</span>
+            <div class="vote-group">
+              <button class="vote-btn fb-vote ${item.myVote === "up" ? "liked" : ""}" data-action="up" data-id="${escapeHtml(item.id)}" type="button">👍 ${item.likes || 0}</button>
+              <button class="vote-btn fb-vote ${item.myVote === "down" ? "disliked" : ""}" data-action="down" data-id="${escapeHtml(item.id)}" type="button">👎 ${item.dislikes || 0}</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
       $modalRoot.innerHTML = `
         <div class="modal-mask" id="modal-mask">
-          <div class="modal-card">
-            <div class="modal-head"><h3 class="modal-title">📮 反馈 / 投诉 / 联系作者</h3><button class="btn-icon" id="close-modal" type="button">✕ 关闭</button></div>
-            <p style="font-size:13px;line-height:1.6;margin:0 0 10px;color:#3b4d54;">
+          <div class="modal-card" style="max-width:520px;">
+            <div class="modal-head"><h3 class="modal-title">📮 反馈 / 投诉 / 公开建议墙</h3><button class="btn-icon" id="close-modal" type="button">✕ 关闭</button></div>
+            <p style="font-size:12.5px;line-height:1.55;margin:0 0 8px;color:#3b4d54;">
               ${escapeHtml(ct.notice || "如发现内容不当或涉及版权问题，请联系作者处理。")}
             </p>
-            <div class="summary-item" style="margin-bottom:8px;">
-              <strong>📺 B站主页</strong><div style="margin-top:3px;">${escapeHtml(ct.bilibili || "香草哈基米")}</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px;">
+              <div class="summary-item" style="padding:7px 9px;font-size:12px;">
+                <strong>📺 B站</strong><div style="margin-top:2px;">${escapeHtml(ct.bilibili || "香草哈基米")}</div>
+              </div>
+              <div class="summary-item" style="padding:7px 9px;font-size:12px;">
+                <strong>📧 邮箱</strong><div style="margin-top:2px;word-break:break-all;">${escapeHtml(ct.email || "xiangcaohakimi@foxmail.com")}</div>
+              </div>
             </div>
-            <div class="summary-item" style="margin-bottom:10px;">
-              <strong>📧 联系邮箱</strong><div style="margin-top:3px;">${escapeHtml(ct.email || "待作者填写")}</div>
+            <button class="btn btn-secondary btn-full" id="copy-contact" type="button" style="padding:7px 12px;font-size:13px;margin-bottom:12px;">📋 一键复制私密联系 / 侵权投诉邮箱</button>
+
+            <div class="comments-box" style="margin-bottom:0;">
+              <div style="font-size:14px;font-weight:900;margin-bottom:5px;">📝 公开反馈与批评建议墙（${fbList.length}）</div>
+              <div class="comments-note" style="margin-bottom:7px;">
+                🌐 目前为本机暂存模式；接入免费云端数据库（Supabase）后，所有玩家的批评、建议与评论都将全网实时互通！
+              </div>
+              <div class="tag-row">${fbTags.map(t => `<button class="tag-chip fb-tag ${selectedFbTag === t ? "active" : ""}" data-tag="${t}" type="button">${t}</button>`).join("")}</div>
+              <div class="comment-form">
+                <input class="input" id="fb-name" type="text" maxlength="16" placeholder="昵称（留空随机）" />
+                <textarea class="textarea" id="fb-text" maxlength="200" placeholder="觉得哪里不好玩、哪句台词怪、或者发现了什么 BUG？欢迎直说！"></textarea>
+                <button class="btn btn-amber btn-full" id="fb-submit" type="button" style="padding:8px;font-size:13.5px;">🚀 发布到公开反馈墙</button>
+              </div>
+              <div class="comment-list" style="max-height:220px;">${fbCards}</div>
             </div>
-            <div class="comments-note">💡 隐私小贴士：公开发布的网页建议只留 <strong>B站私信或专用小号邮箱</strong>，不要直接暴露个人手机号或私人微信哦。</div>
-            <button class="btn btn-primary btn-full" id="copy-contact" type="button">📋 一键复制联系信息</button>
           </div>
         </div>`;
+
       document.getElementById("close-modal").onclick = () => { $modalRoot.innerHTML = ""; };
       document.getElementById("modal-mask").onclick = e => { if (e.target.id === "modal-mask") $modalRoot.innerHTML = ""; };
       document.getElementById("copy-contact").onclick = () => {
-        const txt = `《${GAME.title}》反馈联系\n${ct.bilibili}\n${ct.email}`;
+        const txt = `《${GAME.title}》反馈/侵权联系\n${ct.bilibili}\n${ct.email}`;
         navigator.clipboard?.writeText(txt).then(() => showToast("✅ 已复制联系信息")).catch(() => showToast("请手动复制"));
       };
+      $modalRoot.querySelectorAll(".fb-tag").forEach(btn => {
+        btn.onclick = () => {
+          selectedFbTag = btn.dataset.tag;
+          $modalRoot.querySelectorAll(".fb-tag").forEach(b => b.classList.toggle("active", b.dataset.tag === selectedFbTag));
+        };
+      });
+      document.getElementById("fb-submit").onclick = () => {
+        const textEl = document.getElementById("fb-text"), nameEl = document.getElementById("fb-name");
+        const text = textEl.value.trim(); if (!text) { textEl.focus(); return; }
+        const rNames = ["热心同学", "实话实说侠", "临床体验官", "路过的规培生"];
+        const cur = loadFeedback();
+        cur.push({
+          id: "fb-" + Date.now(), name: nameEl.value.trim() || rNames[Math.floor(Math.random() * rNames.length)],
+          tag: selectedFbTag, text, time: "刚刚", likes: 0, dislikes: 0, myVote: null
+        });
+        cur.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+        saveFeedback(cur); playSound("click"); openFeedbackModal();
+      };
+      $modalRoot.querySelectorAll(".fb-vote").forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.id, action = btn.dataset.action, cur = loadFeedback();
+          const item = cur.find(i => i.id === id); if (!item) return;
+          if (action === "up") {
+            if (item.myVote === "up") { item.likes = Math.max(0, (item.likes || 0) - 1); item.myVote = null; }
+            else { if (item.myVote === "down") item.dislikes = Math.max(0, (item.dislikes || 0) - 1); item.likes = (item.likes || 0) + 1; item.myVote = "up"; }
+          } else {
+            if (item.myVote === "down") { item.dislikes = Math.max(0, (item.dislikes || 0) - 1); item.myVote = null; }
+            else { if (item.myVote === "up") item.likes = Math.max(0, (item.likes || 0) - 1); item.dislikes = (item.dislikes || 0) + 1; item.myVote = "down"; }
+          }
+          saveFeedback(cur); playSound("click"); openFeedbackModal();
+        };
+      });
     }
 
     /* ========= 9. COMMENTS PAGE ========= */
