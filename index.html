@@ -299,6 +299,31 @@
     .vote-btn.liked { background: var(--mint-soft); border-color: #b4e2d7; color: var(--mint-dark); }
     .vote-btn.disliked { background: var(--coral-soft); border-color: #f2c4bd; color: var(--coral); }
 
+    /* Group-Chat Style Messages */
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: #e8f6f3; color: #0e5248;
+    }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #16a34a; display: inline-block; }
+    .chat-list { display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow-y: auto; padding: 4px 2px; }
+    .chat-row { display: flex; align-items: flex-start; gap: 8px; }
+    .chat-ava {
+      width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 800; color: #1d2b2f; background: #e3ece9;
+    }
+    .chat-body { flex: 1; min-width: 0; }
+    .chat-head { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 3px; font-size: 11.5px; }
+    .chat-bubble {
+      background: #fff; border: 1px solid var(--line); border-radius: 4px 14px 14px 14px;
+      padding: 8px 12px; font-size: 13.5px; line-height: 1.5; color: var(--text);
+      word-break: break-word; display: inline-block; max-width: 100%;
+    }
+    .chat-bubble.pinned { background: #fffdf2; border-color: #eedca0; }
+    .chat-actions { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+    .chat-compose { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+
     /* Floating Circular Profile Button */
     .fab-profile {
       position: fixed; right: 18px; bottom: 20px;
@@ -412,7 +437,7 @@
 
   <div id="modal-root"></div>
 
-  <script src="game-data.js?v=6.1"></script>
+  <script src="game-data.js?v=6.2"></script>
   <script>
     const BUILTIN_GAME_CONFIG = {
       title: "规培生存指南：医患沟通大冒险",
@@ -624,20 +649,116 @@
       return { idx, cur, next, pct: next ? Math.min(100, ((xp - cur.min) / (next.min - cur.min)) * 100) : 100 };
     }
 
-    const COMMENTS_KEY = "doctor_game_comments_v6";
-    function loadComments() {
-      try { const r = localStorage.getItem(COMMENTS_KEY); if (r) return JSON.parse(r); } catch {}
-      return [{ id: "author-pin", name: "香草哈基米（作者）", tag: "#置顶欢迎", pinned: true, text: "欢迎来玩！这一版改成了“好心办坏事”陷阱题，你第一关一次过了吗？", time: "置顶", likes: 1, dislikes: 0, myVote: null }];
-    }
-    function saveComments(list) { try { localStorage.setItem(COMMENTS_KEY, JSON.stringify(list)); } catch {} }
+    /* ========= SUPABASE LIVE CLOUD BACKEND (Comments + Feedback Wall) ========= */
+    const SUPABASE_URL = "https://fuaawndfglpowqsfgdda.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_AClU7T68ervOR8vvd9maFA_-bCh8e7D";
+    const VOTES_KEY = "doctor_game_votes_v6";
 
-    const FEEDBACK_KEY = "doctor_game_feedback_v6";
-    function loadFeedback() {
-      try { const r = localStorage.getItem(FEEDBACK_KEY); if (r) return JSON.parse(r); } catch {}
-      return [{ id: "fb-pin", name: "香草哈基米（作者）", tag: "#置顶说明", pinned: true, text: "无论是批评、吐槽、抓 BUG 还是投稿新关卡，都可以直接发在这里！", time: "置顶", likes: 0, dislikes: 0, myVote: null }];
+    function loadMyVotes() { try { return JSON.parse(localStorage.getItem(VOTES_KEY) || "{}"); } catch { return {}; } }
+    function saveMyVotes(v) { try { localStorage.setItem(VOTES_KEY, JSON.stringify(v)); } catch {} }
+
+    function sbHeaders(extra = {}) {
+      return Object.assign({ "apikey": SUPABASE_KEY, "Content-Type": "application/json" }, extra);
     }
-    function saveFeedback(list) { try { localStorage.setItem(FEEDBACK_KEY, JSON.stringify(list)); } catch {} }
+
+    function fmtTime(iso) {
+      if (!iso) return "刚刚";
+      try {
+        const d = new Date(iso);
+        const now = new Date();
+        const diff = (now - d) / 1000;
+        if (diff < 60) return "刚刚";
+        if (diff < 3600) return `${Math.floor(diff / 60)} 分钟前`;
+        if (diff < 86400) return `${Math.floor(diff / 3600)} 小时前`;
+        return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+      } catch { return "刚刚"; }
+    }
+
+    function avaColor(name) {
+      const cols = ["#dff3ee", "#fff1d0", "#e7efff", "#f3e8ff", "#ffe5df", "#e6f5d6"];
+      let h = 0; for (let i = 0; i < (name || "").length; i++) h = (h * 31 + name.charCodeAt(i)) % cols.length;
+      return cols[Math.abs(h)];
+    }
+
+    async function fetchMessages(board) {
+      const url = `${SUPABASE_URL}/rest/v1/messages?board=eq.${encodeURIComponent(board)}&order=pinned.desc,created_at.asc&limit=100`;
+      const res = await fetch(url, { headers: sbHeaders() });
+      if (!res.ok) throw new Error("fetch failed " + res.status);
+      return await res.json();
+    }
+
+    async function postMessage(board, name, tag, text) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/messages`, {
+        method: "POST",
+        headers: sbHeaders({ "Prefer": "return=minimal" }),
+        body: JSON.stringify({ board, name, tag, text })
+      });
+      if (!res.ok) throw new Error("post failed " + res.status);
+    }
+
+    async function rpcVote(id, field, delta) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/vote_message`, {
+        method: "POST",
+        headers: sbHeaders(),
+        body: JSON.stringify({ msg_id: id, field, delta })
+      });
+      if (!res.ok) throw new Error("vote failed " + res.status);
+    }
+
+    function renderChatBubbles(list, clsPrefix) {
+      const myVotes = loadMyVotes();
+      if (!list.length) return `<div style="text-align:center;color:var(--muted);font-size:13px;padding:18px 0;">还没有消息，快来抢沙发吧～</div>`;
+      return list.map(item => {
+        const mv = myVotes[item.id] || null;
+        const ch = (item.name || "医").trim().slice(0, 1);
+        const bg = item.pinned ? "#fff0c2" : avaColor(item.name);
+        return `
+          <div class="chat-row">
+            <div class="chat-ava" style="background:${bg};">${item.pinned ? "📌" : escapeHtml(ch)}</div>
+            <div class="chat-body">
+              <div class="chat-head">
+                <span class="comment-name">${escapeHtml(item.name)}</span>
+                <span class="comment-tag">${escapeHtml(item.tag)}</span>
+                <span style="color:var(--muted);">${item.pinned ? "置顶" : fmtTime(item.created_at)}</span>
+              </div>
+              <div class="chat-bubble ${item.pinned ? "pinned" : ""}">${escapeHtml(item.text)}</div>
+              <div class="chat-actions">
+                <button class="vote-btn ${clsPrefix}-vote ${mv === "up" ? "liked" : ""}" data-action="up" data-id="${escapeHtml(item.id)}" type="button">👍 ${item.likes || 0}</button>
+                <button class="vote-btn ${clsPrefix}-vote ${mv === "down" ? "disliked" : ""}" data-action="down" data-id="${escapeHtml(item.id)}" type="button">👎 ${item.dislikes || 0}</button>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    async function handleCloudVote(id, action, reloadFn) {
+      const votes = loadMyVotes();
+      const prev = votes[id] || null;
+      try {
+        if (action === "up") {
+          if (prev === "up") { await rpcVote(id, "likes", -1); delete votes[id]; }
+          else {
+            if (prev === "down") await rpcVote(id, "dislikes", -1);
+            await rpcVote(id, "likes", 1); votes[id] = "up";
+          }
+        } else {
+          if (prev === "down") { await rpcVote(id, "dislikes", -1); delete votes[id]; }
+          else {
+            if (prev === "up") await rpcVote(id, "likes", -1);
+            await rpcVote(id, "dislikes", 1); votes[id] = "down";
+          }
+        }
+        saveMyVotes(votes);
+        playSound("click");
+        await reloadFn();
+      } catch {
+        showToast("网络稍忙，请稍后再点");
+      }
+    }
+
     let selectedFbTag = "#批评指正";
+    let chatTimer = null;
+    function stopChatTimer() { if (chatTimer) { clearInterval(chatTimer); chatTimer = null; } }
 
     function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
 
@@ -1093,17 +1214,8 @@
 
     function openFeedbackModal() {
       playSound("click");
-      const ct = GAME.contact || {}, fbList = loadFeedback();
+      const ct = GAME.contact || {};
       const fbTags = ["#批评指正", "#台词吐槽", "#功能建议", "#BUG反馈", "#新关卡投稿"];
-      const fbCards = fbList.map(item => `
-        <div class="comment-card ${item.pinned ? "pinned" : ""}">
-          <div class="comment-meta"><div><span class="comment-name">${escapeHtml(item.name)}</span><span class="comment-tag">${escapeHtml(item.tag)}</span></div><span style="color:var(--muted);">${escapeHtml(item.time)}</span></div>
-          <p class="comment-text">${escapeHtml(item.text)}</p>
-          <div class="comment-foot"><span>公开反馈墙</span><div class="vote-group">
-            <button class="vote-btn fb-vote ${item.myVote === "up" ? "liked" : ""}" data-action="up" data-id="${escapeHtml(item.id)}" type="button">👍 ${item.likes || 0}</button>
-            <button class="vote-btn fb-vote ${item.myVote === "down" ? "disliked" : ""}" data-action="down" data-id="${escapeHtml(item.id)}" type="button">👎 ${item.dislikes || 0}</button>
-          </div></div>
-        </div>`).join("");
 
       $modalRoot.innerHTML = `
         <div class="modal-mask" id="modal-mask"><div class="modal-card">
@@ -1115,81 +1227,123 @@
           </div>
           <button class="btn btn-secondary btn-full" id="copy-contact" type="button" style="padding:8px;font-size:13px;margin-bottom:12px;">📋 复制私密联系 / 侵权投诉信息</button>
           <div class="comments-box" style="margin-bottom:0;">
-            <div style="font-size:13.5px;font-weight:700;margin-bottom:5px;">📝 公开反馈与批评建议墙（${fbList.length}）</div>
-            <div class="comments-note" style="margin-bottom:7px;">🌐 当前暂存本机浏览器；接上免费云端数据库后全网实时互通。</div>
-            <div class="tag-row">${fbTags.map(t => `<button class="tag-chip fb-tag ${selectedFbTag === t ? "active" : ""}" data-tag="${t}" type="button">${t}</button>`).join("")}</div>
-            <div class="comment-form">
-              <input class="input" id="fb-name" type="text" maxlength="16" placeholder="昵称（留空随机）" />
-              <textarea class="textarea" id="fb-text" maxlength="200" placeholder="哪里不好玩、哪句台词怪、或者有什么好点子？欢迎直说！"></textarea>
-              <button class="btn btn-amber btn-full" id="fb-submit" type="button" style="padding:9px;font-size:13.5px;">🚀 发布到反馈墙</button>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;">
+              <span style="font-size:13.5px;font-weight:700;">📝 公开反馈与建议墙</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span class="live-pill"><span class="live-dot"></span>全网互通</span>
+                <button class="btn-icon" id="fb-refresh" type="button" style="padding:2px 7px;font-size:11px;">🔄 刷新</button>
+              </div>
             </div>
-            <div class="comment-list" style="max-height:210px;">${fbCards}</div>
+            <div class="chat-list" id="fb-list" style="max-height:210px;"><div style="text-align:center;color:var(--muted);font-size:12.5px;padding:16px;">正在同步云端消息…</div></div>
+            <div class="chat-compose">
+              <div class="tag-row" style="margin-bottom:0;">${fbTags.map(t => `<button class="tag-chip fb-tag ${selectedFbTag === t ? "active" : ""}" data-tag="${t}" type="button">${t}</button>`).join("")}</div>
+              <input class="input" id="fb-name" type="text" maxlength="16" placeholder="昵称（留空随机）" />
+              <textarea class="textarea" id="fb-text" maxlength="200" placeholder="哪里不好玩、哪句台词怪、或者有什么好点子？大家都能看到～" style="min-height:50px;"></textarea>
+              <button class="btn btn-amber btn-full" id="fb-submit" type="button" style="padding:9px;font-size:13.5px;">🚀 发送到公开反馈墙</button>
+            </div>
           </div>
         </div></div>`;
+
+      const loadAndRenderFb = async (scrollBottom = false) => {
+        const el = document.getElementById("fb-list"); if (!el) return;
+        try {
+          const rows = await fetchMessages("feedback");
+          el.innerHTML = renderChatBubbles(rows, "fb");
+          if (scrollBottom) el.scrollTop = el.scrollHeight;
+          el.querySelectorAll(".fb-vote").forEach(btn => {
+            btn.onclick = () => handleCloudVote(btn.dataset.id, btn.dataset.action, () => loadAndRenderFb(false));
+          });
+        } catch {
+          el.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:12.5px;padding:14px;">暂时连不上云端评论服务，请检查网络或点右上角重试。</div>`;
+        }
+      };
+
       document.getElementById("close-modal").onclick = () => { $modalRoot.innerHTML = ""; };
       document.getElementById("modal-mask").onclick = e => { if (e.target.id === "modal-mask") $modalRoot.innerHTML = ""; };
+      document.getElementById("fb-refresh").onclick = () => loadAndRenderFb(true);
       document.getElementById("copy-contact").onclick = () => navigator.clipboard?.writeText(`《${GAME.title}》反馈/侵权联系\n${ct.bilibili}\n${ct.email}`).then(() => showToast("✅ 已复制联系信息")).catch(() => showToast("请手动复制"));
       $modalRoot.querySelectorAll(".fb-tag").forEach(btn => btn.onclick = () => { selectedFbTag = btn.dataset.tag; $modalRoot.querySelectorAll(".fb-tag").forEach(b => b.classList.toggle("active", b.dataset.tag === selectedFbTag)); });
-      document.getElementById("fb-submit").onclick = () => {
-        const t = document.getElementById("fb-text").value.trim(); if (!t) return;
+      document.getElementById("fb-submit").onclick = async () => {
+        const textEl = document.getElementById("fb-text"), btn = document.getElementById("fb-submit");
+        const t = textEl.value.trim(); if (!t) { textEl.focus(); return; }
         const n = document.getElementById("fb-name").value.trim() || ["热心同学","实话实说侠","临床体验官","规培小透明"][Math.floor(Math.random()*4)];
-        const cur = loadFeedback(); cur.push({ id: "fb-" + Date.now(), name: n, tag: selectedFbTag, text: t, time: "刚刚", likes: 0, dislikes: 0, myVote: null });
-        cur.sort((a,b) => (b.pinned?1:0) - (a.pinned?1:0)); saveFeedback(cur); playSound("click"); openFeedbackModal();
+        btn.disabled = true; btn.textContent = "发送中…";
+        try {
+          await postMessage("feedback", n, selectedFbTag, t);
+          textEl.value = ""; playSound("click"); showToast("✅ 已发布！所有人都能看到啦");
+          await loadAndRenderFb(true);
+        } catch { showToast("发送失败，请稍后重试"); }
+        finally { btn.disabled = false; btn.textContent = "🚀 发送到公开反馈墙"; }
       };
-      $modalRoot.querySelectorAll(".fb-vote").forEach(btn => btn.onclick = () => {
-        const cur = loadFeedback(), item = cur.find(i => i.id === btn.dataset.id); if (!item) return;
-        const a = btn.dataset.action;
-        if (a === "up") { if (item.myVote === "up") { item.likes = Math.max(0, item.likes - 1); item.myVote = null; } else { if (item.myVote === "down") item.dislikes = Math.max(0, item.dislikes - 1); item.likes++; item.myVote = "up"; } }
-        else { if (item.myVote === "down") { item.dislikes = Math.max(0, item.dislikes - 1); item.myVote = null; } else { if (item.myVote === "up") item.likes = Math.max(0, item.likes - 1); item.dislikes++; item.myVote = "down"; } }
-        saveFeedback(cur); playSound("click"); openFeedbackModal();
-      });
+      loadAndRenderFb(true);
     }
 
     function renderCommentsPage(scope = "总评区") {
+      stopChatTimer();
       state.screen = "comments"; updateChrome();
-      const list = loadComments();
       const tags = ["#真实到落泪", "#差点踩雷", "#台词建议", "#新关卡投稿", ...STAGES.map(s => `#第${s.id}关`)];
-      const cardsHtml = list.map(item => `
-        <div class="comment-card ${item.pinned ? "pinned" : ""}">
-          <div class="comment-meta"><div><span class="comment-name">${escapeHtml(item.name)}</span><span class="comment-tag">${escapeHtml(item.tag)}</span></div><span style="color:var(--muted);">${escapeHtml(item.time)}</span></div>
-          <p class="comment-text">${escapeHtml(item.text)}</p>
-          <div class="comment-foot"><span>诊室留言板</span><div class="vote-group">
-            <button class="vote-btn ${item.myVote === "up" ? "liked" : ""}" data-action="up" data-id="${escapeHtml(item.id)}" type="button">👍 ${item.likes || 0}</button>
-            <button class="vote-btn ${item.myVote === "down" ? "disliked" : ""}" data-action="down" data-id="${escapeHtml(item.id)}" type="button">👎 ${item.dislikes || 0}</button>
-          </div></div>
-        </div>`).join("");
 
       $screen.innerHTML = `
         <div class="hub-header">
-          <div><h2 class="hub-title">💬 ${escapeHtml(scope)} · 吐槽评论区（${list.length}）</h2><p class="hub-sub">大家交流避坑心得的地方</p></div>
-          <button class="btn-icon" id="comments-back-hub" type="button">‹ 选关</button>
+          <div>
+            <h2 class="hub-title">💬 诊室吐槽聊天室</h2>
+            <p class="hub-sub">${escapeHtml(scope)} · 全网玩家实时互通（每 12 秒自动刷新）</p>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span class="live-pill"><span class="live-dot"></span>在线</span>
+            <button class="btn-icon" id="comments-back-hub" type="button">‹ 选关</button>
+          </div>
         </div>
         <div class="comments-box">
-          <div class="comments-note">🌐 目前暂存本机浏览器；接上免费云端数据库（Supabase）后全网玩家实时互通。</div>
-          <div class="comment-form">
-            <div class="tag-row">${tags.map(t => `<button class="tag-chip ${state.selectedTag === t ? "active" : ""}" data-tag="${t}" type="button">${t}</button>`).join("")}</div>
-            <input class="input" id="c-name" type="text" maxlength="16" placeholder="你的昵称（留空随机）" />
-            <textarea class="textarea" id="c-text" maxlength="200" placeholder="说说哪道陷阱题最容易选错？"></textarea>
-            <button class="btn btn-amber btn-full" id="c-submit" type="button" style="padding:10px;">🚀 发布留言</button>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:12px;color:var(--muted);font-weight:600;" id="c-count">消息加载中…</span>
+            <button class="btn-icon" id="c-refresh" type="button" style="padding:2px 8px;font-size:11px;">🔄 立即刷新</button>
           </div>
-          <div class="comment-list">${cardsHtml}</div>
+          <div class="chat-list" id="c-list"><div style="text-align:center;color:var(--muted);font-size:13px;padding:22px;">正在拉取大家的消息…</div></div>
+          <div class="chat-compose">
+            <div class="tag-row" style="margin-bottom:0;">${tags.map(t => `<button class="tag-chip ${state.selectedTag === t ? "active" : ""}" data-tag="${t}" type="button">${t}</button>`).join("")}</div>
+            <input class="input" id="c-name" type="text" maxlength="16" placeholder="你的昵称（留空随机）" />
+            <textarea class="textarea" id="c-text" maxlength="200" placeholder="像聊天群一样畅所欲言，说说哪道题差点踩雷～" style="min-height:54px;"></textarea>
+            <button class="btn btn-amber btn-full" id="c-submit" type="button" style="padding:10px;">🚀 发送到聊天室</button>
+          </div>
         </div>`;
       animatePanel();
-      document.getElementById("comments-back-hub").onclick = () => { playSound("click"); renderHub(); };
-      $screen.querySelectorAll(".tag-chip").forEach(btn => btn.onclick = () => { state.selectedTag = btn.dataset.tag; $screen.querySelectorAll(".tag-chip").forEach(b => b.classList.toggle("active", b.dataset.tag === state.selectedTag)); });
-      document.getElementById("c-submit").onclick = () => {
-        const t = document.getElementById("c-text").value.trim(); if (!t) return;
-        const n = document.getElementById("c-name").value.trim() || ["心内躲锤侠","急诊咖啡机","规培不哭","病房端水王"][Math.floor(Math.random()*4)];
-        const cur = loadComments(); cur.push({ id: "u-" + Date.now(), name: n, tag: state.selectedTag, text: t, time: "刚刚", likes: 0, dislikes: 0, myVote: null });
-        cur.sort((a,b) => (b.pinned?1:0) - (a.pinned?1:0)); saveComments(cur); playSound("click"); renderCommentsPage(scope);
+
+      const loadAndRender = async (scrollBottom = false) => {
+        const el = document.getElementById("c-list"), cnt = document.getElementById("c-count");
+        if (!el || state.screen !== "comments") { stopChatTimer(); return; }
+        try {
+          const rows = await fetchMessages("comments");
+          if (cnt) cnt.textContent = `共 ${rows.length} 条留言（置顶常驻顶部）`;
+          el.innerHTML = renderChatBubbles(rows, "c");
+          if (scrollBottom) el.scrollTop = el.scrollHeight;
+          el.querySelectorAll(".c-vote").forEach(btn => {
+            btn.onclick = () => handleCloudVote(btn.dataset.id, btn.dataset.action, () => loadAndRender(false));
+          });
+        } catch {
+          if (cnt) cnt.textContent = "暂时连接失败";
+          el.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:13px;padding:18px;">暂时连不上云端聊天室，请检查网络后点「刷新」。</div>`;
+        }
       };
-      $screen.querySelectorAll(".vote-btn").forEach(btn => btn.onclick = () => {
-        const cur = loadComments(), item = cur.find(i => i.id === btn.dataset.id); if (!item) return;
-        const a = btn.dataset.action;
-        if (a === "up") { if (item.myVote === "up") { item.likes = Math.max(0, item.likes - 1); item.myVote = null; } else { if (item.myVote === "down") item.dislikes = Math.max(0, item.dislikes - 1); item.likes++; item.myVote = "up"; } }
-        else { if (item.myVote === "down") { item.dislikes = Math.max(0, item.dislikes - 1); item.myVote = null; } else { if (item.myVote === "up") item.likes = Math.max(0, item.likes - 1); item.dislikes++; item.myVote = "down"; } }
-        saveComments(cur); playSound("click"); renderCommentsPage(scope);
-      });
+
+      document.getElementById("comments-back-hub").onclick = () => { stopChatTimer(); playSound("click"); renderHub(); };
+      document.getElementById("c-refresh").onclick = () => loadAndRender(true);
+      $screen.querySelectorAll(".tag-chip").forEach(btn => btn.onclick = () => { state.selectedTag = btn.dataset.tag; $screen.querySelectorAll(".tag-chip").forEach(b => b.classList.toggle("active", b.dataset.tag === state.selectedTag)); });
+      document.getElementById("c-submit").onclick = async () => {
+        const textEl = document.getElementById("c-text"), btn = document.getElementById("c-submit");
+        const t = textEl.value.trim(); if (!t) { textEl.focus(); return; }
+        const n = document.getElementById("c-name").value.trim() || ["心内躲锤侠","急诊咖啡机","规培不哭","病房端水王"][Math.floor(Math.random()*4)];
+        btn.disabled = true; btn.textContent = "发送中…";
+        try {
+          await postMessage("comments", n, state.selectedTag, t);
+          textEl.value = ""; playSound("click"); showToast("✅ 已发送！所有人都能看到啦");
+          await loadAndRender(true);
+        } catch { showToast("发送失败，请稍后重试"); }
+        finally { btn.disabled = false; btn.textContent = "🚀 发送到聊天室"; }
+      };
+
+      loadAndRender(true);
+      chatTimer = setInterval(() => { if (state.screen === "comments") loadAndRender(false); else stopChatTimer(); }, 12000);
     }
 
     document.getElementById("back-hub").onclick = () => { playSound("click"); renderHub(); };
