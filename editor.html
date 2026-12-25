@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>关卡文字后台编辑器 · 规培生存指南</title>
+  <style>
+    :root {
+      --bg: #f4f7f6; --card: #fff; --ink: #1b272c; --muted: #5a6c73;
+      --mint: #18a08e; --amber: #f5a623; --coral: #f05a46;
+      --border: 2.5px solid #1b272c; --shadow: 4px 4px 0 #1b272c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg); color: var(--ink); padding: 16px;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .topbar {
+      background: var(--card); border: var(--border); border-radius: 16px;
+      box-shadow: var(--shadow); padding: 14px 16px; margin-bottom: 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .topbar h1 { margin: 0; font-size: 20px; }
+    .topbar p { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      border: var(--border); border-radius: 11px; padding: 8px 13px;
+      font-size: 13px; font-weight: 800; cursor: pointer; background: #fff;
+      box-shadow: 2px 2px 0 var(--ink); text-decoration: none; color: var(--ink);
+    }
+    .btn:active { transform: translate(2px, 2px); box-shadow: none; }
+    .btn-primary { background: var(--mint); color: #fff; }
+    .btn-amber { background: var(--amber); color: var(--ink); }
+    .btn-danger { background: #ffece9; color: #b92c1b; }
+
+    .grid { display: grid; grid-template-columns: 270px 1fr; gap: 14px; }
+    .card {
+      background: var(--card); border: var(--border); border-radius: 16px;
+      box-shadow: var(--shadow); padding: 14px;
+    }
+    .list-item {
+      width: 100%; text-align: left; border: 2px solid var(--ink); border-radius: 11px;
+      padding: 8px 10px; background: #fff; cursor: pointer; margin-bottom: 7px;
+      font-size: 13px; line-height: 1.35;
+    }
+    .list-item.active { background: #e0f5f1; font-weight: 800; }
+    .section-title { font-size: 13.5px; font-weight: 900; margin: 12px 0 6px; padding-bottom: 4px; border-bottom: 2px dashed #c8d4d8; }
+    label { display: block; font-size: 12px; font-weight: 800; color: var(--muted); margin: 8px 0 3px; }
+    input[type="text"], textarea, select {
+      width: 100%; border: 2px solid var(--ink); border-radius: 9px;
+      padding: 7px 9px; font-size: 13.5px; font-family: inherit; background: #fff;
+    }
+    textarea { min-height: 62px; resize: vertical; }
+    .choice-row {
+      border: 2px solid #cbd6da; border-radius: 12px; padding: 9px; margin-bottom: 8px; background: #fafcfc;
+    }
+    .choice-row.is-correct { border-color: var(--mint); background: #eefaf7; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .hint {
+      font-size: 12px; background: #fff8df; border: 1.5px dashed #c9971a;
+      border-radius: 10px; padding: 8px 10px; margin-bottom: 12px; line-height: 1.55;
+    }
+    .toast {
+      position: fixed; top: 16px; right: 16px; background: #1b272c; color: #ffe98a;
+      padding: 9px 15px; border-radius: 999px; font-size: 13px; font-weight: 800;
+      display: none; z-index: 999;
+    }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } .row-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <h1>⚙️ 关卡文字后台编辑器</h1>
+        <p>修改台词、选项、解析、联系方式或新增关卡——改完点「导出 game-data.js」覆盖上传 GitHub 即可全网更新！</p>
+      </div>
+      <div class="btn-group">
+        <a class="btn" href="./index.html" target="_blank">🎮 打开游戏预览</a>
+        <button class="btn btn-amber" id="btn-save-local" type="button">💾 保存到本地预览</button>
+        <button class="btn btn-primary" id="btn-export" type="button">⬇️ 导出 game-data.js</button>
+        <button class="btn btn-danger" id="btn-reset" type="button">↩️ 恢复默认</button>
+      </div>
+    </div>
+
+    <div class="hint">
+      <strong>使用超简单 2 步：</strong>
+      ① 在下面直接修改任何不太像人话的台词/选项 → 点 <strong>「保存到本地预览」</strong>，刷新 <code>index.html</code> 就能看到效果；
+      ② 满意后点 <strong>「导出 game-data.js」</strong>，把这个文件拖进你的 GitHub 仓库覆盖同名文件，所有玩家就能玩到最新版！
+    </div>
+
+    <div class="card" style="margin-bottom:14px;">
+      <div class="section-title" style="margin-top:0;">🏷️ 全局信息与联系方式</div>
+      <div class="row-2">
+        <div><label>游戏标题</label><input type="text" id="cfg-title" /></div>
+        <div><label>联合署名</label><input type="text" id="cfg-credit" /></div>
+      </div>
+      <div class="row-2">
+        <div><label>B站联系信息</label><input type="text" id="cfg-bili" /></div>
+        <div><label>反馈邮箱（建议专用小号）</label><input type="text" id="cfg-email" /></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="section-title" style="margin-top:0;">📚 关卡与题目列表</div>
+        <div id="stage-list"></div>
+        <button class="btn btn-amber" id="btn-add-stage" type="button" style="width:100%;margin-bottom:12px;">➕ 新增一个大关卡</button>
+
+        <div class="section-title">📝 题目列表</div>
+        <div id="q-list"></div>
+        <button class="btn btn-primary" id="btn-add-q" type="button" style="width:100%;">➕ 新增一道题目</button>
+      </div>
+
+      <div class="card" id="editor-pane"></div>
+    </div>
+  </div>
+
+  <script src="./game-data.js"></script>
+  <script>
+    const OVERRIDE_KEY = "doctor_game_custom_data_v5";
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(OVERRIDE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      return JSON.parse(JSON.stringify(window.GAME_CONFIG));
+    }
+    let data = loadData();
+    let selectedQIdx = 0;
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.style.display = "block";
+      clearTimeout(window._tt); window._tt = setTimeout(() => el.style.display = "none", 2200);
+    }
+
+    function syncGlobalInputs() {
+      document.getElementById("cfg-title").value = data.title || "";
+      document.getElementById("cfg-credit").value = data.creatorCredit || "";
+      document.getElementById("cfg-bili").value = data.contact?.bilibili || "";
+      document.getElementById("cfg-email").value = data.contact?.email || "";
+    }
+
+    function readGlobalInputs() {
+      data.title = document.getElementById("cfg-title").value.trim() || "规培生存指南";
+      data.creatorCredit = document.getElementById("cfg-credit").value.trim();
+      data.contact = data.contact || {};
+      data.contact.bilibili = document.getElementById("cfg-bili").value.trim();
+      data.contact.email = document.getElementById("cfg-email").value.trim();
+    }
+
+    function renderSidebar() {
+      const sl = document.getElementById("stage-list");
+      sl.innerHTML = data.stages.map(s => `
+        <div class="list-item" style="background:#f8fbfa;cursor:default;">
+          <strong>第 ${s.id} 关 · ${s.emoji} ${s.name}</strong>
+          <div style="font-size:11.5px;color:var(--muted);">短简介：${s.shortDesc || ""} · 含 ${(s.qIds || []).length} 题</div>
+        </div>
+      `).join("");
+
+      const ql = document.getElementById("q-list");
+      ql.innerHTML = data.questions.map((q, idx) => `
+        <button class="list-item ${idx === selectedQIdx ? "active" : ""}" data-idx="${idx}" type="button">
+          <strong>题 ${q.id}</strong>（第 ${q.stage} 关）<br>${q.title}
+        </button>
+      `).join("");
+      ql.querySelectorAll("button").forEach(btn => {
+        btn.onclick = () => { selectedQIdx = Number(btn.dataset.idx); renderSidebar(); renderEditor(); };
+      });
+    }
+
+    function renderEditor() {
+      const pane = document.getElementById("editor-pane");
+      const q = data.questions[selectedQIdx];
+      if (!q) { pane.innerHTML = "<p>请先新增或选择一道题目。</p>"; return; }
+
+      const stageOptions = data.stages.map(s => `<option value="${s.id}" ${s.id === q.stage ? "selected" : ""}>第 ${s.id} 关：${s.name}</option>`).join("");
+
+      const dialoguesHtml = q.dialogues.map((d, i) => `
+        <div class="choice-row">
+          <div class="row-2">
+            <div><label>角色名</label><input type="text" data-d-name="${i}" value="${escapeAttr(d.name)}" /></div>
+            <div><label>头像 Emoji</label><input type="text" data-d-ava="${i}" value="${escapeAttr(d.avatar)}" /></div>
+          </div>
+          <label>台词内容</label>
+          <textarea data-d-text="${i}">${escapeText(d.text)}</textarea>
+        </div>
+      `).join("");
+
+      const choicesHtml = q.choices.map((c, i) => `
+        <div class="choice-row ${c.correct ? "is-correct" : ""}">
+          <label style="display:flex;align-items:center;gap:6px;margin-top:0;color:var(--ink);">
+            <input type="radio" name="correct-choice" value="${i}" ${c.correct ? "checked" : ""} />
+            选项 ${["A","B","C","D"][i]} ${c.correct ? "（✅ 正确答案）" : "（错误选项）"}
+          </label>
+          <textarea data-c-text="${i}" placeholder="选项文字">${escapeText(c.text)}</textarea>
+          ${c.correct ? `
+            <label>答对后的鼓励文案</label>
+            <input type="text" data-c-pdesc="${i}" value="${escapeAttr(c.passDesc || "")}" />
+          ` : `
+            <label>答错后的幽默后果</label>
+            <input type="text" data-c-edesc="${i}" value="${escapeAttr(c.endDesc || "")}" />
+          `}
+        </div>
+      `).join("");
+
+      pane.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h2 style="margin:0;font-size:18px;">正在编辑：题 ${q.id}</h2>
+          <button class="btn btn-danger" id="btn-del-q" type="button">🗑️ 删除本题</button>
+        </div>
+
+        <div class="row-2">
+          <div><label>所属关卡</label><select id="q-stage">${stageOptions}</select></div>
+          <div><label>科室标签</label><input type="text" id="q-dept" value="${escapeAttr(q.dept)}" /></div>
+        </div>
+        <label>题目标题</label><input type="text" id="q-title" value="${escapeAttr(q.title)}" />
+        <label>诊室背景描述（可留简短 HTML 高亮）</label><textarea id="q-narrator">${escapeText(q.narrator)}</textarea>
+
+        <div class="section-title">💬 角色对话</div>
+        ${dialoguesHtml}
+
+        <div class="section-title">🎯 四个选项（单选框切换哪个是正确答案）</div>
+        ${choicesHtml}
+
+        <div class="section-title">💊 复盘小卡片</div>
+        <label>核心考点</label><input type="text" id="rx-point" value="${escapeAttr(q.card.examPoint)}" />
+        <label>高情商示范话术</label><textarea id="rx-script">${escapeText(q.card.script)}</textarea>
+        <label>法规/伦理依据</label><input type="text" id="rx-law" value="${escapeAttr(q.card.law)}" />
+      `;
+
+      // bind changes live
+      const rebuildStageQIds = () => {
+        data.stages.forEach(s => { s.qIds = data.questions.filter(x => x.stage === s.id).map(x => x.id); });
+      };
+
+      document.getElementById("q-stage").onchange = e => { q.stage = Number(e.target.value); rebuildStageQIds(); renderSidebar(); };
+      document.getElementById("q-dept").oninput = e => q.dept = e.target.value;
+      document.getElementById("q-title").oninput = e => { q.title = e.target.value; renderSidebar(); };
+      document.getElementById("q-narrator").oninput = e => q.narrator = e.target.value;
+
+      pane.querySelectorAll("[data-d-name]").forEach(el => el.oninput = () => q.dialogues[el.dataset.dName].name = el.value);
+      pane.querySelectorAll("[data-d-ava]").forEach(el => el.oninput = () => q.dialogues[el.dataset.dAva].avatar = el.value);
+      pane.querySelectorAll("[data-d-text]").forEach(el => el.oninput = () => q.dialogues[el.dataset.dText].text = el.value);
+
+      pane.querySelectorAll("input[name='correct-choice']").forEach(el => {
+        el.onchange = () => {
+          const ci = Number(el.value);
+          q.choices.forEach((c, idx) => c.correct = (idx === ci));
+          renderEditor();
+        };
+      });
+      pane.querySelectorAll("[data-c-text]").forEach(el => el.oninput = () => q.choices[el.dataset.cText].text = el.value);
+      pane.querySelectorAll("[data-c-pdesc]").forEach(el => el.oninput = () => q.choices[el.dataset.cPdesc].passDesc = el.value);
+      pane.querySelectorAll("[data-c-edesc]").forEach(el => el.oninput = () => q.choices[el.dataset.cEdesc].endDesc = el.value);
+
+      document.getElementById("rx-point").oninput = e => q.card.examPoint = e.target.value;
+      document.getElementById("rx-script").oninput = e => q.card.script = e.target.value;
+      document.getElementById("rx-law").oninput = e => q.card.law = e.target.value;
+
+      document.getElementById("btn-del-q").onclick = () => {
+        if (!confirm("确定删除这道题吗？")) return;
+        data.questions.splice(selectedQIdx, 1);
+        selectedQIdx = Math.max(0, selectedQIdx - 1);
+        rebuildStageQIds(); renderSidebar(); renderEditor();
+      };
+    }
+
+    function escapeAttr(s) { return String(s || "").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
+    function escapeText(s) { return String(s || "").replace(/</g, "&lt;"); }
+
+    document.getElementById("btn-add-stage").onclick = () => {
+      const name = prompt("新关卡名称（比如：医患朋友圈）：");
+      if (!name) return;
+      const newId = data.stages.length ? Math.max(...data.stages.map(s => s.id)) + 1 : 1;
+      data.stages.push({ id: newId, name: name.trim(), emoji: "✨", shortDesc: "新关卡待完善", rewardIcon: "🏅", rewardTitle: `${name.trim()}勋章`, perfectTitle: `${name.trim()}满分王`, qIds: [] });
+      renderSidebar(); renderEditor(); toast(`✅ 已新增第 ${newId} 关`);
+    };
+
+    document.getElementById("btn-add-q").onclick = () => {
+      const newId = data.questions.length ? Math.max(...data.questions.map(q => q.id)) + 1 : 1;
+      const stId = data.stages[data.stages.length - 1]?.id || 1;
+      data.questions.push({
+        id: newId, stage: stId, dept: "新科室", title: "新题目（点击右侧修改）",
+        narrator: "在这里写诊室背景说明。",
+        dialogues: [
+          { avatar: "🙂", name: "患者", text: "医生，我想问个问题…" },
+          { avatar: "🧑‍⚕️", name: "内心 OS", text: "这题该怎么答呢？", inner: true }
+        ],
+        choices: [
+          { text: "选项 A（正确示例）", correct: true, passBadge: "PASS · 闯关成功", passEmoji: "🌟", passTitle: "回答正确！", passDesc: "做得好！" },
+          { text: "选项 B（错误示例）", correct: false, endBadge: "BAD END", endEmoji: "🦘", endTitle: "翻车了！", endDesc: "再想想吧！", hpLoss: 25 },
+          { text: "选项 C（错误示例）", correct: false, endBadge: "BAD END", endEmoji: "🦘", endTitle: "翻车了！", endDesc: "再想想吧！", hpLoss: 25 },
+          { text: "选项 D（错误示例）", correct: false, endBadge: "BAD END", endEmoji: "🦘", endTitle: "翻车了！", endDesc: "再想想吧！", hpLoss: 25 }
+        ],
+        card: { examPoint: "填写西综核心考点", steps: ["步骤一", "步骤二"], script: "填写示范话术", law: "填写法规或伦理依据" }
+      });
+      data.stages.forEach(s => { s.qIds = data.questions.filter(x => x.stage === s.id).map(x => x.id); });
+      selectedQIdx = data.questions.length - 1;
+      renderSidebar(); renderEditor(); toast(`✅ 已新增题目 ${newId}`);
+    };
+
+    document.getElementById("btn-save-local").onclick = () => {
+      readGlobalInputs();
+      localStorage.setItem(OVERRIDE_KEY, JSON.stringify(data));
+      toast("✅ 已保存到本地！刷新 index.html 即可预览");
+    };
+
+    document.getElementById("btn-export").onclick = () => {
+      readGlobalInputs();
+      const content = `// 由 editor.html 导出 — 覆盖上传到 GitHub 仓库即可全网更新\nwindow.GAME_CONFIG = ${JSON.stringify(data, null, 2)};\n`;
+      const blob = new Blob([content], { type: "application/javascript;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "game-data.js"; a.click();
+      URL.revokeObjectURL(url);
+      toast("⬇️ 已导出 game-data.js，上传 GitHub 覆盖即可！");
+    };
+
+    document.getElementById("btn-reset").onclick = () => {
+      if (!confirm("确定清空本地草稿，恢复为 game-data.js 默认内容吗？")) return;
+      localStorage.removeItem(OVERRIDE_KEY);
+      data = JSON.parse(JSON.stringify(window.GAME_CONFIG));
+      selectedQIdx = 0; syncGlobalInputs(); renderSidebar(); renderEditor();
+      toast("↩️ 已恢复默认数据");
+    };
+
+    syncGlobalInputs(); renderSidebar(); renderEditor();
+  </script>
+</body>
+</html>

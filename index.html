@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>规培生存指南：医患沟通大冒险</title>
+  <style>
+    :root {
+      --bg: #f3f8f6;
+      --card: #ffffff;
+      --ink: #1b272c;
+      --muted: #5a6c73;
+      --mint: #18a08e;
+      --mint-dark: #117a6c;
+      --mint-light: #e0f5f1;
+      --coral: #f05a46;
+      --coral-light: #ffece9;
+      --amber: #f5a623;
+      --amber-light: #fff3d1;
+      --blue: #2f74e0;
+      --blue-light: #e9f1ff;
+      --purple-light: #f1ecff;
+      --border: 3px solid #1b272c;
+      --shadow: 5px 5px 0 #1b272c;
+      --shadow-sm: 3px 3px 0 #1b272c;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(180deg, #eef6f4 0%, #f7faf9 100%);
+      color: var(--ink);
+      display: flex; justify-content: center; padding: 14px 12px 76px;
+    }
+    .app { width: 100%; max-width: 740px; position: relative; }
+
+    strong.kw { font-weight: 900; color: #0e181c; }
+    mark.hl { background: #ffe98a; color: #162126; padding: 0 4px; border-radius: 5px; font-weight: 800; }
+    mark.hl-mint { background: #c8f3ea; color: #0d4a41; padding: 0 4px; border-radius: 5px; font-weight: 800; }
+    mark.hl-red { background: #ffd5ce; color: #8a2013; padding: 0 4px; border-radius: 5px; font-weight: 800; }
+
+    /* Toast */
+    .toast {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-90px);
+      background: #1b272c; color: #ffe98a; border: 2px solid #ffe98a;
+      padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 900;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.2); z-index: 1500;
+      transition: transform 0.28s cubic-bezier(.22,.68,.36,1.35);
+      pointer-events: none; max-width: 92vw; text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* HUD */
+    .hud {
+      background: var(--card); border: var(--border); border-radius: 15px;
+      box-shadow: var(--shadow-sm); padding: 8px 12px; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .hud-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border: 2px solid var(--ink); border-radius: 999px;
+      font-size: 12px; font-weight: 800; background: var(--mint-light);
+    }
+    .badge.warn { background: var(--amber-light); }
+    .badge.danger { background: var(--coral-light); }
+    .badge.neutral { background: #f2f5f6; }
+
+    .btn-icon {
+      border: 2px solid var(--ink); background: #fff; border-radius: 9px;
+      padding: 4px 9px; font-size: 12px; font-weight: 800; cursor: pointer;
+      box-shadow: 2px 2px 0 var(--ink); text-decoration: none; color: var(--ink);
+    }
+    .btn-icon:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
+
+    .panel {
+      background: var(--card); border: var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 20px 18px; position: relative; overflow: hidden;
+    }
+    .panel.shake { animation: shake 0.45s ease; }
+    @keyframes shake {
+      0%,100%{transform:translateX(0);} 18%{transform:translateX(-9px) rotate(-0.8deg);}
+      38%{transform:translateX(9px) rotate(0.8deg);} 58%{transform:translateX(-6px) rotate(-0.5deg);}
+      78%{transform:translateX(5px) rotate(0.4deg);}
+    }
+    .pop { animation: popIn 0.25s ease-out; }
+    @keyframes popIn { 0%{transform:scale(0.96);opacity:0;} 100%{transform:scale(1);opacity:1;} }
+
+    /* Splash Screen with Hakimi Mascot */
+    .splash-wrap { text-align: center; padding: 8px 4px 4px; }
+    .mascot-frame {
+      width: 126px; height: 126px; margin: 0 auto 10px;
+      border-radius: 28px; border: 3.5px solid var(--ink);
+      background: linear-gradient(135deg, #f3ecff 0%, #e4f8f4 100%);
+      box-shadow: 4px 4px 0 var(--ink); overflow: hidden;
+      animation: emblemBounce 2s ease-in-out infinite;
+    }
+    .mascot-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    @keyframes emblemBounce { 0%,100%{transform:translateY(0) rotate(-1.5deg);} 50%{transform:translateY(-8px) rotate(1.5deg);} }
+    .hero-tag {
+      display: inline-block; background: var(--purple-light); border: 2px solid var(--ink);
+      border-radius: 999px; padding: 3px 12px; font-size: 12px; font-weight: 800; margin-bottom: 8px;
+    }
+    .splash-title { font-size: 29px; line-height: 1.22; margin: 2px 0 6px; animation: titleSlide 0.5s ease-out both; }
+    .splash-sub { color: var(--muted); font-size: 14px; line-height: 1.6; margin: 0 auto 12px; max-width: 500px; }
+    @keyframes titleSlide { 0%{transform:translateY(14px);opacity:0;} 100%{transform:translateY(0);opacity:1;} }
+
+    /* Hakimi Mini Sticker Strip inside Outcome / Reward */
+    .hakimi-strip {
+      display: flex; align-items: center; gap: 10px;
+      background: #f6f1ff; border: 2px solid var(--ink); border-radius: 13px;
+      padding: 7px 10px; margin-bottom: 12px;
+    }
+    .hakimi-strip img {
+      width: 56px; height: 56px; border-radius: 12px; border: 2px solid var(--ink);
+      object-fit: cover; background: #fff; flex-shrink: 0;
+    }
+    .hakimi-strip-text { font-size: 13px; line-height: 1.45; }
+    .hakimi-strip-name { font-weight: 900; font-size: 11.5px; color: #5b3fa6; margin-bottom: 2px; }
+
+    /* Compact Square Stage Grid (Scales smoothly to 8, 12, 20+ stages!) */
+    .hub-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .hub-title { font-size: 21px; margin: 0; }
+    .hub-sub { font-size: 12.5px; color: var(--muted); margin: 3px 0 0; }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stage-tile {
+      aspect-ratio: 1 / 1;
+      background: #fff; border: 2.5px solid var(--ink); border-radius: 16px;
+      padding: 9px 7px; cursor: pointer; box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      text-align: center; position: relative;
+      transition: transform 0.1s ease, background 0.14s ease;
+    }
+    .stage-tile:hover { background: #effaf7; transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ink); }
+    .stage-tile:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
+    .stage-tile.cleared { background: #effcf7; }
+    .stage-tile.perfect { background: #fff9e0; }
+    .stage-tile.coming {
+      background: #f5f7f8; border-style: dashed; color: var(--muted);
+      box-shadow: none; cursor: default; justify-content: center; gap: 6px;
+    }
+    .stage-tile.coming:hover { transform: none; background: #f5f7f8; box-shadow: none; }
+
+    .tile-top { width: 100%; display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 900; }
+    .tile-num { background: var(--ink); color: #fff; padding: 1px 6px; border-radius: 999px; }
+    .tile-badge { font-size: 12px; }
+    .tile-emoji { font-size: 32px; line-height: 1; }
+    .tile-name { font-size: 12.5px; font-weight: 900; line-height: 1.25; }
+    .tile-sub { font-size: 10px; color: var(--muted); line-height: 1.2; }
+
+    .hub-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+    .hub-actions .btn { flex: 1; min-width: 125px; padding: 10px 12px; font-size: 14px; }
+
+    /* Floating Circular Profile Button */
+    .fab-profile {
+      position: fixed; right: 18px; bottom: 18px;
+      width: 62px; height: 62px; border-radius: 50%;
+      background: #fff; border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
+      cursor: pointer; z-index: 900;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: transform 0.12s ease;
+    }
+    .fab-profile:hover { transform: scale(1.07); }
+    .fab-profile:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .fab-emoji { font-size: 25px; line-height: 1; }
+    .fab-label { font-size: 9.5px; font-weight: 900; margin-top: 1px; }
+
+    /* Disclaimer */
+    .disclaimer-box {
+      background: #fffdf4; border: 2px dashed #c9971a; border-radius: 13px;
+      padding: 10px 12px; margin: 10px 0 12px; font-size: 12px; line-height: 1.55; color: #3c474c; text-align: left;
+    }
+    .disclaimer-title { font-weight: 900; color: #8c6300; margin-bottom: 3px; font-size: 12.5px; }
+    .disclaimer-box ul { margin: 3px 0 7px; padding-left: 17px; }
+    .agree-label {
+      display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 800;
+      cursor: pointer; user-select: none; background: #fff; border: 2px solid var(--ink);
+      border-radius: 10px; padding: 6px 9px;
+    }
+    .agree-label input { width: 16px; height: 16px; accent-color: var(--mint); cursor: pointer; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: var(--border); border-radius: 14px; padding: 11px 16px;
+      font-size: 15px; font-weight: 800; cursor: pointer; box-shadow: var(--shadow-sm);
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    .btn:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--mint); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--mint-dark); }
+    .btn-amber { background: var(--amber); color: var(--ink); }
+    .btn-secondary { background: #fff; color: var(--ink); }
+    .btn-full { width: 100%; }
+
+    /* Stage SVG */
+    .stage-wrap {
+      background: #fffdf7; border: 2.5px solid var(--ink); border-radius: 16px;
+      overflow: hidden; margin-bottom: 12px; position: relative;
+      box-shadow: 3px 3px 0 rgba(27,39,44,0.12);
+    }
+    .stage-svg { display: block; width: 100%; height: auto; max-height: 205px; }
+    .stage-caption {
+      position: absolute; top: 8px; right: 10px; font-size: 11px; font-weight: 800;
+      padding: 2px 8px; background: rgba(255,255,255,0.92); border: 2px solid var(--ink); border-radius: 999px;
+    }
+    .anim-bob { animation: bob 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center bottom; }
+    .anim-bob-fast { animation: bob 0.9s ease-in-out infinite; transform-box: fill-box; transform-origin: center bottom; }
+    .anim-run { animation: kidRun 1.8s ease-in-out infinite; }
+    .anim-pulse { animation: pulse 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-sweat { animation: sweat 1.4s ease-in infinite; }
+    .anim-blink { animation: blink 1s steps(2, start) infinite; }
+    @keyframes bob { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-4px);} }
+    @keyframes kidRun { 0%,100%{transform:translateX(0) translateY(0);} 25%{transform:translateX(-18px) translateY(-10px);} 50%{transform:translateX(-34px) translateY(0);} 75%{transform:translateX(-16px) translateY(-8px);} }
+    @keyframes pulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.1);} }
+    @keyframes sweat { 0%{transform:translateY(0);opacity:0.95;} 100%{transform:translateY(12px);opacity:0;} }
+    @keyframes blink { 50%{opacity:0.35;} }
+
+    /* Kangaroo fail card */
+    .roo-card {
+      background: linear-gradient(180deg, #fff5cc 0%, #ffe699 100%);
+      border: 3px solid var(--ink); border-radius: 16px;
+      padding: 12px 14px; margin-bottom: 10px;
+      display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow-sm);
+    }
+    .roo-svg { width: 98px; height: 98px; flex-shrink: 0; }
+    .roo-bubble { flex: 1; background: #fff; border: 2.5px solid var(--ink); border-radius: 14px; padding: 9px 12px; }
+    .roo-scream { font-size: 16px; font-weight: 900; color: #c92a2a; line-height: 1.35; margin: 0 0 3px; }
+    .roo-sub { font-size: 12px; color: var(--muted); margin: 0; }
+
+    /* Question */
+    .level-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+    .level-pill { background: var(--ink); color: #fff; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
+    .stage-pill { background: var(--amber-light); border: 2px solid var(--ink); font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 999px; }
+    .dept-pill { background: var(--blue-light); border: 2px solid var(--ink); font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 999px; }
+    .level-title { font-size: 19.5px; margin: 2px 0 10px; }
+
+    .scene-box {
+      background: #f8fbfa; border: 2px solid var(--ink); border-radius: 14px;
+      padding: 10px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .narrator {
+      font-size: 13px; color: #36474d; background: #fff;
+      border-left: 4px solid var(--mint); border-radius: 8px; padding: 6px 10px; line-height: 1.55;
+    }
+    .bubble-row { display: flex; align-items: flex-start; gap: 8px; }
+    .bubble-row.inner { flex-direction: row-reverse; }
+    .bubble-avatar {
+      font-size: 22px; width: 34px; height: 34px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: #fff; border: 2px solid var(--ink); border-radius: 50%;
+    }
+    .bubble {
+      background: #fff; border: 2px solid var(--ink); border-radius: 12px;
+      padding: 7px 10px; font-size: 13.8px; line-height: 1.5; max-width: 86%;
+    }
+    .bubble-row.inner .bubble { background: var(--amber-light); }
+    .speaker-name { font-size: 11px; font-weight: 800; color: var(--muted); margin-bottom: 2px; }
+
+    .prompt-hint { font-size: 12px; font-weight: 800; color: var(--muted); margin: 4px 0 8px; }
+    .choices { display: flex; flex-direction: column; gap: 8px; }
+    .choice-btn {
+      width: 100%; text-align: left; background: #fff; border: 2.5px solid var(--ink);
+      border-radius: 13px; padding: 10px 12px; font-size: 14px; line-height: 1.5;
+      color: var(--ink); font-weight: 500; cursor: pointer;
+      display: flex; gap: 10px; align-items: flex-start;
+      box-shadow: 3px 3px 0 var(--ink); transition: transform 0.08s ease, background 0.12s ease;
+    }
+    .choice-btn:hover { background: #effaf7; transform: translate(-1px, -1px); }
+    .choice-btn:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
+    .choice-key {
+      flex-shrink: 0; width: 24px; height: 24px; border-radius: 7px;
+      background: #f2f5f6; border: 2px solid var(--ink);
+      display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 12px;
+    }
+
+    /* Outcome, Rewards, Rx Card */
+    .outcome-box { border: var(--border); border-radius: 15px; padding: 13px; margin-bottom: 12px; }
+    .outcome-box.pass { background: #e8faf4; }
+    .outcome-box.fail { background: #fff0ed; }
+    .stamp {
+      display: inline-block; font-weight: 900; font-size: 12px; padding: 3px 10px;
+      border: 2.5px solid; border-radius: 7px; transform: rotate(-2deg); margin-bottom: 6px;
+    }
+    .outcome-box.pass .stamp { color: var(--mint-dark); border-color: var(--mint-dark); background: #fff; }
+    .outcome-box.fail .stamp { color: #c4301f; border-color: #c4301f; background: #fff; }
+    .outcome-title { font-size: 18px; margin: 0 0 5px; display: flex; align-items: center; gap: 7px; }
+    .outcome-desc { margin: 0; font-size: 13.8px; line-height: 1.55; }
+    .damage-tag { display: inline-block; margin-top: 7px; font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 999px; background: #fff; border: 2px solid var(--ink); }
+
+    .reward-card {
+      background: linear-gradient(135deg, #fff8d9 0%, #e7faf3 100%);
+      border: 3px solid var(--ink); border-radius: 16px;
+      padding: 18px 14px; text-align: center; margin-bottom: 12px; box-shadow: var(--shadow-sm);
+    }
+    .reward-icon { font-size: 48px; line-height: 1; margin-bottom: 6px; }
+    .reward-badge { display: inline-block; font-size: 12px; font-weight: 900; background: var(--amber); border: 2px solid var(--ink); border-radius: 999px; padding: 3px 12px; margin-bottom: 6px; }
+    .reward-xp { display: inline-block; margin-top: 8px; background: #1b272c; color: #ffe98a; font-weight: 900; font-size: 13px; padding: 4px 13px; border-radius: 999px; }
+
+    .rx-card { background: #fffdf7; border: var(--border); border-radius: 15px; overflow: hidden; margin-bottom: 12px; box-shadow: var(--shadow-sm); }
+    .rx-header { background: var(--ink); color: #fff; padding: 7px 12px; display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 800; }
+    .rx-body { padding: 11px 12px; font-size: 13.5px; line-height: 1.58; }
+    .rx-section { margin-bottom: 8px; }
+    .rx-section:last-child { margin-bottom: 0; }
+    .rx-label { font-weight: 900; font-size: 12px; color: var(--mint-dark); margin-bottom: 2px; }
+    .rx-list { margin: 0; padding-left: 18px; }
+    .quote-box { background: var(--mint-light); border: 2px solid var(--ink); border-radius: 10px; padding: 7px 10px; font-size: 13px; line-height: 1.55; font-weight: 600; }
+    .law-note { font-size: 12px; color: #3c4f57; background: #f1f4f6; padding: 6px 9px; border-radius: 8px; border-left: 4px solid var(--blue); }
+
+    .action-row { display: flex; gap: 9px; flex-wrap: wrap; }
+    .action-row .btn { flex: 1; min-width: 135px; }
+
+    .summary-item { border: 2px solid var(--ink); border-radius: 11px; padding: 8px 11px; background: #fff; font-size: 13px; }
+    .summary-item summary { font-weight: 800; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    .summary-item summary::-webkit-details-marker { display: none; }
+
+    /* Comments */
+    .comments-box { background: #f8fbfa; border: var(--border); border-radius: 15px; padding: 12px; margin-bottom: 12px; }
+    .comments-note { font-size: 11.5px; color: var(--muted); background: #fff; border: 1.5px dashed #9fb0b6; border-radius: 8px; padding: 6px 9px; margin-bottom: 9px; line-height: 1.5; }
+    .tag-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 7px; }
+    .tag-chip { font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; border: 2px solid var(--ink); background: #fff; cursor: pointer; }
+    .tag-chip.active { background: var(--amber-light); }
+    .comment-form { display: flex; flex-direction: column; gap: 7px; margin-bottom: 10px; }
+    .input, .textarea { width: 100%; border: 2px solid var(--ink); border-radius: 10px; padding: 8px 10px; font-size: 13.5px; font-family: inherit; background: #fff; }
+    .textarea { resize: vertical; min-height: 58px; }
+    .comment-list { display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; }
+    .comment-card { background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 9px 11px; }
+    .comment-card.pinned { background: #fffbef; border-color: #8c6300; }
+    .comment-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; font-size: 12px; }
+    .comment-name { font-weight: 900; }
+    .comment-tag { font-size: 10.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: var(--mint-light); border: 1.5px solid var(--ink); margin-left: 5px; }
+    .comment-text { font-size: 13.5px; line-height: 1.5; margin: 0 0 6px; }
+    .comment-foot { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--muted); }
+    .vote-group { display: flex; gap: 6px; }
+    .vote-btn { border: 1.5px solid var(--ink); background: #fff; border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .vote-btn.liked { background: var(--mint-light); color: var(--mint-dark); }
+    .vote-btn.disliked { background: var(--coral-light); color: #b92c1b; }
+
+    /* Modals */
+    .modal-mask {
+      position: fixed; inset: 0; background: rgba(20, 30, 35, 0.45);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; z-index: 1100;
+    }
+    .modal-card {
+      width: 100%; max-width: 470px; max-height: 88vh; overflow-y: auto;
+      background: #fff; border: var(--border); border-radius: 20px;
+      box-shadow: 6px 6px 0 var(--ink); padding: 18px; animation: popIn 0.2s ease-out;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .modal-title { margin: 0; font-size: 18px; }
+    .xp-track { width: 100%; height: 14px; background: #e3ece9; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; margin: 7px 0 4px; }
+    .xp-fill { height: 100%; background: linear-gradient(90deg, #f5a623, #ffd166); transition: width 0.45s ease; }
+    .ladder { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 12px; }
+    .ladder-step { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; border: 2px solid var(--ink); background: #f2f5f6; color: var(--muted); }
+    .ladder-step.done { background: var(--mint-light); color: var(--mint-dark); }
+    .ladder-step.current { background: var(--amber); color: var(--ink); }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; }
+    .stat-box { background: #f8fbfa; border: 2px solid var(--ink); border-radius: 11px; padding: 8px 6px; text-align: center; }
+    .stat-val { font-size: 18px; font-weight: 900; }
+    .stat-lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+
+    /* Subtle co-creator watermark footer */
+    .footer-credit {
+      text-align: center; font-size: 11.5px; color: #8c9ca3; margin-top: 16px; line-height: 1.7;
+    }
+    .footer-credit a { color: #7a8b93; text-decoration: none; border-bottom: 1px dashed #b4c2c7; }
+    .footer-credit a:hover { color: var(--ink); }
+
+    #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 1200; }
+
+    @media (max-width: 560px) {
+      .stage-grid { grid-template-columns: repeat(2, 1fr); gap: 9px; }
+      .roo-card { flex-direction: column; text-align: center; }
+      .splash-title { font-size: 24px; }
+      .panel { padding: 15px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <main class="app">
+    <div class="hud" id="hud" style="display:none;">
+      <div class="hud-group">
+        <button class="btn-icon" id="back-hub" type="button">‹ 选关</button>
+        <span class="badge" id="hud-hp">🧠 理智：100</span>
+        <span class="badge warn" id="hud-deaths">🔨 挨锤：0</span>
+        <span class="badge neutral" id="hud-stage">第 1 关</span>
+      </div>
+      <div class="hud-group">
+        <button class="btn-icon" id="sound-toggle" type="button">🔊 音效</button>
+      </div>
+    </div>
+
+    <section class="panel pop" id="screen"></section>
+
+    <div class="footer-credit">
+      <div id="credit-line">联合制作：香草哈基米（B站） × 哈基米（Gemini）</div>
+      <div style="font-size:10.5px;color:#98a6ad;">部分表情包图像来源于网络，如有侵权请联系删除</div>
+      <div>
+        <a href="javascript:void(0)" id="footer-feedback">📮 反馈 / 侵权联系</a>
+        &nbsp;·&nbsp;
+        <a href="./editor.html" target="_blank">⚙️ 关卡文字后台</a>
+      </div>
+    </div>
+  </main>
+
+  <button class="fab-profile" id="fab-profile" type="button" style="display:none;" title="个人职称与经验">
+    <span class="fab-emoji" id="fab-emoji">📚</span>
+    <span class="fab-label">我</span>
+  </button>
+
+  <div id="modal-root"></div>
+
+  <!-- External editable data file -->
+  <script src="./game-data.js"></script>
+  <script>
+    /* ========= 1. LOAD CONFIG (localStorage override -> game-data.js -> built-in fallback) ========= */
+    const BUILTIN_GAME_CONFIG = {
+      title: "规培生存指南：医患沟通大冒险",
+      creatorCredit: "联合制作：香草哈基米（B站） × 哈基米（Gemini）",
+      contact: {
+        bilibili: "B站搜索：香草哈基米（私信反馈 / 投稿新关卡）",
+        email: "（可在 editor.html 后台填写你的反馈邮箱）",
+        notice: "如发现内容不当、事实错误或涉及版权疑问，请第一时间通过以上方式联系，我们将尽快修改或删除。部分表情包图像来源于网络，如有侵权请联系删除。"
+      },
+      stages: [
+        { id: 1, name: "门诊初体验", emoji: "🏥", shortDesc: "拒查老爸·熊孩子", rewardIcon: "🛡️", rewardTitle: "门诊防暴盾牌", perfectTitle: "黄金免锤盾", qIds: [1, 2] },
+        { id: 2, name: "心理与取证", emoji: "🎙️", shortDesc: "百度博士·暗中录音", rewardIcon: "🎙️", rewardTitle: "冷静麦克风", perfectTitle: "法庭免疫话筒", qIds: [3, 4] },
+        { id: 3, name: "伦理与红线", emoji: "⚖️", shortDesc: "隐瞒病情·深夜红包", rewardIcon: "🕊️", rewardTitle: "廉洁金钟罩", perfectTitle: "端水大师圣杯", qIds: [5, 6] },
+        { id: 4, name: "生死一线间", emoji: "🚨", shortDesc: "ICU抢救·术中变更", rewardIcon: "👑", rewardTitle: "急诊定海神针", perfectTitle: "三甲镇院之宝", qIds: [7, 8] }
+      ],
+      questions: [
+        {
+          id: 1, stage: 1, dept: "心内科 / 急诊", title: "倔强老爸与“物理讲理”孝子",
+          narrator: `周五 4:55。72 岁大爷<mark class="hl">胸闷 + 心电图 ST 段可疑改变</mark>（疑似心梗），但他坚持拒查，壮汉儿子在旁紧盯着你。`,
+          dialogues: [
+            { avatar: "👴", name: "倔强老爸", text: `查啥查！就是岔气了，抽血花冤枉钱，回家贴膏药！` },
+            { avatar: "😤", name: "壮汉儿子", text: `别吓唬我爸！不过真出事你得负责哈！` },
+            { avatar: "🧑‍⚕️", name: "内心 OS", text: `一边防心梗，一边防挨揍…这题怎么选才稳？`, inner: true }
+          ],
+          choices: [
+            { text: `拍桌子回应：“不查赶紧签字走人，别耽误后面患者！”`, correct: false, endBadge: "BAD END · 直接开除", endEmoji: "🦘", endTitle: "物理沟通现场翻车", endDesc: `孝子当场炸毛拎起叫号机，院办连夜给你发了黄袍转岗通知书。`, hpLoss: 30 },
+            { text: `同时向父子通俗说明心梗风险；若仍坚持拒查，请其签署拒绝检查知情同意书并在病历详实记录。`, correct: true, passBadge: "PASS · 闯关成功", passEmoji: "🛡️", passTitle: "端水大师，滴水不漏！", passDesc: `大爷听完“抽管血买个放心”终于松口；就算仍拒绝，<mark class="hl-mint">充分告知 + 签字留痕</mark>也稳守底线。` },
+            { text: `笑着放走：“老人家觉得没事就先回家休息吧”，病历只写“胸闷待查”。`, correct: false, endBadge: "BAD END · 法庭 VIP", endEmoji: "⚖️", endTitle: "少写一句话，赔掉半套房", endDesc: `凌晨大爷心梗抢救无效，家属凭 4 个字病历起诉：<mark class="hl-red">未尽到充分告知义务</mark>！`, hpLoss: 35 },
+            { text: `私下联合儿子骗老人抽血，顺便把肌钙蛋白查了。`, correct: false, endBadge: "BAD END · 知情权双杀", endEmoji: "📢", endTitle: "老爸觉醒，全家反水", endDesc: `大爷看到化验单当场投诉你<mark class="hl-red">欺骗患者、隐瞒检查</mark>！`, hpLoss: 25 }
+          ],
+          card: {
+            examPoint: "知情同意权 + 充分告知义务 + 拒绝医疗书面留痕",
+            steps: [`通俗告知：讲清最危险的可能、不检查后果及必要性。`, `不欺骗：尊重完全民事行为能力患者的自主权。`, `书面留痕：坚持拒查必须签字并详记病历。`],
+            script: `“大爷，这种胸闷最怕心脏血管堵住。抽血是帮您排除最危险的可能。若确实想先回家，我尊重您，但需要签字确认已知晓风险。”`,
+            law: "《民法典》第 1219 条：未尽到说明义务造成损害的，医疗机构应当承担赔偿责任。"
+          }
+        },
+        {
+          id: 2, stage: 1, dept: "儿科门诊", title: "诊室永动机：熊孩子与玻璃心妈",
+          narrator: `给 5 岁娃做听诊/咽拭子，他<mark class="hl">满屋狂奔差点撞翻酒精瓶</mark>，妈妈低头刷手机还一脸宠溺。`,
+          dialogues: [
+            { avatar: "👦", name: "小旋风", text: `打针的都是大坏蛋！你抓不到我！（狂拍键盘）` },
+            { avatar: "👩", name: "玻璃心妈", text: `医生别介意哈，孩子嘛天性活泼，长大就好了～` },
+            { avatar: "🧑‍⚕️", name: "内心 OS", text: `骂了上热搜，不管撞翻东西还是我的锅…`, inner: true }
+          ],
+          choices: [
+            { text: `大声训斥：“家长怎么管孩子的！再跑出去别看了！”`, correct: false, endBadge: "BAD END · 上热搜开除", endEmoji: "📱", endTitle: "《三甲恶医咆哮幼童》", endDesc: `妈妈秒开录像发网上，喜提同城热搜第 3 + 转岗送外卖体验卡。`, hpLoss: 30 },
+            { text: `彻底不管，戴上耳机默念清心咒，等他自己跑累。`, correct: false, endBadge: "BAD END · 诊室报废", endEmoji: "💥", endTitle: "静音模式翻车", endDesc: `娃一头撞上金属垃圾桶盖，妈妈暴走：<mark class="hl-red">“怎么不提醒看着点！”</mark>`, hpLoss: 25 },
+            { text: `一个滑铲按住肩膀，强行掰开嘴巴捅咽拭子。`, correct: false, endBadge: "BAD END · 哭声爆表", endEmoji: "🚨", endTitle: "柔术诊室翻车", endDesc: `挣扎划伤黏膜，妈妈当场报警喊你<mark class="hl-red">虐待小孩</mark>！`, hpLoss: 30 },
+            { text: `蹲下用游戏化语言转移孩子注意力，同时礼貌请妈妈抱稳并提示桌角磕碰风险。`, correct: true, passBadge: "PASS · 闯关成功", passEmoji: "🌟", passTitle: "幼崽驯服大师！", passDesc: `娃好奇地凑来听“肚子里的恐龙声”，妈妈也顺理成章抱稳配合，30 秒搞定！` }
+          ],
+          card: {
+            examPoint: "儿科沟通原则：非语言安抚 + 家长协作 + 安全管理",
+            steps: [`稳住情绪：绝不当众指责家长或训斥孩子。`, `游戏化转移：蹲下平视，把检查变成有趣互动。`, `给家长分工：提示安全风险，转化成共同合作。`],
+            script: `“宝贝，来听听肚子里的小飞机响不响？妈妈麻烦抱稳他坐腿上，桌角硬容易磕到，咱们半分钟搞定早点回家～”`,
+            law: "医学人文：儿科为“双重患者”（患儿+家长），需兼顾儿童心理安全与家长被尊重感。"
+          }
+        },
+        {
+          id: 3, stage: 2, dept: "消化内科", title: "“百度博士”的灵魂拷问",
+          narrator: `32 岁上班族熬夜吃火锅后上腹隐痛 3 天，甩出 <mark class="hl">18 张搜索截图</mark>，笃定自己得了绝症。`,
+          dialogues: [
+            { avatar: "🤓", name: "百度博士", text: `网上说我这高度符合晚期胃癌！你别哄我，我还能撑几个月？` },
+            { avatar: "🧑‍⚕️", name: "内心 OS", text: `上网查病，起步癌症，封顶绝症…`, inner: true }
+          ],
+          choices: [
+            { text: `肯定他关注健康，规范询问报警症状（黑便、消瘦等），通俗解释大概率为常见胃病并按指征检查。`, correct: true, passBadge: "PASS · 闯关成功", passEmoji: "🧠", passTitle: "用科学打败玄学！", passDesc: `患者长舒一口气，默默删掉了收藏夹里的《临终遗言模板》。` },
+            { text: `嗤笑回应：“你这么懂，你坐我这儿看病呗？”`, correct: false, endBadge: "BAD END · 12345 热线", endEmoji: "📝", endTitle: "喜提晨会点名", endDesc: `患者记下工号，三天后通报你<mark class="hl-red">缺乏人文关怀</mark>。`, hpLoss: 25 },
+            { text: `顺着他的话说：“确实挺像的，先开套 PET-CT 压压惊。”`, correct: false, endBadge: "BAD END · 过度医疗", endEmoji: "💸", endTitle: "焦虑症治成破产症", endDesc: `花几千查完只是胃炎，患者反手投诉<mark class="hl-red">无指征过度检查</mark>。`, hpLoss: 30 },
+            { text: `不问病史直接开药：“瞎查啥，你这就是胃炎，下一个！”`, correct: false, endBadge: "BAD END · 信任归零", endEmoji: "⚠️", endTitle: "自信过头易翻车", endDesc: `没排查报警症状也没解释，患者投诉你<mark class="hl-red">敷衍草率</mark>。`, hpLoss: 25 }
+          ],
+          card: {
+            examPoint: "信息不对称沟通 + 避免过度检查与生硬否定",
+            steps: [`先共情：不嘲讽患者查资料。`, `规范排查：重点询问黑便、消瘦、家族史等报警症状。`, `遵循指征：分层解释，不吓唬也不敷衍。`],
+            script: `“您提前关注身体很不错。不过网上常把最吓人的放前面。您熬夜吃辣后起病，胃炎可能大得多；排查下报警信号再决定要不要胃镜。”`,
+            law: "医学伦理有利与不伤害原则：避免漏诊，也避免过度医疗。"
+          }
+        },
+        {
+          id: 4, stage: 2, dept: "门诊诊室", title: "“医生，你再保证一遍呗？”（暗中录音）",
+          narrator: `你瞥见患者口袋里的手机正在 <mark class="hl-red">● REC 录音</mark>，他却笑着不断用引导性问题套你话。`,
+          dialogues: [
+            { avatar: "🤫", name: "精明患者", text: `所以这药吃完肯定百分百好、绝对没副作用对吧？再说一遍呗～` },
+            { avatar: "🧑‍⚕️", name: "内心 OS", text: `好家伙，这是在采集音频素材呢！`, inner: true }
+          ],
+          choices: [
+            { text: `暴跳抢手机：“偷录什么呢？给我删了！”`, correct: false, endBadge: "BAD END · 抢手机社死", endEmoji: "🔨", endTitle: "有理变理亏", endDesc: `这一抢直接升级为<mark class="hl-red">治安冲突 + 热搜头条</mark>！`, hpLoss: 35 },
+            { text: `直接罢诊：“录音就不看了，请你出去！”`, correct: false, endBadge: "BAD END · 拒绝接诊", endEmoji: "🚫", endTitle: "暴躁发言被完整收录", endDesc: `你的怒吼已被对方存成无损音质。`, hpLoss: 30 },
+            { text: `保持冷静专业，严谨说明药物疗效概率、常见副作用与复诊指征，并同步记录病历。`, correct: true, passBadge: "PASS · 闯关成功", passEmoji: "🎙️", passTitle: "他录得越多，你越稳！", passDesc: `你滴水不漏的专业表述不仅保护了自己，对方也默默关掉了录音。` },
+            { text: `顺口敷衍：“对对对，肯定百分百没问题。”`, correct: false, endBadge: "BAD END · 音频铁证", endEmoji: "🎙️", endTitle: "一句话变成永久王牌", endDesc: `只要出现哪怕 1% 过敏反应，这段录音就是最强证据。`, hpLoss: 35 }
+          ],
+          card: {
+            examPoint: "合规沟通：严谨表述 + 情绪稳定 + 不作绝对保证",
+            steps: [`别抢别吼：争抢设备会瞬间让你失去主动权。`, `规范用词：用“大概率 / 可能 / 个体差异”代替绝对词。`, `病历同步：记录告知要点与复诊指征。`],
+            script: `“这药对多数人效果不错，但体质不同没有百分百保证，也可能有胃部不适或皮疹。我写清楚注意事项，有异常随时复诊。”`,
+            law: "职业防护要点：坦荡严谨的沟通本身就是最强的护身符。"
+          }
+        },
+        {
+          id: 5, stage: 3, dept: "肿瘤内科", title: "“医生，千万别告诉我爸真相！”",
+          narrator: `65 岁退休教师确诊<mark class="hl">恶性肿瘤（仍有规范治疗机会）</mark>，女儿拦门要求隐瞒，患者在走廊主动询问。`,
+          dialogues: [
+            { avatar: "😭", name: "孝顺女儿", text: `求求你帮我瞒着！就说是普通良性结节吧！` },
+            { avatar: "👴", name: "门外患者", text: `医生啊，有啥问题直接跟我说，我好安排后续治疗。` },
+            { avatar: "🧑‍⚕️", name: "内心 OS", text: `一边是家属的恐惧，一边是患者本人的权利…`, inner: true }
+          ],
+          choices: [
+            { text: `答应女儿：“行，待会就骗他说是普通发炎！”`, correct: false, endBadge: "BAD END · 剥夺自主权", endEmoji: "📜", endTitle: "谎言越编越大", endDesc: `老人拒绝治疗耽误病情，后来看到病历投诉<mark class="hl-red">违反知情同意权</mark>。`, hpLoss: 30 },
+            { text: `推开门直接喊：“大爷，您确诊恶性肿瘤了！”`, correct: false, endBadge: "BAD END · 零缓冲核弹", endEmoji: "💔", endTitle: "把坏消息当炮仗扔", endDesc: `老人当场发抖差点晕倒，女儿哭到崩溃。`, hpLoss: 35 },
+            { text: `两头不管：“你们父女俩自己商量好再来找我吧。”`, correct: false, endBadge: "BAD END · 责任缺位", endEmoji: "🏃", endTitle: "甩锅火葬场", endDesc: `家属崩溃、患者猜疑，最佳治疗窗口被拖延。`, hpLoss: 25 },
+            { text: `理解家属担忧并说明长期瞒不住且影响治疗；商定安静环境、分步温和告知并强调治疗希望。`, correct: true, passBadge: "PASS · 闯关成功", passEmoji: "🕊️", passTitle: "温柔而有力量！", passDesc: `女儿终于明白“陪伴比隐瞒更重要”，老人平稳开启规范治疗。` }
+          ],
+          card: {
+            examPoint: "知情同意权 vs 保护性医疗边界（SPIKES 策略）",
+            steps: [`保护性医疗 ≠ 永久撒谎：意识清醒且主动询问的患者优先保障知情权。`, `先安抚家属：说明隐瞒会影响签字与治疗配合。`, `SPIKES 分步告知：私密环境 → 评估意愿 → 循序告知 → 共情安抚 → 方案。`],
+            script: `“我理解您想保护爸爸。但后期治疗都需要他配合签字，不如选个安静地方，把情况和治疗办法一起温和告诉他。”`,
+            law: "《民法典》第 1219 条：不宜向患者说明时向近亲属说明；须平衡患者法定知情权。"
+          }
+        },
+        {
+          id: 6, stage: 3, dept: "普外科病房", title: "深夜塞过来的“神秘信封”",
+          narrator: `明早大手术，晚上 9 点家属溜进办公室，往你白大褂兜里猛塞<mark class="hl">厚厚红信封</mark>。`,
+          dialogues: [
+            { avatar: "🤫", name: "紧张家属", text: `你不收我们今晚睡不着，怕明天手术不用心啊！` },
+            { avatar: "🧑‍⚕️", name: "内心 OS", text: `这信封烫手得像颗手雷…`, inner: true }
+          ],
+          choices: [
+            { text: `想着“只收这一次应该没事”，顺手揣进兜里。`, correct: false, endBadge: "BAD END · 红线爆炸", endEmoji: "🚓", endTitle: "喜提行业“社死”", endDesc: `家属兜里正录着音！面临<mark class="hl-red">停职、吊销执照</mark>风险。`, hpLoss: 45 },
+            { text: `坚决但温和地婉拒并打消顾虑；实在硬塞无法退回的，按规定上交纪检或冲抵住院费并留痕。`, correct: true, passBadge: "PASS · 闯关成功", passEmoji: "🏅", passTitle: "守住底线，安抚人心！", passDesc: `家属踏实收回信封，术后送来的是一面锦旗！` },
+            { text: `把红包摔桌上大吼：“你侮辱谁呢！手术爱做不做！”`, correct: false, endBadge: "BAD END · 吓跑患者", endEmoji: "😱", endTitle: "好人没当好还丢信任", endDesc: `家属以为得罪主刀连夜转院，还投诉你态度恶劣。`, hpLoss: 25 },
+            { text: `嘴上拒绝但暗示：“别给现金，改转微信或者购物卡吧。”`, correct: false, endBadge: "BAD END · 变相受贿", endEmoji: "⛓️", endTitle: "罪加一等", endDesc: `转账记录铁证如山，职业生涯光速通关。`, hpLoss: 45 }
+          ],
+          card: {
+            examPoint: "《廉洁从业九项准则》——严禁收受红包",
+            steps: [`绝对红线：现金、转账、购物卡、贵重礼品一律严禁。`, `消除焦虑：用专业承诺化解家属“怕不用心”的心理。`, `无法退回必留痕：24 小时内上交纪检或冲抵住院费。`],
+            script: `“心意我领了，但这真是医院铁律。不管有没有红包，明天团队都会全力以赴！钱留着给病人买营养品吧。”`,
+            law: "依据《九项准则》及《医师法》：违者面临暂停执业、吊销执照乃至法律追责。"
+          }
+        },
+        {
+          id: 7, stage: 4, dept: "ICU / 急诊抢救", title: "“你必须给我爸治好！”",
+          narrator: `82 岁<mark class="hl">多器官功能衰竭</mark>，刚抢救完出门，满眼血丝的家属一把抓住你袖子逼要准话。`,
+          dialogues: [
+            { avatar: "😫", name: "崩溃家属", text: `积蓄都拿出来了！今晚是不是一定能治好？治不好我不答应！` },
+            { avatar: "🧑‍⚕️", name: "内心 OS", text: `医学不是神学，但这会儿话没说好真会炸…`, inner: true }
+          ],
+          choices: [
+            { text: `拍胸脯保证：“放心吧！明天保证生龙活虎！”`, correct: false, endBadge: "BAD END · 承诺反噬", endEmoji: "💣", endTitle: "绝对化承诺埋雷", endDesc: `半夜病情恶化，家属怒吼：<mark class="hl-red">“你下午亲口保证能治好的！”</mark>`, hpLoss: 35 },
+            { text: `冷漠甩手：“老成这样早晚的事，能活算运气。”`, correct: false, endBadge: "BAD END · 引爆绝望", endEmoji: "🧊", endTitle: "压垮骆驼的最后一句话", endDesc: `冰冷言辞把悲伤瞬间转化为愤怒，冲突一触即发。`, hpLoss: 35 },
+            { text: `塞一沓病危通知：“自己看，出了事别找我。”`, correct: false, endBadge: "BAD END · 机械免责", endEmoji: "📄", endTitle: "甩纸式沟通翻车", endDesc: `没有共情和解释，家属只会认定你在推卸责任。`, hpLoss: 25 },
+            { text: `先共情肯定家属付出，坦诚病情危重与医学不确定性，承诺全力救治减轻痛苦并共同决策。`, correct: true, passBadge: "PASS · 闯关成功", passEmoji: "🏆", passTitle: "有时去治愈，常常去帮助，总是去安慰！", passDesc: `家属紧抓袖子的手慢慢松开：“谢谢大夫，我们配合你们……”` }
+          ],
+          card: {
+            examPoint: "医疗不确定性 + 特鲁多铭言 + 共同决策",
+            steps: [`禁绝对化承诺：永不说“包治好 / 100% 没事”。`, `先接情绪：把对立转化为一起面对病魔。`, `诚实 + 温暖：告知风险并表达全力以赴与人文关怀。`],
+            script: `“我完全理解您的煎熬。老爷子病情很危重，医学上没办法打百分百保票。但只要有一线机会，我们一定全力以赴并尽量减少他的痛苦。”`,
+            law: "医学人文核心：承认医学局限性，通过充分共情与规范告知化解危重冲突。"
+          }
+        },
+        {
+          id: 8, stage: 4, dept: "手术室门口", title: "术中突发新情况：临门一脚签不签？",
+          narrator: `手术台上患者全麻中，探查发现<mark class="hl">更复杂的新病变</mark>，需临时变更术式（非立刻致命、可联系家属）。`,
+          dialogues: [
+            { avatar: "😟", name: "手术室外家属", text: `不是说小手术吗？怎么突然还要切别的？我不敢签！` },
+            { avatar: "🧑‍⚕️", name: "内心 OS", text: `这决定关乎手术台，也关乎知情同意边界…`, inner: true }
+          ],
+          choices: [
+            { text: `觉得“切了是为他好”，不沟通直接扩大切除。`, correct: false, endBadge: "BAD END · 擅自变更术式", endEmoji: "⚖️", endTitle: "好心办了大坏事", endDesc: `因<mark class="hl-red">未取得变更方案同意</mark>，家属起诉侵犯知情同意权！`, hpLoss: 40 },
+            { text: `催促吓唬：“不签字现在就关肚子推出来！”`, correct: false, endBadge: "BAD END · 威胁式签字", endEmoji: "😤", endTitle: "高压催促引发崩溃", endDesc: `家属认为你在推卸责任，情绪彻底失控。`, hpLoss: 30 },
+            { text: `迅速用通俗语言/画图说明新发现，对比两种方案利弊与风险，取得书面变更同意后再操作。`, correct: true, passBadge: "PASS · 闯关成功", passEmoji: "👑", passTitle: "手术室定海神针！", passDesc: `家属听完清晰的利弊对比，稳住情绪郑重签字，手术圆满完成！` },
+            { text: `让实习生递张纸，不解释直接让家属按手印。`, correct: false, endBadge: "BAD END · 无效签字", endEmoji: "📄", endTitle: "签了但没告知 = 白签", endDesc: `法律看的是“是否充分说明”，不是只看有没有签名！`, hpLoss: 30 }
+          ],
+          card: {
+            examPoint: "《民法典》第 1219/1220 条：术中变更方案的知情同意边界",
+            steps: [`判断紧急程度：仅在“抢救生命垂危且无法取得意见”时可经批准立即实施。`, `能联系必须再告知：无即时生命危险的变更严禁擅自扩切。`, `方案对比 + 签字：给出利弊对比并取得书面同意。`],
+            script: `“目前生命体征平稳，但发现了新情况。方案一一并处理免二次手术但风险稍高；方案二先结束本次手术恢复后再评估。咱们一起决定。”`,
+            law: "《民法典》第 1220 条：紧急抢救不能取得意见时，经医疗机构负责人批准可立即实施。"
+          }
+        }
+      ]
+    };
+
+    const OVERRIDE_KEY = "doctor_game_custom_data_v5";
+    function getGameConfig() {
+      try {
+        const raw = localStorage.getItem(OVERRIDE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      return window.GAME_CONFIG || BUILTIN_GAME_CONFIG;
+    }
+    const GAME = getGameConfig();
+    const STAGES = GAME.stages;
+    const QUESTIONS = GAME.questions;
+    document.getElementById("credit-line").textContent = GAME.creatorCredit || "联合制作：香草哈基米（B站） × 哈基米（Gemini）";
+
+    /* ========= 2. RANKS & PROFILE ========= */
+    const RANKS = [
+      { name: "医学生", min: 0, icon: "📚" },
+      { name: "本科医学生", min: 60, icon: "🩺" },
+      { name: "研究生", min: 140, icon: "🔬" },
+      { name: "规培毕业生", min: 240, icon: "🎓" },
+      { name: "住院医师", min: 360, icon: "🧑‍⚕️" },
+      { name: "总住院", min: 500, icon: "📋" },
+      { name: "主治医师", min: 660, icon: "💼" },
+      { name: "副主任医师", min: 840, icon: "🏅" },
+      { name: "主任医师", min: 1050, icon: "👑" }
+    ];
+    const PROFILE_KEY = "doctor_game_profile_v5";
+    function loadProfile() {
+      try { const r = localStorage.getItem(PROFILE_KEY); if (r) return JSON.parse(r); } catch {}
+      return { xp: 0, deaths: 0, stageRecords: {} };
+    }
+    function saveProfile(p) { try { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); } catch {} }
+    function getRankInfo(xp) {
+      let idx = 0;
+      for (let i = 0; i < RANKS.length; i++) if (xp >= RANKS[i].min) idx = i;
+      const cur = RANKS[idx], next = RANKS[idx + 1] || null;
+      const pct = next ? Math.min(100, ((xp - cur.min) / (next.min - cur.min)) * 100) : 100;
+      return { idx, cur, next, pct };
+    }
+
+    /* ========= 3. COMMENTS (Minimal starter comment -> leave room for real players!) ========= */
+    const DEFAULT_COMMENTS = [
+      {
+        id: "author-pin", name: "香草哈基米（作者）", tag: "#置顶欢迎", pinned: true,
+        text: "欢迎来玩！寒假小作品，哪句台词不像人话、或者想看什么新关卡，快来吐槽～",
+        time: "置顶", likes: 1, dislikes: 0, myVote: null
+      }
+    ];
+    const COMMENTS_KEY = "doctor_game_comments_v5";
+    function loadComments() {
+      try { const r = localStorage.getItem(COMMENTS_KEY); if (r) return JSON.parse(r); } catch {}
+      return DEFAULT_COMMENTS;
+    }
+    function saveComments(list) { try { localStorage.setItem(COMMENTS_KEY, JSON.stringify(list)); } catch {} }
+
+    /* ========= 4. ASSETS & SVGs ========= */
+    function renderHakimiStrip(imgFile, text) {
+      return `
+        <div class="hakimi-strip">
+          <img src="./assets/${imgFile}" alt="哈基米表情" onerror="this.style.display='none'" />
+          <div class="hakimi-strip-text">
+            <div class="hakimi-strip-name">✨ 哈基米（Gemini）</div>
+            <div>${text}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderKangarooFailMeme() {
+      return `
+        <div class="roo-card pop">
+          <svg class="roo-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="60" cy="60" r="54" fill="#fffdf2" stroke="#1b272c" stroke-width="3"/>
+            <ellipse cx="44" cy="24" rx="8" ry="18" fill="#d9944e" stroke="#1b272c" stroke-width="3" transform="rotate(-14 44 24)"/>
+            <ellipse cx="76" cy="24" rx="8" ry="18" fill="#d9944e" stroke="#1b272c" stroke-width="3" transform="rotate(14 76 24)"/>
+            <path d="M29 52 Q30 22 60 22 Q90 22 91 52 Z" fill="#ffd200" stroke="#1b272c" stroke-width="3"/>
+            <rect x="26" y="47" width="68" height="9" rx="4.5" fill="#ffb700" stroke="#1b272c" stroke-width="2.6"/>
+            <ellipse cx="60" cy="64" rx="24" ry="20" fill="#e6a663" stroke="#1b272c" stroke-width="3"/>
+            <ellipse cx="60" cy="70" rx="14" ry="10" fill="#f7dec0"/>
+            <path d="M44 58 L54 61 M76 58 L66 61" stroke="#1b272c" stroke-width="2.8" stroke-linecap="round"/>
+            <circle cx="50" cy="63" r="2.8" fill="#1b272c"/><circle cx="70" cy="63" r="2.8" fill="#1b272c"/>
+            <ellipse cx="60" cy="67" rx="4.5" ry="3.2" fill="#1b272c"/>
+            <path d="M51 75 Q60 81 69 75" fill="none" stroke="#1b272c" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="35" y="83" width="50" height="24" rx="10" fill="#ffd200" stroke="#1b272c" stroke-width="3"/>
+            <rect x="52" y="83" width="16" height="24" fill="#f7dec0" stroke="#1b272c" stroke-width="2"/>
+          </svg>
+          <div class="roo-bubble">
+            <p class="roo-scream">“恭喜你，你被开除了！<br>滚回家重新学去吧！”</p>
+            <p class="roo-sub">（原创恶搞黄袍小袋鼠 · 无商标梗图）</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStageSVG(sceneId) {
+      const docGroup = `
+        <g class="anim-bob">
+          <rect x="76" y="114" width="58" height="58" rx="14" fill="#fff" stroke="#1b272c" stroke-width="3"/>
+          <path d="M96 114 L105 142 L114 114" fill="#d9f3ee" stroke="#1b272c" stroke-width="2.2"/>
+          <path d="M92 118 Q88 138 100 140 Q112 142 116 122" fill="none" stroke="#18a08e" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="105" cy="144" r="5" fill="#d9f3ee" stroke="#1b272c" stroke-width="2"/>
+          <circle cx="105" cy="88" r="28" fill="#ffe1c6" stroke="#1b272c" stroke-width="3"/>
+          <path d="M77 86 Q80 56 105 56 Q130 56 133 86 Q124 70 105 70 Q86 70 77 86 Z" fill="#2c3a40" stroke="#1b272c" stroke-width="2.4"/>
+          <circle cx="95" cy="88" r="3.2" fill="#1b272c"/><circle cx="115" cy="88" r="3.2" fill="#1b272c"/>
+          <path d="M96 100 Q105 97 114 100" fill="none" stroke="#1b272c" stroke-width="2.4" stroke-linecap="round"/>
+          <path class="anim-sweat" d="M124 78 Q128 84 124 88 Q120 84 124 78 Z" fill="#59b9ff" stroke="#1b272c" stroke-width="1.3"/>
+          <rect x="36" y="152" width="138" height="14" rx="5" fill="#c79a6b" stroke="#1b272c" stroke-width="3"/>
+          <rect x="46" y="166" width="118" height="24" fill="#b38456" stroke="#1b272c" stroke-width="3"/>
+        </g>`;
+      const scenes = {
+        1: `<g class="anim-bob"><rect x="276" y="118" width="52" height="58" rx="14" fill="#89a6b3" stroke="#1b272c" stroke-width="3"/><circle cx="302" cy="92" r="24" fill="#f7d5b8" stroke="#1b272c" stroke-width="3"/><path d="M279 88 Q284 66 302 66 Q320 66 325 88" fill="#d8e0e3" stroke="#1b272c" stroke-width="2.4"/><text x="274" y="60" font-size="13" font-weight="900" fill="#1b272c">不查!</text></g>
+            <g class="anim-bob"><rect x="348" y="102" width="76" height="82" rx="16" fill="#f27a66" stroke="#1b272c" stroke-width="3"/><circle cx="386" cy="76" r="27" fill="#ffd9bc" stroke="#1b272c" stroke-width="3"/><path d="M360 72 Q364 46 386 46 Q408 46 412 72" fill="#232c30" stroke="#1b272c" stroke-width="2.4"/><path d="M372 72 L381 76 M400 72 L391 76" stroke="#1b272c" stroke-width="3"/><circle cx="348" cy="132" r="12" fill="#ffd9bc" stroke="#1b272c" stroke-width="2.8"/></g>`,
+        2: `<g class="anim-bob"><rect x="342" y="108" width="66" height="76" rx="16" fill="#ff9ebb" stroke="#1b272c" stroke-width="3"/><circle cx="375" cy="82" r="25" fill="#ffe0c8" stroke="#1b272c" stroke-width="3"/><path d="M350 82 Q352 54 375 54 Q398 54 400 82 Q390 66 375 66 Q360 66 350 82 Z" fill="#3a2a24" stroke="#1b272c" stroke-width="2.4"/><rect x="328" y="122" width="18" height="28" rx="4" fill="#3b82f6" stroke="#1b272c" stroke-width="2.2"/></g>
+            <g class="anim-run"><rect x="262" y="136" width="38" height="36" rx="10" fill="#ffd166" stroke="#1b272c" stroke-width="2.8"/><circle cx="281" cy="118" r="20" fill="#ffe1c6" stroke="#1b272c" stroke-width="2.8"/><text x="260" y="90" font-size="12" font-weight="900" fill="#f05a46">略略略~</text></g>`,
+        3: `<g class="anim-bob"><rect x="315" y="114" width="68" height="70" rx="16" fill="#6aa5f5" stroke="#1b272c" stroke-width="3"/><circle cx="349" cy="86" r="26" fill="#ffe1c6" stroke="#1b272c" stroke-width="3"/><rect x="242" y="76" width="66" height="86" rx="9" fill="#fff" stroke="#1b272c" stroke-width="3"/><text x="251" y="120" font-size="12" font-weight="900" fill="#f05a46">晚期胃癌!</text></g>`,
+        4: `<g class="anim-bob"><rect x="322" y="112" width="68" height="72" rx="16" fill="#6b7280" stroke="#1b272c" stroke-width="3"/><circle cx="356" cy="84" r="25" fill="#ffe1c6" stroke="#1b272c" stroke-width="3"/><rect x="266" y="116" width="38" height="52" rx="7" fill="#2c3a40" stroke="#1b272c" stroke-width="2.6"/><circle class="anim-blink" cx="285" cy="134" r="8" fill="#f05a46"/><text x="246" y="96" font-size="11.5" font-weight="900" fill="#f05a46">● REC 录音中</text></g>`,
+        5: `<rect x="372" y="42" width="56" height="130" rx="6" fill="#e6eef0" stroke="#1b272c" stroke-width="3"/><g class="anim-bob"><circle cx="398" cy="96" r="19" fill="#f7d5b8" stroke="#1b272c" stroke-width="2.8"/><text x="376" y="65" font-size="11" font-weight="900" fill="#1b272c">咋样啦?</text></g>
+            <g class="anim-bob"><rect x="278" y="116" width="58" height="68" rx="14" fill="#9bd1c8" stroke="#1b272c" stroke-width="3"/><circle cx="307" cy="90" r="24" fill="#ffe1c6" stroke="#1b272c" stroke-width="3"/><rect x="242" y="54" width="50" height="26" rx="10" fill="#fff" stroke="#1b272c" stroke-width="2.4"/><text x="250" y="72" font-size="12" font-weight="900" fill="#f05a46">嘘!瞒着</text></g>`,
+        6: `<g class="anim-bob"><rect x="330" y="112" width="66" height="72" rx="16" fill="#99a8b2" stroke="#1b272c" stroke-width="3"/><circle cx="363" cy="84" r="25" fill="#ffe1c6" stroke="#1b272c" stroke-width="3"/><g class="anim-pulse"><rect x="246" y="102" width="54" height="68" rx="6" fill="#e63946" stroke="#1b272c" stroke-width="3" transform="rotate(-14 273 136)"/><circle cx="273" cy="136" r="14" fill="#ffd166" stroke="#1b272c" stroke-width="2.4"/><text x="266" y="142" font-size="16" font-weight="900" fill="#c92a2a">¥</text></g></g>`,
+        7: `<rect x="238" y="42" width="84" height="52" rx="8" fill="#1b272c" stroke="#1b272c" stroke-width="3"/><polyline class="anim-blink" points="246,72 262,72 269,56 277,86 286,62 293,72 314,72" fill="none" stroke="#4cd3a9" stroke-width="3"/><g class="anim-bob-fast"><rect x="336" y="114" width="68" height="70" rx="16" fill="#7c8ea6" stroke="#1b272c" stroke-width="3"/><circle cx="370" cy="86" r="25" fill="#ffe1c6" stroke="#1b272c" stroke-width="3"/><text x="246" y="131" font-size="12" font-weight="900" fill="#f05a46">必须治好!</text></g>`,
+        8: `<rect x="256" y="34" width="110" height="32" rx="8" fill="#f05a46" stroke="#1b272c" stroke-width="3" class="anim-blink"/><text x="275" y="55" font-size="14" font-weight="900" fill="#fff">手术中 · 急</text><g class="anim-bob"><rect x="316" y="114" width="70" height="70" rx="16" fill="#f5b759" stroke="#1b272c" stroke-width="3"/><circle cx="351" cy="86" r="25" fill="#ffe1c6" stroke="#1b272c" stroke-width="3"/><rect x="234" y="102" width="66" height="44" rx="5" fill="#fff" stroke="#1b272c" stroke-width="2.6"/><text x="244" y="129" font-size="11" font-weight="900" fill="#f05a46">签不签?</text></g>`
+      };
+      const right = scenes[sceneId] || `<g class="anim-bob"><rect x="310" y="112" width="66" height="70" rx="16" fill="#9bd1c8" stroke="#1b272c" stroke-width="3"/><circle cx="343" cy="86" r="25" fill="#ffe1c6" stroke="#1b272c" stroke-width="3"/><text x="260" y="90" font-size="13" font-weight="900" fill="#1b272c">新关卡!</text></g>`;
+      return `
+        <div class="stage-wrap">
+          <span class="stage-caption">🎬 诊室剧场</span>
+          <svg class="stage-svg" viewBox="0 0 460 190" xmlns="http://www.w3.org/2000/svg">
+            <rect width="460" height="190" fill="#fffaf0"/>
+            <rect x="0" y="168" width="460" height="22" fill="#e1ece9" stroke="#1b272c" stroke-width="2.2"/>
+            <rect x="168" y="24" width="38" height="38" rx="8" fill="#fff" stroke="#1b272c" stroke-width="2.4" opacity="0.7"/>
+            <path d="M187 32 V54 M176 43 H198" stroke="#18a08e" stroke-width="5" stroke-linecap="round"/>
+            ${docGroup}${right}
+          </svg>
+        </div>`;
+    }
+
+    /* ========= 5. AUDIO (闯铜人阵 gong + drums) ========= */
+    let audioCtx = null;
+    function playSound(type) {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const ctx = audioCtx, now = ctx.currentTime;
+        if (type === "click") {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.frequency.setValueAtTime(520, now); o.frequency.exponentialRampToValueAtTime(720, now + 0.05);
+          g.gain.setValueAtTime(0.06, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.07);
+        } else if (type === "tongren") {
+          [0, 0.14, 0.28, 0.42].forEach(t => {
+            const d = ctx.createOscillator(), dg = ctx.createGain();
+            d.type = "triangle"; d.frequency.setValueAtTime(140, now + t);
+            d.frequency.exponentialRampToValueAtTime(48, now + t + 0.12);
+            dg.gain.setValueAtTime(0.24, now + t); dg.gain.exponentialRampToValueAtTime(0.001, now + t + 0.14);
+            d.connect(dg); dg.connect(ctx.destination); d.start(now + t); d.stop(now + t + 0.15);
+          });
+          [110, 165.3, 224.8, 311.5, 442].forEach((freq, i) => {
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = i % 2 === 0 ? "sine" : "triangle"; o.frequency.setValueAtTime(freq, now + 0.45);
+            o.frequency.exponentialRampToValueAtTime(freq * 0.96, now + 1.75);
+            g.gain.setValueAtTime(0.11 / (i + 1), now + 0.45); g.gain.exponentialRampToValueAtTime(0.0008, now + 1.8);
+            o.connect(g); g.connect(ctx.destination); o.start(now + 0.45); o.stop(now + 1.85);
+          });
+          [523.25, 587.33, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = "square"; o.frequency.setValueAtTime(f, now + 0.48 + i * 0.08);
+            g.gain.setValueAtTime(0.04, now + 0.48 + i * 0.08); g.gain.exponentialRampToValueAtTime(0.001, now + 0.48 + i * 0.08 + 0.24);
+            o.connect(g); g.connect(ctx.destination); o.start(now + 0.48 + i * 0.08); o.stop(now + 0.48 + i * 0.08 + 0.25);
+          });
+        } else if (type === "fail") {
+          [260, 195, 130].forEach((f, i) => {
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = "sawtooth"; o.frequency.setValueAtTime(f, now + i * 0.12);
+            g.gain.setValueAtTime(0.08, now + i * 0.12); g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.18);
+            o.connect(g); g.connect(ctx.destination); o.start(now + i * 0.12); o.stop(now + i * 0.12 + 0.2);
+          });
+        }
+      } catch {}
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti-canvas"), ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+      const colors = ["#18a08e", "#f5a623", "#f05a46", "#2f74e0", "#ffd166"];
+      const parts = Array.from({ length: 65 }, () => ({
+        x: Math.random() * canvas.width, y: -20 - Math.random() * 120,
+        w: 7 + Math.random() * 5, h: 5 + Math.random() * 4,
+        vy: 3 + Math.random() * 4, vx: (Math.random() - 0.5) * 3,
+        rot: Math.random() * 360, vrot: (Math.random() - 0.5) * 10,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let f = 0;
+      (function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        parts.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+        });
+        if (++f < 105) requestAnimationFrame(tick); else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      })();
+    }
+
+    /* ========= 6. STATE ========= */
+    const state = {
+      screen: "splash",
+      profile: loadProfile(),
+      agreed: false,
+      soundOn: true,
+      currentStageId: 1,
+      stageQPos: 0,
+      stageFails: 0,
+      hp: 100,
+      runDeaths: 0,
+      lastChoice: null,
+      selectedTag: "#真实到落泪"
+    };
+
+    const $screen = document.getElementById("screen");
+    const $hud = document.getElementById("hud");
+    const $hudHp = document.getElementById("hud-hp");
+    const $hudDeaths = document.getElementById("hud-deaths");
+    const $hudStage = document.getElementById("hud-stage");
+    const $fab = document.getElementById("fab-profile");
+    const $fabEmoji = document.getElementById("fab-emoji");
+    const $modalRoot = document.getElementById("modal-root");
+    const $toast = document.getElementById("toast");
+
+    let toastTimer = null;
+    function showToast(msg) {
+      $toast.textContent = msg; $toast.classList.add("show");
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => $toast.classList.remove("show"), 2000);
+    }
+
+    function addXP(amount, reason = "") {
+      const before = getRankInfo(state.profile.xp).cur.name;
+      state.profile.xp += amount; saveProfile(state.profile);
+      const after = getRankInfo(state.profile.xp).cur.name;
+      if (after !== before) { showToast(`🎉 晋升！${before} → ${after} (+${amount} EXP)`); launchConfetti(); }
+      else showToast(`${reason} +${amount} EXP`);
+      updateChrome();
+    }
+
+    function updateChrome() {
+      const inPlay = ["question", "outcome", "reward"].includes(state.screen);
+      $hud.style.display = inPlay ? "flex" : "none";
+      $hudHp.textContent = `🧠 理智：${Math.max(0, state.hp)}`;
+      $hudHp.className = state.hp <= 30 ? "badge danger" : state.hp <= 60 ? "badge warn" : "badge";
+      $hudDeaths.textContent = `🔨 挨锤：${state.runDeaths}`;
+      $hudStage.textContent = `第 ${state.currentStageId} 关`;
+      $fab.style.display = ["hub", "comments"].includes(state.screen) ? "flex" : "none";
+      $fabEmoji.textContent = getRankInfo(state.profile.xp).cur.icon;
+    }
+
+    function animatePanel(shake = false) {
+      $screen.classList.remove("pop", "shake"); void $screen.offsetWidth;
+      $screen.classList.add(shake ? "shake" : "pop");
+    }
+
+    function getCurrentStage() { return STAGES.find(s => s.id === state.currentStageId); }
+    function getCurrentQuestion() {
+      const st = getCurrentStage();
+      return QUESTIONS.find(q => q.id === st.qIds[state.stageQPos]);
+    }
+
+    /* ========= 7. SCREENS ========= */
+    function renderSplash() {
+      state.screen = "splash";
+      updateChrome();
+      $screen.innerHTML = `
+        <div class="splash-wrap">
+          <div class="mascot-frame"><img src="./assets/hakimi-yay.png" alt="哈基米欢呼" onerror="this.style.display='none';this.parentElement.textContent='🧑‍⚕️';this.parentElement.style.fontSize='58px';this.parentElement.style.lineHeight='120px';" /></div>
+          <div class="hero-tag">✨ 香草哈基米 × 哈基米（Gemini）联合出品</div>
+          <h1 class="splash-title">${escapeHtml(GAME.title || "规培生存指南")}</h1>
+          <p class="splash-sub">
+            开屏入职，小方格自由选关！答对响起<strong>「闯铜人阵」庆贺锣鼓</strong>，答错喜提<strong>袋鼠开除暴击</strong>！
+          </p>
+
+          <div class="disclaimer-box">
+            <div class="disclaimer-title">📜 游玩前免责告示</div>
+            <ul>
+              <li>纯属<strong>个人兴趣创作</strong>，免费游玩，<strong>不涉及任何付费/打赏/商业收费</strong>。</li>
+              <li>人物、对话与袋鼠梗图均为<strong>虚构改编</strong>，不针对任何真实个人、机构或品牌。</li>
+              <li>内容仅作医学人文趣味参考，<strong>不构成正式医疗建议或法律意见</strong>。</li>
+              <li>游戏内部分 AI/表情包<strong>图像来源于网络，如有侵权请联系删除</strong>。</li>
+            </ul>
+            <label class="agree-label">
+              <input type="checkbox" id="agree-check" ${state.agreed ? "checked" : ""} />
+              <span>我已阅读并同意上述免责告示</span>
+            </label>
+          </div>
+
+          <button class="btn btn-primary btn-full" id="enter-hub" type="button" ${state.agreed ? "" : "disabled"}>
+            🚀 试玩 · 进入选关界面
+          </button>
+        </div>
+      `;
+      animatePanel();
+      const chk = document.getElementById("agree-check"), btn = document.getElementById("enter-hub");
+      chk.onchange = () => { state.agreed = chk.checked; btn.disabled = !chk.checked; };
+      btn.onclick = () => { playSound("click"); renderHub(); };
+    }
+
+    function renderHub() {
+      state.screen = "hub";
+      updateChrome();
+      const rec = state.profile.stageRecords || {};
+      const clearedCount = Object.keys(rec).length;
+
+      const tilesHtml = STAGES.map(st => {
+        const r = rec[st.id];
+        const cls = r?.perfect ? "perfect" : r ? "cleared" : "";
+        const icon = r?.perfect ? "👑" : r ? "✅" : "";
+        return `
+          <button class="stage-tile ${cls}" type="button" data-stage="${st.id}">
+            <div class="tile-top">
+              <span class="tile-num">${st.id}</span>
+              <span class="tile-badge">${icon}</span>
+            </div>
+            <div class="tile-emoji">${st.emoji}</div>
+            <div>
+              <div class="tile-name">${escapeHtml(st.name)}</div>
+              <div class="tile-sub">${escapeHtml(st.shortDesc || "")}</div>
+            </div>
+          </button>
+        `;
+      }).join("") + `
+        <div class="stage-tile coming" title="后续在后台新增关卡后会出现在这里">
+          <div style="font-size:26px;">➕</div>
+          <div class="tile-name">敬请期待</div>
+          <div class="tile-sub">新关卡筹备中</div>
+        </div>
+      `;
+
+      $screen.innerHTML = `
+        <div class="hub-header">
+          <div>
+            <h2 class="hub-title">🎮 选关大厅（${clearedCount} / ${STAGES.length}）</h2>
+            <p class="hub-sub">点击小方格即可挑战 · 右下角圆圈查看职称与经验条</p>
+          </div>
+        </div>
+
+        <div class="stage-grid">${tilesHtml}</div>
+
+        <div class="hub-actions">
+          <button class="btn btn-amber" id="open-comments" type="button">💬 吐槽评论区</button>
+          <button class="btn btn-secondary" id="open-feedback" type="button">📮 反馈/联系</button>
+        </div>
+      `;
+      animatePanel();
+      $screen.querySelectorAll(".stage-tile[data-stage]").forEach(btn => {
+        btn.onclick = () => startStage(Number(btn.dataset.stage));
+      });
+      document.getElementById("open-comments").onclick = () => { playSound("click"); renderCommentsPage("总评区"); };
+      document.getElementById("open-feedback").onclick = () => openFeedbackModal();
+    }
+
+    function startStage(stageId) {
+      playSound("click");
+      state.currentStageId = stageId;
+      state.stageQPos = 0; state.stageFails = 0;
+      state.hp = 100; state.runDeaths = 0;
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      state.screen = "question";
+      const st = getCurrentStage(), q = getCurrentQuestion();
+      const letters = ["A", "B", "C", "D"];
+      updateChrome();
+
+      const chatHtml = q.dialogues.map(d => `
+        <div class="bubble-row ${d.inner ? "inner" : ""}">
+          <div class="bubble-avatar">${d.avatar}</div>
+          <div class="bubble"><div class="speaker-name">${escapeHtml(d.name)}</div><div>${d.text}</div></div>
+        </div>
+      `).join("");
+
+      const choicesHtml = q.choices.map((c, idx) => `
+        <button class="choice-btn" type="button" data-idx="${idx}">
+          <span class="choice-key">${letters[idx]}</span>
+          <span>${c.text}</span>
+        </button>
+      `).join("");
+
+      $screen.innerHTML = `
+        <div class="level-meta">
+          <span class="level-pill">第 ${st.id} 关：${escapeHtml(st.name)}</span>
+          <span class="stage-pill">本关 ${state.stageQPos + 1} / ${st.qIds.length} 题</span>
+          <span class="dept-pill">🏷️ ${escapeHtml(q.dept)}</span>
+        </div>
+        <h2 class="level-title">${escapeHtml(q.title)}</h2>
+        ${renderStageSVG(q.id)}
+        <div class="scene-box"><div class="narrator">📋 ${q.narrator}</div>${chatHtml}</div>
+        <div class="prompt-hint">🤔 请靠自己的判断选择（无剧透高亮）</div>
+        <div class="choices">${choicesHtml}</div>
+      `;
+      animatePanel();
+      $screen.querySelectorAll(".choice-btn").forEach(btn => {
+        btn.onclick = () => handleChoice(q.choices[Number(btn.dataset.idx)]);
+      });
+    }
+
+    function handleChoice(choice) {
+      state.lastChoice = choice;
+      if (choice.correct) { playSound("tongren"); launchConfetti(); addXP(40, "闯关成功！"); }
+      else {
+        playSound("fail");
+        state.runDeaths += 1; state.stageFails += 1;
+        state.profile.deaths = (state.profile.deaths || 0) + 1;
+        saveProfile(state.profile);
+        state.hp = Math.max(0, state.hp - (choice.hpLoss || 25));
+      }
+      renderOutcome();
+    }
+
+    function renderRxCard(card) {
+      return `
+        <div class="rx-card">
+          <div class="rx-header"><span>💊 诊疗复盘小卡片（正确做法）</span><span>Rx</span></div>
+          <div class="rx-body">
+            <div class="rx-section"><div class="rx-label">📌 核心考点</div><div><mark class="hl">${card.examPoint}</mark></div></div>
+            <div class="rx-section"><div class="rx-label">✅ 标准步骤</div><ul class="rx-list">${card.steps.map(s => `<li>${s}</li>`).join("")}</ul></div>
+            <div class="rx-section"><div class="rx-label">💬 高情商示范话术</div><div class="quote-box">${card.script}</div></div>
+            <div class="rx-section"><div class="law-note">⚖️ ${card.law}</div></div>
+          </div>
+        </div>`;
+    }
+
+    function renderOutcome() {
+      state.screen = "outcome";
+      const st = getCurrentStage(), q = getCurrentQuestion(), c = state.lastChoice;
+      const isPass = c.correct;
+      const isLastInStage = state.stageQPos >= st.qIds.length - 1;
+      updateChrome();
+
+      const visual = isPass
+        ? `${renderHakimiStrip("hakimi-yay.png", "太棒啦！这一题稳稳拿下，铜锣敲起来～")}
+           <div class="outcome-box pass">
+             <div class="stamp">${c.passBadge}</div>
+             <h2 class="outcome-title"><span>${c.passEmoji}</span><span>${c.passTitle}</span></h2>
+             <p class="outcome-desc">${c.passDesc}</p>
+           </div>`
+        : `${renderKangarooFailMeme()}
+           ${renderHakimiStrip("hakimi-panic.jpg", "完蛋啦？！快看看复盘卡再试一次！")}
+           <div class="outcome-box fail">
+             <div class="stamp">${c.endBadge}</div>
+             <h2 class="outcome-title"><span>${c.endEmoji}</span><span>${c.endTitle}</span></h2>
+             <p class="outcome-desc">${c.endDesc}</p>
+             <span class="damage-tag">💥 理智 -${c.hpLoss || 25} · 挨锤 +1</span>
+           </div>`;
+
+      const actionsHtml = isPass
+        ? `<button class="btn btn-primary btn-full" id="next-btn" type="button">${isLastInStage ? `🎁 结算第 ${st.id} 关奖励` : `➡️ 本关下一题`}</button>`
+        : `<button class="btn btn-amber" id="retry-btn" type="button">🔁 再试一次</button>
+           <button class="btn btn-secondary" id="exit-btn" type="button">🏠 退出回选关</button>`;
+
+      $screen.innerHTML = `
+        ${visual}
+        ${isPass ? renderRxCard(q.card) : `
+          <div style="margin-bottom:10px;">
+            <details class="summary-item" style="background:#fffdf7;border-width:2.5px;">
+              <summary><span>👀 偷看本题【复盘小卡片】</span><span>▾</span></summary>
+              <div style="margin-top:8px;">${renderRxCard(q.card)}</div>
+            </details>
+          </div>`}
+        <div class="action-row">${actionsHtml}</div>
+      `;
+      animatePanel(!isPass);
+
+      const nextBtn = document.getElementById("next-btn");
+      if (nextBtn) nextBtn.onclick = () => { playSound("click"); isLastInStage ? renderStageReward() : (state.stageQPos++, renderQuestion()); };
+      const retryBtn = document.getElementById("retry-btn");
+      if (retryBtn) retryBtn.onclick = () => { playSound("click"); renderQuestion(); };
+      const exitBtn = document.getElementById("exit-btn");
+      if (exitBtn) exitBtn.onclick = () => { playSound("click"); renderHub(); };
+    }
+
+    function renderStageReward() {
+      state.screen = "reward";
+      const st = getCurrentStage();
+      const isPerfect = state.stageFails === 0;
+      const bonusXP = isPerfect ? 60 : 30;
+      const prev = state.profile.stageRecords[st.id];
+      state.profile.stageRecords[st.id] = {
+        cleared: true,
+        perfect: Boolean(prev?.perfect || isPerfect),
+        title: (prev?.perfect || isPerfect) ? st.perfectTitle : st.rewardTitle
+      };
+      saveProfile(state.profile);
+      playSound("tongren"); launchConfetti();
+      addXP(bonusXP, isPerfect ? "满分通关！" : "通关奖励！");
+      updateChrome();
+
+      const ri = getRankInfo(state.profile.xp);
+      const nextSt = STAGES.find(s => s.id === st.id + 1);
+
+      $screen.innerHTML = `
+        ${renderHakimiStrip("hakimi-phew.jpg", `呼～第 ${st.id} 关总算平安下班啦！`)}
+        <div class="reward-card">
+          <div class="reward-badge">${isPerfect ? "👑 零翻车满分通关" : "🎖️ 本关通关"}</div>
+          <div class="reward-icon">${st.rewardIcon}</div>
+          <h2 style="margin:4px 0 6px;font-size:21px;">解锁奖励：${isPerfect ? st.perfectTitle : st.rewardTitle}</h2>
+          <p style="margin:0;color:var(--muted);font-size:13px;">${escapeHtml(st.shortDesc || "")}</p>
+          <div class="reward-xp">奖励 +${bonusXP} EXP · 当前：${ri.cur.icon} ${ri.cur.name}</div>
+        </div>
+        <div class="action-row" style="margin-bottom:9px;">
+          <button class="btn btn-secondary" id="reward-hub" type="button">🏠 返回选关</button>
+          ${nextSt ? `<button class="btn btn-primary" id="reward-next" type="button">➡️ 第 ${nextSt.id} 关</button>` : `<button class="btn btn-primary" id="reward-all-comments" type="button">💬 总评论区</button>`}
+        </div>
+        <button class="btn btn-amber btn-full" id="reward-stage-comment" type="button">💬 吐槽第 ${st.id} 关 / 查看大家留言</button>
+      `;
+      animatePanel();
+      document.getElementById("reward-hub").onclick = () => { playSound("click"); renderHub(); };
+      const rn = document.getElementById("reward-next");
+      if (rn) rn.onclick = () => startStage(nextSt.id);
+      const rac = document.getElementById("reward-all-comments");
+      if (rac) rac.onclick = () => { playSound("click"); renderCommentsPage("总评区"); };
+      document.getElementById("reward-stage-comment").onclick = () => { playSound("click"); state.selectedTag = `#第${st.id}关`; renderCommentsPage(`第 ${st.id} 关`); };
+    }
+
+    /* ========= 8. MODALS: PROFILE & FEEDBACK ========= */
+    function openProfileModal() {
+      playSound("click");
+      const ri = getRankInfo(state.profile.xp);
+      const rec = state.profile.stageRecords || {};
+      const cleared = Object.keys(rec).length;
+      const perfects = Object.values(rec).filter(x => x.perfect).length;
+      const ladderHtml = RANKS.map((rk, i) => `<span class="ladder-step ${i < ri.idx ? "done" : i === ri.idx ? "current" : ""}">${rk.icon} ${rk.name}</span>`).join("");
+      const badgesHtml = STAGES.map(st => {
+        const r = rec[st.id];
+        return `<div class="stat-box" style="background:${r?.perfect ? "#fff5cc" : r ? "#e6faf3" : "#f5f7f8"};">
+          <div style="font-size:22px;">${r ? st.rewardIcon : "🔒"}</div>
+          <div class="stat-lbl">${r ? r.title : `第 ${st.id} 关`}</div>
+        </div>`;
+      }).join("");
+
+      $modalRoot.innerHTML = `
+        <div class="modal-mask" id="modal-mask">
+          <div class="modal-card">
+            <div class="modal-head"><h3 class="modal-title">👤 个人职称与档案</h3><button class="btn-icon" id="close-modal" type="button">✕ 关闭</button></div>
+            <div style="text-align:center;">
+              <div style="font-size:44px;">${ri.cur.icon}</div>
+              <div style="font-size:21px;font-weight:900;">${ri.cur.name}</div>
+              <div style="font-size:12px;color:var(--muted);">${ri.next ? `距「${ri.next.name}」还差 ${ri.next.min - state.profile.xp} EXP` : `已达巅峰！`}</div>
+              <div class="xp-track"><div class="xp-fill" style="width:${ri.pct}%"></div></div>
+              <div style="font-size:11.5px;font-weight:800;color:var(--muted);">${ri.next ? `${state.profile.xp} / ${ri.next.min} EXP` : `${state.profile.xp} EXP (MAX)`}</div>
+            </div>
+            <div class="stats-row">
+              <div class="stat-box"><div class="stat-val">${cleared}/${STAGES.length}</div><div class="stat-lbl">已通关</div></div>
+              <div class="stat-box"><div class="stat-val">${perfects}/${STAGES.length}</div><div class="stat-lbl">满分关</div></div>
+              <div class="stat-box"><div class="stat-val">${state.profile.deaths || 0}</div><div class="stat-lbl">累计挨锤</div></div>
+            </div>
+            <div style="font-size:12.5px;font-weight:900;margin-top:8px;">📈 9 阶晋升阶梯</div>
+            <div class="ladder">${ladderHtml}</div>
+            <div style="font-size:12.5px;font-weight:900;margin-bottom:6px;">🏅 已解锁徽章</div>
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:7px;">${badgesHtml}</div>
+          </div>
+        </div>`;
+      document.getElementById("close-modal").onclick = () => { $modalRoot.innerHTML = ""; };
+      document.getElementById("modal-mask").onclick = e => { if (e.target.id === "modal-mask") $modalRoot.innerHTML = ""; };
+    }
+
+    function openFeedbackModal() {
+      playSound("click");
+      const ct = GAME.contact || {};
+      $modalRoot.innerHTML = `
+        <div class="modal-mask" id="modal-mask">
+          <div class="modal-card">
+            <div class="modal-head"><h3 class="modal-title">📮 反馈 / 投诉 / 联系作者</h3><button class="btn-icon" id="close-modal" type="button">✕ 关闭</button></div>
+            <p style="font-size:13px;line-height:1.6;margin:0 0 10px;color:#3b4d54;">
+              ${escapeHtml(ct.notice || "如发现内容不当或涉及版权问题，请联系作者处理。")}
+            </p>
+            <div class="summary-item" style="margin-bottom:8px;">
+              <strong>📺 B站主页</strong><div style="margin-top:3px;">${escapeHtml(ct.bilibili || "香草哈基米")}</div>
+            </div>
+            <div class="summary-item" style="margin-bottom:10px;">
+              <strong>📧 联系邮箱</strong><div style="margin-top:3px;">${escapeHtml(ct.email || "待作者填写")}</div>
+            </div>
+            <div class="comments-note">💡 隐私小贴士：公开发布的网页建议只留 <strong>B站私信或专用小号邮箱</strong>，不要直接暴露个人手机号或私人微信哦。</div>
+            <button class="btn btn-primary btn-full" id="copy-contact" type="button">📋 一键复制联系信息</button>
+          </div>
+        </div>`;
+      document.getElementById("close-modal").onclick = () => { $modalRoot.innerHTML = ""; };
+      document.getElementById("modal-mask").onclick = e => { if (e.target.id === "modal-mask") $modalRoot.innerHTML = ""; };
+      document.getElementById("copy-contact").onclick = () => {
+        const txt = `《${GAME.title}》反馈联系\n${ct.bilibili}\n${ct.email}`;
+        navigator.clipboard?.writeText(txt).then(() => showToast("✅ 已复制联系信息")).catch(() => showToast("请手动复制"));
+      };
+    }
+
+    /* ========= 9. COMMENTS PAGE ========= */
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function renderCommentsPage(scope = "总评区") {
+      state.screen = "comments";
+      updateChrome();
+      const list = loadComments();
+      const tags = ["#真实到落泪", "#被袋鼠开除了", "#台词建议", "#新关卡投稿", ...STAGES.map(s => `#第${s.id}关`)];
+
+      const cardsHtml = list.map(item => `
+        <div class="comment-card ${item.pinned ? "pinned" : ""}">
+          <div class="comment-meta">
+            <div><span class="comment-name">${escapeHtml(item.name)}</span><span class="comment-tag">${escapeHtml(item.tag)}</span></div>
+            <span style="color:var(--muted);">${escapeHtml(item.time)}</span>
+          </div>
+          <p class="comment-text">${escapeHtml(item.text)}</p>
+          <div class="comment-foot">
+            <span>诊室留言板</span>
+            <div class="vote-group">
+              <button class="vote-btn ${item.myVote === "up" ? "liked" : ""}" data-action="up" data-id="${escapeHtml(item.id)}" type="button">👍 ${item.likes || 0}</button>
+              <button class="vote-btn ${item.myVote === "down" ? "disliked" : ""}" data-action="down" data-id="${escapeHtml(item.id)}" type="button">👎 ${item.dislikes || 0}</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      $screen.innerHTML = `
+        <div class="hub-header">
+          <div>
+            <h2 class="hub-title">💬 ${escapeHtml(scope)} · 吐槽评论区（${list.length}）</h2>
+            <p class="hub-sub">只保留了 1 条作者欢迎语，其余全部留给真人玩家！</p>
+          </div>
+          <button class="btn-icon" id="comments-back-hub" type="button">‹ 返回选关</button>
+        </div>
+
+        <div class="comments-box">
+          <div class="comments-note">
+            🌐 <strong>关于所有人互相看到评论：</strong>目前默认存在本机浏览器（<code>localStorage</code>）。上传 GitHub Pages 后，只需接入免费云端数据库 <strong>Supabase</strong>（或 Waline），所有人就能实时互相看评论、点赞和点踩！
+          </div>
+          <div class="comment-form">
+            <div class="tag-row">${tags.map(t => `<button class="tag-chip ${state.selectedTag === t ? "active" : ""}" data-tag="${t}" type="button">${t}</button>`).join("")}</div>
+            <input class="input" id="c-name" type="text" maxlength="16" placeholder="你的昵称（留空随机）" />
+            <textarea class="textarea" id="c-text" maxlength="200" placeholder="说说你的体验、哪句台词可以改得更接地气～"></textarea>
+            <button class="btn btn-amber btn-full" id="c-submit" type="button" style="padding:10px;">🚀 发布留言</button>
+          </div>
+          <div class="comment-list">${cardsHtml}</div>
+        </div>
+      `;
+      animatePanel();
+
+      document.getElementById("comments-back-hub").onclick = () => { playSound("click"); renderHub(); };
+      $screen.querySelectorAll(".tag-chip").forEach(btn => {
+        btn.onclick = () => {
+          state.selectedTag = btn.dataset.tag;
+          $screen.querySelectorAll(".tag-chip").forEach(b => b.classList.toggle("active", b.dataset.tag === state.selectedTag));
+        };
+      });
+      document.getElementById("c-submit").onclick = () => {
+        const textEl = document.getElementById("c-text"), nameEl = document.getElementById("c-name");
+        const text = textEl.value.trim(); if (!text) { textEl.focus(); return; }
+        const rNames = ["心内躲锤侠", "急诊咖啡机", "规培不哭", "病房端水王", "医学吃瓜人"];
+        const cur = loadComments();
+        cur.push({
+          id: "u-" + Date.now(), name: nameEl.value.trim() || rNames[Math.floor(Math.random() * rNames.length)],
+          tag: state.selectedTag, text, time: "刚刚", likes: 0, dislikes: 0, myVote: null
+        });
+        // keep author pin at top
+        cur.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+        saveComments(cur); playSound("click"); renderCommentsPage(scope);
+      };
+      $screen.querySelectorAll(".vote-btn").forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.id, action = btn.dataset.action, cur = loadComments();
+          const item = cur.find(i => i.id === id); if (!item) return;
+          if (action === "up") {
+            if (item.myVote === "up") { item.likes = Math.max(0, (item.likes || 0) - 1); item.myVote = null; }
+            else { if (item.myVote === "down") item.dislikes = Math.max(0, (item.dislikes || 0) - 1); item.likes = (item.likes || 0) + 1; item.myVote = "up"; }
+          } else {
+            if (item.myVote === "down") { item.dislikes = Math.max(0, (item.dislikes || 0) - 1); item.myVote = null; }
+            else { if (item.myVote === "up") item.likes = Math.max(0, (item.likes || 0) - 1); item.dislikes = (item.dislikes || 0) + 1; item.myVote = "down"; }
+          }
+          saveComments(cur); playSound("click"); renderCommentsPage(scope);
+        };
+      });
+    }
+
+    /* ========= 10. GLOBAL EVENTS ========= */
+    document.getElementById("back-hub").onclick = () => { playSound("click"); renderHub(); };
+    document.getElementById("sound-toggle").onclick = e => {
+      state.soundOn = !state.soundOn; e.target.textContent = state.soundOn ? "🔊 音效" : "🔇 静音";
+      if (state.soundOn) playSound("click");
+    };
+    $fab.onclick = () => openProfileModal();
+    document.getElementById("footer-feedback").onclick = () => openFeedbackModal();
+
+    renderSplash();
+  </script>
+</body>
+</html>
