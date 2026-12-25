@@ -406,9 +406,10 @@
 
   <script src="game-data.js?v=7.2"></script>
   <script>
-    /* ========= 0. PRELOAD & PRE-DECODE STICKERS (Eliminate white/purple flash!) ========= */
+    /* ========= 0. PRELOAD & PIN DECODED STICKERS (Zero flash, never GC'd!) ========= */
     const STICKERS = ["hakimi-yay.jpg", "hakimi-panic.jpg", "hakimi-phew.jpg"];
     const stickerSrcMap = {};
+    window._preloadedImgs = [];
     STICKERS.forEach(file => {
       stickerSrcMap[file] = file;
       const img = new Image();
@@ -420,7 +421,9 @@
         img.src = "assets/" + file;
       };
       img.src = file;
+      window._preloadedImgs.push(img);
     });
+    const _qrPre = new Image(); _qrPre.src = "qr-code.png"; window._preloadedImgs.push(_qrPre);
 
     /* ========= 1. CONFIG ========= */
     const OVERRIDE_KEY = "doctor_game_custom_data_v7";
@@ -1202,6 +1205,11 @@
       updateChrome();
       const rec = state.profile.stageRecords || {};
       const cleared = STAGES.filter(s => rec[s.id]?.cleared).length;
+      if (cleared < STAGES.length && (state.profile.nightBest || 0) < QUESTIONS.length) {
+        showToast("先通关全部 6 关即可解锁结业诊断书～");
+        renderHub(true);
+        return;
+      }
       const perfects = STAGES.filter(s => rec[s.id]?.perfect).length;
       const ri = getRankInfo(state.profile.xp);
       const deaths = state.profile.deaths || 0;
@@ -1221,13 +1229,13 @@
             <div class="stat-box"><div class="stat-val">${perfects}/${STAGES.length}</div><div class="stat-lbl">满分关卡</div></div>
             <div class="stat-box"><div class="stat-val">${state.profile.deaths}</div><div class="stat-lbl">累计踩雷</div></div>
           </div>
-          <div style="font-size:13px;color:var(--muted);margin:6px 0 0;">当前职称：<strong>${ri.cur.icon} ${ri.cur.name}</strong>（${state.profile.xp} EXP） · 夜班最佳连胜：<strong>${state.profile.nightBest || 0}</strong> 题</div>
+          <div style="font-size:13px;color:var(--muted);margin:6px 0 0;">当前职称：<strong>${ri.cur.icon} ${ri.cur.name}</strong>（${state.profile.xp} EXP） · <span style="white-space:nowrap;">夜班最佳 ${state.profile.nightBest || 0} 题</span></div>
         </div>
 
         <button class="btn btn-primary btn-full" id="make-poster" type="button" style="margin-bottom:9px;">🖼️ 生成我的竖版战报海报（长按发朋友圈）</button>
         <div id="poster-slot" style="text-align:center;margin-bottom:10px;"></div>
         <div class="action-row" style="margin-bottom:9px;">
-          <button class="btn btn-amber" id="copy-pk" type="button">⚔️ 复制好友 PK 链接</button>
+          <button class="btn btn-amber" id="copy-pk" type="button">⚔️ 复制 PK 链接</button>
           <button class="btn btn-dark" id="finale-night" type="button">🔥 挑战夜班一命</button>
         </div>
         <div class="action-row">
@@ -1296,18 +1304,21 @@
       ctx.fillStyle = "#0e5248"; ctx.font = "bold 30px sans-serif"; ctx.fillText(`当前职称：${ri.cur.name}`, 360, 642);
       ctx.fillStyle = "#3a6b63"; ctx.font = "22px sans-serif"; ctx.fillText(`${state.profile.xp} EXP · 夜班最佳连胜 ${state.profile.nightBest || 0} 题`, 360, 682);
 
-      // QR code area (graceful fallback if QR service unreachable)
+      // QR code area (local 425-byte qr-code.png first -> zero external dependency!)
       const shareUrl = `${location.origin}${location.pathname}`;
       let qrLoaded = false;
+      const loadQr = (src, useCors) => new Promise((resolve, reject) => {
+        const im = new Image();
+        if (useCors) im.crossOrigin = "anonymous";
+        im.onload = () => resolve(im);
+        im.onerror = reject;
+        im.src = src;
+        setTimeout(reject, 2200);
+      });
       try {
-        const qrImg = await new Promise((resolve, reject) => {
-          const im = new Image();
-          im.crossOrigin = "anonymous";
-          im.onload = () => resolve(im);
-          im.onerror = reject;
-          im.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=6&data=${encodeURIComponent(shareUrl)}`;
-          setTimeout(reject, 2800);
-        });
+        let qrImg;
+        try { qrImg = await loadQr("qr-code.png", false); }
+        catch { qrImg = await loadQr(`https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=6&data=${encodeURIComponent(shareUrl)}`, true); }
         ctx.fillStyle = "#fff"; roundRect(ctx, 278, 738, 164, 164, 16); ctx.fill();
         ctx.strokeStyle = "#e4ebe8"; ctx.lineWidth = 2; ctx.stroke();
         ctx.drawImage(qrImg, 286, 746, 148, 148);
@@ -1549,7 +1560,11 @@
         finally { btn.disabled = false; btn.textContent = "🚀 发送到聊天室"; }
       };
       load(true);
-      chatTimer = setInterval(() => { if (state.screen === "comments") load(false); else stopChatTimer(); }, 12000);
+      chatTimer = setInterval(() => {
+        if (state.screen !== "comments") { stopChatTimer(); return; }
+        if (document.hidden) return;
+        load(false);
+      }, 30000);
     }
 
     document.getElementById("back-hub").onclick = () => { playSound("click"); renderHub(); };
