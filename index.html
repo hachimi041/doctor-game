@@ -95,6 +95,7 @@
       border-radius: 28px; border: 3.5px solid var(--ink);
       background: linear-gradient(135deg, #f3ecff 0%, #e4f8f4 100%);
       box-shadow: 4px 4px 0 var(--ink); overflow: hidden;
+      display: flex; align-items: center; justify-content: center; font-size: 58px;
       animation: emblemBounce 2s ease-in-out infinite;
     }
     .mascot-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -432,7 +433,7 @@
       creatorCredit: "联合制作：香草哈基米（B站） × 哈基米（Gemini）",
       contact: {
         bilibili: "B站搜索：香草哈基米（私信反馈 / 投稿新关卡）",
-        email: "（可在 editor.html 后台填写你的反馈邮箱）",
+        email: "xiangcaohakimi@foxmail.com",
         notice: "如发现内容不当、事实错误或涉及版权疑问，请第一时间通过以上方式联系，我们将尽快修改或删除。部分表情包图像来源于网络，如有侵权请联系删除。"
       },
       stages: [
@@ -666,7 +667,7 @@
     function renderHakimiStrip(imgFile, text) {
       return `
         <div class="hakimi-strip">
-          <img src="./assets/${imgFile}" alt="哈基米表情" onerror="this.style.display='none'" />
+          <img src="assets/${imgFile}" alt="哈基米表情" onerror="this.style.display='none'" />
           <div class="hakimi-strip-text">
             <div class="hakimi-strip-name">✨ 哈基米（Gemini）</div>
             <div>${text}</div>
@@ -878,7 +879,7 @@
       updateChrome();
       $screen.innerHTML = `
         <div class="splash-wrap">
-          <div class="mascot-frame"><img src="./assets/hakimi-yay.png" alt="哈基米欢呼" onerror="this.style.display='none';this.parentElement.textContent='🧑‍⚕️';this.parentElement.style.fontSize='58px';this.parentElement.style.lineHeight='120px';" /></div>
+          <div class="mascot-frame"><img src="assets/hakimi-yay.png" alt="哈基米欢呼" onerror="this.parentElement.textContent='🧑‍⚕️'" /></div>
           <div class="hero-tag">✨ 香草哈基米 × 哈基米（Gemini）联合出品</div>
           <h1 class="splash-title">${escapeHtml(GAME.title || "规培生存指南")}</h1>
           <p class="splash-sub">
@@ -947,6 +948,7 @@
             <h2 class="hub-title">🎮 选关大厅（${clearedCount} / ${STAGES.length}）</h2>
             <p class="hub-sub">点击小方格即可挑战 · 右下角圆圈查看职称与经验条</p>
           </div>
+          <button class="btn-icon" id="hub-back-splash" type="button">‹ 返回首页</button>
         </div>
 
         <div class="stage-grid">${tilesHtml}</div>
@@ -960,6 +962,7 @@
       $screen.querySelectorAll(".stage-tile[data-stage]").forEach(btn => {
         btn.onclick = () => startStage(Number(btn.dataset.stage));
       });
+      document.getElementById("hub-back-splash").onclick = () => { playSound("click"); renderSplash(); };
       document.getElementById("open-comments").onclick = () => { playSound("click"); renderCommentsPage("总评区"); };
       document.getElementById("open-feedback").onclick = () => openFeedbackModal();
     }
