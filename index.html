@@ -380,10 +380,43 @@
     #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 1200; }
 
     @media (max-width: 560px) {
-      .stage-grid { grid-template-columns: repeat(2, 1fr); gap: 9px; }
-      .roo-card { flex-direction: column; text-align: center; }
-      .splash-title { font-size: 24px; }
-      .panel { padding: 15px 12px; }
+      body { padding: 8px 8px 56px; }
+      .stage-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .roo-card { flex-direction: row; text-align: left; padding: 9px 10px; gap: 9px; }
+      .roo-svg { width: 64px; height: 64px; }
+      .roo-scream { font-size: 13.5px; margin: 0; }
+      .splash-title { font-size: 23px; }
+      .panel { padding: 11px 10px; border-radius: 15px; }
+
+      /* Single-row compact HUD on phone */
+      .hud { padding: 6px 8px; margin-bottom: 8px; gap: 4px; flex-wrap: nowrap; }
+      .hud-group { gap: 4px; flex-wrap: nowrap; }
+      .badge { font-size: 10.5px; padding: 2px 6px; border-width: 1.5px; white-space: nowrap; }
+      .btn-icon { font-size: 10.5px; padding: 2px 6px; border-width: 1.5px; box-shadow: 1px 1px 0 var(--ink); white-space: nowrap; }
+
+      /* Compact question view so scene + 4 options fit nearly 1 screen */
+      .level-meta { margin-bottom: 4px; gap: 4px; }
+      .level-pill, .stage-pill, .dept-pill { font-size: 10.5px; padding: 2px 7px; }
+      .level-title { font-size: 16.5px; margin: 2px 0 6px; line-height: 1.25; }
+      .stage-wrap { margin-bottom: 7px; border-radius: 12px; }
+      .stage-svg { max-height: 108px; }
+      .stage-caption { font-size: 9.5px; padding: 1px 6px; top: 5px; right: 6px; }
+      .scene-box { padding: 7px 8px; gap: 5px; margin-bottom: 7px; border-radius: 11px; }
+      .narrator { font-size: 11.8px; padding: 5px 8px; line-height: 1.4; }
+      .bubble-avatar { width: 26px; height: 26px; font-size: 16px; border-width: 1.5px; }
+      .bubble { font-size: 12.2px; padding: 5px 8px; line-height: 1.38; border-width: 1.5px; border-radius: 9px; }
+      .speaker-name { font-size: 9.5px; margin-bottom: 1px; }
+      .prompt-hint { font-size: 11px; margin: 2px 0 5px; }
+      .choices { gap: 6px; }
+      .choice-btn { padding: 7px 9px; font-size: 12.6px; line-height: 1.36; gap: 7px; border-width: 2px; border-radius: 10px; box-shadow: 2px 2px 0 var(--ink); }
+      .choice-key { width: 20px; height: 20px; font-size: 10.5px; border-width: 1.5px; border-radius: 6px; }
+      .outcome-box { padding: 10px; margin-bottom: 8px; }
+      .outcome-title { font-size: 16px; }
+      .outcome-desc { font-size: 12.8px; line-height: 1.45; }
+      .hakimi-strip { padding: 5px 8px; margin-bottom: 8px; }
+      .hakimi-strip img { width: 44px; height: 44px; }
+      .hakimi-strip-text { font-size: 12px; }
+      .btn { padding: 9px 12px; font-size: 14px; }
     }
   </style>
 </head>
@@ -693,8 +726,7 @@
             <rect x="52" y="83" width="16" height="24" fill="#f7dec0" stroke="#1b272c" stroke-width="2"/>
           </svg>
           <div class="roo-bubble">
-            <p class="roo-scream">“恭喜你，你被开除了！<br>滚回家重新学去吧！”</p>
-            <p class="roo-sub">（原创恶搞黄袍小袋鼠 · 无商标梗图）</p>
+            <p class="roo-scream">“恭喜你，获得黄袍体验卡一张！<br>快回去再翻翻书吧～”</p>
           </div>
         </div>
       `;
@@ -880,9 +912,6 @@
           <div class="mascot-frame"><img src="hakimi-yay.png" alt="哈基米欢呼" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='assets/hakimi-yay.png';}else{this.parentElement.textContent='🧑‍⚕️';}" /></div>
           <div class="hero-tag">✨ 香草哈基米 × 哈基米（Gemini）联合出品</div>
           <h1 class="splash-title">${escapeHtml(GAME.title || "规培生存指南")}</h1>
-          <p class="splash-sub">
-            开屏入职，小方格自由选关！答对响起<strong>「闯铜人阵」庆贺锣鼓</strong>，答错喜提<strong>袋鼠开除暴击</strong>！
-          </p>
 
           <div class="disclaimer-box">
             <div class="disclaimer-title">📜 游玩前免责告示</div>
