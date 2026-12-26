@@ -101,40 +101,74 @@
     .pop { animation: popIn 0.2s ease-out; }
     @keyframes popIn { 0%{transform:translateY(5px);opacity:0;} 100%{transform:translateY(0);opacity:1;} }
 
-    /* Splash (Zero-friction hook!) */
-    .splash-topbar { display: flex; justify-content: flex-end; margin-bottom: -8px; }
-    .splash-wrap { text-align: center; padding: 6px 4px 4px; }
+    /* Splash (Clean, calm Level 1 entry) */
+    .splash-topbar { display: flex; justify-content: flex-end; margin-bottom: -6px; }
+    .splash-wrap { text-align: center; padding: 14px 6px 6px; }
     .mascot-frame {
-      width: 128px; height: 128px; margin: 0 auto 14px;
-      border-radius: 32px; border: 1px solid var(--line);
-      background: linear-gradient(135deg, #f3ecff 0%, #e6f7f3 100%);
-      box-shadow: 0 12px 28px rgba(105,80,180,0.13);
+      width: 78px; height: 78px; margin: 0 auto 14px;
+      border-radius: 22px; border: 1px solid var(--line);
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
       overflow: hidden;
-      display: flex; align-items: center; justify-content: center; font-size: 56px;
-      animation: floatSoft 2.8s ease-in-out infinite;
+      display: flex; align-items: center; justify-content: center; font-size: 36px;
     }
     .mascot-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    @keyframes floatSoft { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-6px);} }
     .hero-tag {
-      display: inline-block; background: var(--purple-soft); color: #5b439e;
-      border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 600; margin-bottom: 10px;
+      display: inline-block; color: var(--muted);
+      font-size: 12px; font-weight: 600; letter-spacing: 0.2px; margin-bottom: 10px;
     }
-    .splash-title { font-size: 27px; font-weight: 800; line-height: 1.3; margin: 0 0 8px; letter-spacing: -0.3px; }
-    .splash-sub { font-size: 14px; color: var(--muted); margin: 0 0 14px; }
+    .splash-title { font-size: 25px; font-weight: 800; line-height: 1.32; margin: 0 0 8px; letter-spacing: -0.3px; color: var(--ink); }
+    .splash-sub { font-size: 13.5px; color: var(--muted); margin: 0 0 18px; line-height: 1.55; }
     .hook-pill {
       display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center;
-      background: var(--coral-soft); color: #9c2b1e;
-      border-radius: 12px; padding: 7px 14px; font-size: 13px; font-weight: 700;
+      background: var(--surface); color: var(--text); border: 1px solid var(--line);
+      border-radius: 999px; padding: 5px 13px; font-size: 12px; font-weight: 600;
       margin-bottom: 16px;
     }
     .pk-banner {
-      background: linear-gradient(135deg, #fff3d1 0%, #ffece9 100%);
-      border: 1px solid #f0cf89; border-radius: 13px;
+      background: var(--amber-soft);
+      border: 1px solid #efd99a; border-radius: 13px;
       padding: 10px 13px; margin-bottom: 14px;
-      font-size: 13px; font-weight: 700; color: #753f00; text-align: center; line-height: 1.45;
+      font-size: 13px; font-weight: 600; color: #754c00; text-align: center; line-height: 1.5;
     }
     .legal-inline { font-size: 11.5px; color: var(--muted); margin-top: 12px; line-height: 1.6; }
     .legal-inline a { color: var(--mint-dark); text-decoration: none; border-bottom: 1px dashed #9ccfc7; }
+
+    /* Level 2 Function Menu (Fresh, airy, clear hierarchy) */
+    .menu-list { display: flex; flex-direction: column; gap: 12px; margin: 16px 0 18px; }
+    .menu-card {
+      width: 100%; text-align: left; background: #fff;
+      border: 1px solid var(--line); border-radius: 16px;
+      padding: 18px 16px; cursor: pointer;
+      display: flex; align-items: center; gap: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, transform 0.08s ease, box-shadow 0.15s ease;
+    }
+    .menu-card:hover { border-color: #9ed4ca; box-shadow: 0 8px 22px rgba(22,152,135,0.09); transform: translateY(-1px); }
+    .menu-card:active { transform: scale(0.99); }
+    .menu-idx {
+      width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 800; letter-spacing: 0.4px;
+      background: var(--mint-soft); color: var(--mint-dark);
+    }
+    .menu-idx.alt { background: #eff3f8; color: #36506e; }
+    .menu-body { flex: 1; min-width: 0; }
+    .menu-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .menu-title { font-size: 16.5px; font-weight: 800; color: var(--ink); line-height: 1.3; }
+    .menu-desc { font-size: 12.5px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+    .menu-arrow { font-size: 18px; color: #9fb0b5; flex-shrink: 0; }
+    .menu-sub-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      padding-top: 14px; border-top: 1px solid var(--line);
+    }
+    .menu-sub-btn {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 12px; padding: 11px 12px; min-height: 42px;
+      font-size: 13px; font-weight: 600; color: var(--text);
+      cursor: pointer; text-align: center; transition: background 0.15s ease;
+    }
+    .menu-sub-btn:hover { background: #edf2f0; }
 
     /* Buttons */
     .btn {
@@ -352,6 +386,60 @@
     /* Footer */
     .footer-credit { text-align: center; font-size: 11.5px; color: #909fa5; margin-top: 18px; padding: 0 24px; line-height: 1.85; }
     .footer-credit a { display: inline-block; padding: 4px 10px; color: #697d85; text-decoration: none; border-bottom: 1px dashed #c4d0d4; }
+    /* Changelog Bar on Splash (Clean, understated) */
+    .changelog-box { margin-top: 14px; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 13px; padding: 9px 12px; font-size: 12px; color: var(--text); }
+    .changelog-box summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; line-height: 1.45; }
+    .changelog-box summary::-webkit-details-marker { display: none; }
+    .changelog-badge { font-size: 10.5px; font-weight: 700; color: var(--mint-dark); background: var(--mint-soft); padding: 1px 7px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+    .changelog-head-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--text); }
+    .changelog-list { margin: 9px 0 0; padding: 9px 0 0; border-top: 1px dashed var(--line); list-style: none; display: flex; flex-direction: column; gap: 9px; }
+    .changelog-ver { font-weight: 700; color: var(--ink); font-size: 12px; }
+    .changelog-date { color: var(--muted); font-size: 11px; margin-left: 6px; font-weight: 500; }
+    .changelog-items { margin: 3px 0 0; padding-left: 16px; color: var(--muted); line-height: 1.55; font-size: 12px; }
+
+    /* Memory Cards (Minimal & Functional) */
+    .studio-tabs { display: flex; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 4px; margin-bottom: 14px; }
+    .studio-tab { flex: 1; border: none; background: transparent; border-radius: 8px; padding: 8px 6px; min-height: 38px; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; white-space: nowrap; transition: background 0.15s ease, color 0.15s ease; }
+    .studio-tab.active { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(24,48,44,0.08); }
+    .studio-deck-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .studio-deck-row { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 13px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .studio-deck-body { flex: 1; min-width: 0; }
+    .studio-deck-title { font-size: 15px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .studio-deck-meta { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+    .studio-pill { display: inline-block; font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: #f1f4f5; color: var(--text); white-space: nowrap; }
+    .studio-pill.due { background: var(--mint-soft); color: var(--mint-dark); }
+    .studio-pill.warn { background: var(--amber-soft); color: #8c5c00; }
+    .studio-pill.mastered { background: #eef6f4; color: #31695f; }
+    .studio-note { font-size: 12.5px; line-height: 1.55; color: var(--muted); margin: 0 0 12px; }
+    .studio-warn-bar { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 11px; font-size: 12px; line-height: 1.5; color: var(--muted); margin-bottom: 12px; }
+    .studio-warn-bar.danger { background: var(--coral-soft); border-color: #f3c6bf; color: #8c261b; }
+    .mem-progress-bar { width: 100%; height: 6px; background: #e8eeec; border-radius: 999px; overflow: hidden; margin: 6px 0 12px; }
+    .mem-progress-fill { height: 100%; background: var(--mint); transition: width 0.25s ease; }
+    .studio-flashcard { background: #fff; border: 1px solid #d5e1dd; border-radius: 16px; padding: 20px 16px; min-height: 190px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 12px; }
+    .studio-flashcard.flipped { background: #fafcfb; border-color: #b7dcd4; }
+    .studio-card-q { font-size: 16.5px; font-weight: 700; line-height: 1.55; color: var(--ink); margin: 12px 0; word-break: break-word; }
+    .studio-card-a { font-size: 14.5px; line-height: 1.65; color: var(--text); margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--line); word-break: break-word; }
+    .studio-card-detail { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 8px; font-size: 13px; color: var(--text); }
+    .studio-card-detail summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--mint-dark); list-style: none; }
+    .studio-card-detail summary::-webkit-details-marker { display: none; }
+    .studio-card-sec { margin-top: 8px; font-size: 13px; line-height: 1.55; color: var(--text); word-break: break-word; }
+    .studio-card-lbl { font-size: 11.5px; font-weight: 700; color: var(--ink); margin-bottom: 2px; }
+    .studio-card-lbl.pit { color: #a12c20; }
+    .mem-judge-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .btn-miss { background: var(--coral-soft); color: #9c2b1e; border: 1px solid #f0cbc5; }
+    .btn-miss:hover:not(:disabled) { background: #fae2de; }
+    .studio-prompt-card { background: var(--surface); border: 1px solid var(--line); border-radius: 13px; padding: 12px 13px; margin-bottom: 10px; }
+    .studio-pre { background: #fff; border: 1px solid var(--line); border-radius: 9px; padding: 10px; font-size: 12px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; max-height: 200px; overflow-y: auto; margin: 8px 0 0; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--text); }
+    .studio-list-item { background: var(--surface); border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px; margin-bottom: 8px; font-size: 13.5px; line-height: 1.55; word-break: break-word; }
+    .studio-list-item summary { font-weight: 600; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .studio-list-item summary::-webkit-details-marker { display: none; }
+    .mem-done-box { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px 16px; text-align: center; margin-bottom: 12px; }
+    .mem-link-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 8px; border-top: 1px dashed var(--line); margin-top: 6px; }
+    .mem-text-btn { background: none; border: none; padding: 6px 2px; font-size: 12.5px; font-weight: 600; color: var(--muted); cursor: pointer; }
+    .mem-text-btn:hover:not(:disabled) { color: var(--ink); }
+    .mem-text-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .mem-text-btn.danger { color: #b92c1b; }
+
     #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 1200; }
 
     @media (max-width: 560px) {
@@ -405,6 +493,9 @@
   <div id="modal-root"></div>
 
   <script src="game-data.js?v=7.2"></script>
+  <script src="starter-decks.js?v=1.1.0"></script>
+  <script src="prompts.js?v=1.1.1"></script>
+  <script src="srs.js?v=1.1.1"></script>
   <script>
     /* ========= 0. PRELOAD & PIN DECODED STICKERS (Zero flash, never GC'd!) ========= */
     const STICKERS = ["hakimi-yay.jpg", "hakimi-panic.jpg", "hakimi-phew.jpg"];
@@ -601,7 +692,7 @@
       const matched = cachedComments.filter(m => !m.pinned && m.tag === tag);
       if (!matched.length) {
         return `
-          <div class="hot-comment" style="cursor:pointer;" onclick="state.selectedTag='${tag}';renderCommentsPage('第 ${stageId} 关');">
+          <div class="hot-comment" style="cursor:pointer;" onclick="state.commentsReturn='hub';state.selectedTag='${tag}';renderCommentsPage('第 ${stageId} 关');">
             <div class="hot-comment-head"><span>💬 本关热评 · ${tag}</span><span>去抢沙发 ›</span></div>
             <div style="color:var(--muted);">这一关还没人吐槽，快来留下你的避坑心得吧！</div>
           </div>`;
@@ -732,7 +823,8 @@
       lastChoice: null,
       lastXPText: "",
       selectedTag: "#真实到落泪",
-      selectedFbTag: "#批评指正"
+      selectedFbTag: "#批评指正",
+      commentsReturn: "menu"
     };
 
     const $screen = document.getElementById("screen");
@@ -756,9 +848,11 @@
       const h = location.hash || "#splash";
       stopChatTimer();
       $modalRoot.innerHTML = "";
-      if (h === "#hub") renderHub(false);
+      if (h === "#menu") renderMainMenu(false);
+      else if (h === "#hub") renderHub(false);
       else if (h === "#comments") renderCommentsPage("总评区", false);
       else if (h === "#finale") renderFinale(false);
+      else if (h === "#cards") renderCardsStudio(false);
       else if (h.startsWith("#review/")) renderStageReview(Number(h.split("/")[1]) || 1, false);
       else renderSplash(false);
     });
@@ -786,7 +880,7 @@
       $hudStage.textContent = state.mode === "nightshift" ? "夜班一命" : `第 ${state.currentStageId} 关`;
       $hudStage.className = state.mode === "nightshift" ? "badge hell" : "badge neutral";
       $soundBtn.textContent = state.soundOn ? "🔊" : "🔇";
-      $fab.style.display = ["hub", "comments", "review", "finale"].includes(state.screen) ? "flex" : "none";
+      $fab.style.display = ["menu", "hub", "comments", "review", "finale", "cards"].includes(state.screen) ? "flex" : "none";
       $fabEmoji.textContent = getRankInfo(state.profile.xp).cur.icon;
     }
 
@@ -820,6 +914,68 @@
     function stopChatTimer() { if (chatTimer) { clearInterval(chatTimer); chatTimer = null; } }
 
     /* ========= 6. SCREENS ========= */
+    // 更新公告记录（每次发版只需在数组最前面加一条）
+    const SITE_CHANGELOG = [
+      {
+        version: "V1.1.2",
+        date: "2026-12-26",
+        title: "三级菜单重构 + 清爽 UI 减法",
+        items: [
+          "重构为三级结构：首页 → 功能菜单 → 医患沟通小游戏 / 记忆卡",
+          "首页与功能菜单做视觉减法，突出核心入口与联合开发信息",
+          "保持纯游客免登录模式，暂不添加占位登录按钮"
+        ]
+      },
+      {
+        version: "V1.1.1",
+        date: "2026-12-26",
+        title: "「记忆卡」精简改版 + 艾宾浩斯复习",
+        items: [
+          "首页新增更新公告栏，记录每次版本改动",
+          "「闪卡工坊」更名为「记忆卡」，去掉多余图标与装饰文案，专注背题",
+          "新增纯本地艾宾浩斯复习（间隔 0/1/2/4/7/15/30 天，没记住会本轮重看）",
+          "备份导出/恢复现已同时包含自导入卡包与复习进度"
+        ]
+      },
+      {
+        version: "V1.1.0",
+        date: "2026-12-26",
+        title: "新增用药避坑卡、技能考核卡与 AI 导入",
+        items: [
+          "内置「用药避坑卡」「临床技能考核卡」两套教学样板（各 8 张）",
+          "新增 3 套防幻觉制卡指令，支持粘贴 AI 回复容错导入与安全转义"
+        ]
+      },
+      {
+        version: "v7.3",
+        date: "2026-12-25",
+        title: "主线关卡与云端互动稳定上线",
+        items: [
+          "6 大关卡 12 道医患沟通陷阱题 + 夜班地狱一命模式",
+          "新增通关复习模式、结业诊断书本地二维码海报与全网吐槽聊天室"
+        ]
+      }
+    ];
+
+    function buildChangelogHtml() {
+      const latest = SITE_CHANGELOG[0];
+      if (!latest) return "";
+      const listHtml = SITE_CHANGELOG.map(log => `
+        <li>
+          <div><span class="changelog-ver">${escapeHtml(log.version)} · ${escapeHtml(log.title)}</span><span class="changelog-date">${escapeHtml(log.date)}</span></div>
+          <ul class="changelog-items">${log.items.map(it => `<li>${escapeHtml(it)}</li>`).join("")}</ul>
+        </li>`).join("");
+      return `
+        <details class="changelog-box">
+          <summary>
+            <span class="changelog-badge">更新公告</span>
+            <span class="changelog-head-text">${escapeHtml(latest.date)} · ${escapeHtml(latest.title)}</span>
+            <span style="color:var(--muted);font-size:11px;white-space:nowrap;">记录 ▾</span>
+          </summary>
+          <ul class="changelog-list">${listHtml}</ul>
+        </details>`;
+    }
+
     function renderSplash(push = true) {
       stopChatTimer();
       state.screen = "splash"; state.mode = "normal";
@@ -833,18 +989,19 @@
           <button class="btn-icon" id="splash-sound" type="button">${state.soundOn ? "🔊 音效开" : "🔇 已静音"}</button>
         </div>
         <div class="splash-wrap">
-          <div class="mascot-frame"><img src="${stickerSrcMap["hakimi-yay.jpg"]}" alt="哈基米欢呼" onerror="this.parentElement.textContent='🧑‍⚕️'" /></div>
-          <div class="hero-tag">✨ 香草哈基米 × 哈基米（Gemini）</div>
+          <div class="mascot-frame"><img src="${stickerSrcMap["hakimi-yay.jpg"]}" alt="哈基米" onerror="this.parentElement.textContent='医'" /></div>
+          <div class="hero-tag">香草哈基米 × 哈基米（Gemini）联合制作</div>
           <h1 class="splash-title">${escapeHtml(GAME.title)}</h1>
-          <p class="splash-sub">${escapeHtml(GAME.subtitle || "规培 / 医患沟通向 · 12 道临床两难陷阱")}</p>
+          <p class="splash-sub">医学生 / 规培生医患沟通练习与记忆卡工具</p>
           ${pkHtml}
           <div class="hook-pill" id="splash-hook" style="display:none;"></div>
-          <button class="btn btn-primary btn-full" id="enter-hub" type="button" style="font-size:16.5px;padding:15px;">
-            🚀 开始接诊
+          <button class="btn btn-primary btn-full" id="enter-menu" type="button" style="font-size:16px;padding:14px;">
+            进入
           </button>
           <div class="legal-inline">
-            点击开始即视为同意 <a href="javascript:void(0)" id="open-legal">《免责与版权说明》</a> · 免费无广告
+            点击进入即视为同意 <a href="javascript:void(0)" id="open-legal">《免责与版权说明》</a> · 公益免费 · 无广告
           </div>
+          ${buildChangelogHtml()}
         </div>`;
       animatePanel();
       updateSplashHook();
@@ -854,7 +1011,74 @@
         if (state.soundOn) playSound("click");
       };
       document.getElementById("open-legal").onclick = () => openLegalModal();
-      document.getElementById("enter-hub").onclick = () => { playSound("click"); renderHub(); };
+      document.getElementById("enter-menu").onclick = () => { playSound("click"); pk ? renderHub() : renderMainMenu(); };
+    }
+
+    function renderMainMenu(push = true) {
+      stopChatTimer();
+      state.screen = "menu"; state.mode = "normal";
+      if (push) setHash("#menu");
+      updateChrome();
+
+      const rec = state.profile.stageRecords || {};
+      const clearedCount = STAGES.filter(s => rec[s.id]?.cleared).length;
+      const gameBadge = clearedCount > 0
+        ? `<span class="studio-pill mastered">已通 ${clearedCount}/${STAGES.length}</span>`
+        : `<span class="studio-pill">6 大关卡</span>`;
+
+      const srs = window.SRS_ENGINE;
+      const decks = getAllStudioDecks();
+      const totalDue = srs ? decks.reduce((n, d) => n + srs.getDeckStats(d).due, 0) : 0;
+      const cardBadge = totalDue > 0
+        ? `<span class="studio-pill due">待复习 ${totalDue}</span>`
+        : `<span class="studio-pill">已完成</span>`;
+
+      $screen.innerHTML = `
+        <div class="hub-header">
+          <div>
+            <h2 class="hub-title">功能菜单</h2>
+            <p class="hub-sub">当前为游客模式，进度仅存本机${liveVisitCount ? ` · 已接诊 ${liveVisitCount} 次` : ""}</p>
+          </div>
+          <button class="btn-icon" id="menu-back-splash" type="button">‹ 首页</button>
+        </div>
+
+        <div class="menu-list">
+          <button class="menu-card" id="menu-go-game" type="button">
+            <span class="menu-idx">01</span>
+            <div class="menu-body">
+              <div class="menu-title-row">
+                <span class="menu-title">医患沟通小游戏</span>
+                ${gameBadge}
+              </div>
+              <div class="menu-desc">12 道临床两难陷阱题、夜班一命挑战与结业战报。</div>
+            </div>
+            <span class="menu-arrow">›</span>
+          </button>
+
+          <button class="menu-card" id="menu-go-cards" type="button">
+            <span class="menu-idx alt">02</span>
+            <div class="menu-body">
+              <div class="menu-title-row">
+                <span class="menu-title">记忆卡</span>
+                ${cardBadge}
+              </div>
+              <div class="menu-desc">用药避坑与技能考核样板，艾宾浩斯复习与 AI 导入。</div>
+            </div>
+            <span class="menu-arrow">›</span>
+          </button>
+        </div>
+
+        <div class="menu-sub-row">
+          <button class="menu-sub-btn" id="menu-go-comments" type="button">吐槽聊天室</button>
+          <button class="menu-sub-btn" id="menu-go-feedback" type="button">反馈与投稿</button>
+        </div>`;
+      animatePanel();
+
+      document.getElementById("menu-back-splash").onclick = () => { playSound("click"); renderSplash(); };
+      document.getElementById("menu-go-game").onclick = () => { playSound("click"); renderHub(); };
+      document.getElementById("menu-go-cards").onclick = () => { playSound("click"); studioState.tab = "decks"; studioState.activeDeckId = null; renderCardsStudio(); };
+      document.getElementById("menu-go-comments").onclick = () => { playSound("click"); state.commentsReturn = "menu"; renderCommentsPage("总评区"); };
+      document.getElementById("menu-go-feedback").onclick = () => openFeedbackModal(false);
     }
 
     function openLegalModal() {
@@ -913,10 +1137,10 @@
       $screen.innerHTML = `
         <div class="hub-header">
           <div>
-            <h2 class="hub-title">选关大厅（${clearedCount} / ${STAGES.length}）</h2>
-            <p class="hub-sub">${liveVisitCount ? `已有 ${liveVisitCount} 位接诊 · ` : ""}已通关可点进去复习</p>
+            <h2 class="hub-title">医患沟通小游戏</h2>
+            <p class="hub-sub">已通关 ${clearedCount} / ${STAGES.length} · 已通关关卡可点入复习</p>
           </div>
-          <button class="btn-icon" id="hub-back-splash" type="button">‹ 首页</button>
+          <button class="btn-icon" id="hub-back-menu" type="button">‹ 功能</button>
         </div>
 
         <button class="hub-xp-bar" id="hub-xp-btn" type="button">
@@ -932,9 +1156,9 @@
 
         ${finaleBtn}
         <div class="stage-grid">${stageTiles}${specialTiles}</div>
-        <div class="hub-actions">
-          <button class="btn btn-amber" id="open-comments" type="button">💬 吐槽聊天室</button>
-          <button class="btn btn-secondary" id="open-feedback" type="button">📮 反馈 / 建议</button>
+        <div class="mem-link-row">
+          <button class="mem-text-btn" id="open-comments" type="button">进入吐槽聊天室</button>
+          <button class="mem-text-btn" id="open-feedback" type="button">反馈与投稿</button>
         </div>`;
       animatePanel();
       $screen.querySelectorAll(".stage-tile[data-stage]").forEach(btn => {
@@ -948,8 +1172,8 @@
       document.getElementById("tile-submit").onclick = () => { state.selectedFbTag = "#新关卡投稿"; openFeedbackModal(true); };
       const of = document.getElementById("open-finale"); if (of) of.onclick = () => renderFinale();
       document.getElementById("hub-xp-btn").onclick = () => openProfileModal();
-      document.getElementById("hub-back-splash").onclick = () => { playSound("click"); renderSplash(); };
-      document.getElementById("open-comments").onclick = () => { playSound("click"); renderCommentsPage("总评区"); };
+      document.getElementById("hub-back-menu").onclick = () => { playSound("click"); renderMainMenu(); };
+      document.getElementById("open-comments").onclick = () => { playSound("click"); state.commentsReturn = "hub"; renderCommentsPage("总评区"); };
       document.getElementById("open-feedback").onclick = () => openFeedbackModal(false);
     }
 
@@ -1016,7 +1240,7 @@
       document.getElementById("rev-back-hub").onclick = () => { playSound("click"); renderHub(); };
       document.getElementById("rev-hub-bottom").onclick = () => { playSound("click"); renderHub(); };
       document.getElementById("rev-retry-stage").onclick = () => startStage(stageId);
-      document.getElementById("rev-comments").onclick = () => { playSound("click"); state.selectedTag = `#第${st.id}关`; renderCommentsPage(`第 ${st.id} 关`); };
+      document.getElementById("rev-comments").onclick = () => { playSound("click"); state.commentsReturn = "hub"; state.selectedTag = `#第${st.id}关`; renderCommentsPage(`第 ${st.id} 关`); };
     }
 
     function renderQuestion() {
@@ -1194,7 +1418,7 @@
       document.getElementById("reward-hub").onclick = () => { playSound("click"); renderHub(); };
       const rn = document.getElementById("reward-next"); if (rn) rn.onclick = () => startStage(nextSt.id);
       const rf = document.getElementById("reward-finale"); if (rf) rf.onclick = () => renderFinale();
-      document.getElementById("reward-stage-comment").onclick = () => { playSound("click"); state.selectedTag = `#第${st.id}关`; renderCommentsPage(`第 ${st.id} 关`); };
+      document.getElementById("reward-stage-comment").onclick = () => { playSound("click"); state.commentsReturn = "hub"; state.selectedTag = `#第${st.id}关`; renderCommentsPage(`第 ${st.id} 关`); };
     }
 
     /* ========= 7. GRAND FINALE & CANVAS VICTORY POSTER ========= */
@@ -1249,7 +1473,7 @@
       document.getElementById("copy-pk").onclick = () => copyPKLink(cleared * 2, Math.max(0, 100 - state.profile.deaths * 5));
       document.getElementById("finale-night").onclick = () => startNightShift();
       document.getElementById("finale-hub").onclick = () => { playSound("click"); renderHub(); };
-      document.getElementById("finale-chat").onclick = () => { playSound("click"); renderCommentsPage("总评区"); };
+      document.getElementById("finale-chat").onclick = () => { playSound("click"); state.commentsReturn = "hub"; renderCommentsPage("总评区"); };
     }
 
     function copyPKLink(score, hp) {
@@ -1508,7 +1732,7 @@
           </div>
           <div style="display:flex;gap:6px;align-items:center;">
             <span class="live-pill"><span class="live-dot"></span>在线</span>
-            <button class="btn-icon" id="comments-back-hub" type="button">‹ 选关</button>
+            <button class="btn-icon" id="comments-back-hub" type="button">${state.commentsReturn === "hub" ? "‹ 选关" : "‹ 功能"}</button>
           </div>
         </div>
         <div class="comments-box">
@@ -1545,7 +1769,7 @@
         }
       };
 
-      document.getElementById("comments-back-hub").onclick = () => { stopChatTimer(); playSound("click"); renderHub(); };
+      document.getElementById("comments-back-hub").onclick = () => { stopChatTimer(); playSound("click"); state.commentsReturn === "hub" ? renderHub() : renderMainMenu(); };
       document.getElementById("c-refresh").onclick = () => load(true);
       $screen.querySelectorAll(".tag-chip").forEach(btn => btn.onclick = () => { state.selectedTag = btn.dataset.tag; $screen.querySelectorAll(".tag-chip").forEach(b => b.classList.toggle("active", b.dataset.tag === state.selectedTag)); });
       document.getElementById("c-submit").onclick = async () => {
@@ -1567,6 +1791,586 @@
       }, 30000);
     }
 
+    /* ========= 10. MEMORY CARDS (Minimal, Functional + Ebbinghaus SRS) ========= */
+    const CUSTOM_DECKS_KEY = "doctor_game_custom_decks_v1";
+    const studioState = {
+      tab: "decks", // decks | prompts | import
+      activeDeckId: null,
+      viewMode: "review", // review | list
+      queue: [],
+      sessionTotal: 0,
+      sessionKnown: 0,
+      sessionForgot: 0,
+      flipped: false,
+      pendingImport: null,
+      importText: "",
+      importTitle: "",
+      importCategory: ""
+    };
+
+    function loadCustomDecks() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_DECKS_KEY);
+        if (!raw) return [];
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr : [];
+      } catch { return []; }
+    }
+    function saveCustomDecks(decks) {
+      try {
+        localStorage.setItem(CUSTOM_DECKS_KEY, JSON.stringify(decks));
+        return true;
+      } catch {
+        showToast("浏览器存储空间已满，请先删除部分旧卡包。");
+        return false;
+      }
+    }
+    function getAllStudioDecks() {
+      const starters = Array.isArray(window.STARTER_DECKS) ? window.STARTER_DECKS : [];
+      return [...starters, ...loadCustomDecks()];
+    }
+
+    function renderStudioCardDetailHtml(card) {
+      const pitHtml = card.pitfalls
+        ? `<div class="studio-card-sec"><div class="studio-card-lbl pit">易错点</div><div>${escapeHtml(card.pitfalls)}</div></div>`
+        : "";
+      const listHtml = Array.isArray(card.checklist) && card.checklist.length
+        ? `<div class="studio-card-sec"><div class="studio-card-lbl">要点清单</div><ul class="rx-list" style="margin-top:3px;">${card.checklist.map(it => `<li>${escapeHtml(it)}</li>`).join("")}</ul></div>`
+        : "";
+      const refHtml = card.ref
+        ? `<div class="studio-card-sec" style="font-size:12px;color:var(--muted);">参考：${escapeHtml(card.ref)}</div>`
+        : "";
+      return pitHtml + listHtml + refHtml;
+    }
+
+    function startDeckReview(deck, forceAll = false) {
+      const srs = window.SRS_ENGINE;
+      studioState.activeDeckId = deck.id;
+      studioState.flipped = false;
+      studioState.sessionKnown = 0;
+      studioState.sessionForgot = 0;
+      const cards = Array.isArray(deck.cards) ? deck.cards : [];
+      if (forceAll || !srs) {
+        studioState.queue = cards.map(c => c.id);
+      } else {
+        studioState.queue = srs.buildDueQueue(deck);
+      }
+      studioState.sessionTotal = studioState.queue.length;
+      studioState.viewMode = studioState.queue.length > 0 ? "review" : "list";
+    }
+
+    function renderCardsStudio(push = true) {
+      stopChatTimer();
+      state.screen = "cards";
+      if (push) setHash("#cards");
+      updateChrome();
+
+      const headerHtml = `
+        <div class="hub-header">
+          <div>
+            <h2 class="hub-title">记忆卡</h2>
+            <p class="hub-sub">高频考点复习工具，按遗忘曲线提醒，数据仅存本机</p>
+          </div>
+          <button class="btn-icon" id="studio-back-hub" type="button">‹ 功能</button>
+        </div>`;
+
+      if (studioState.tab === "decks" && studioState.activeDeckId) {
+        const deck = getAllStudioDecks().find(d => d.id === studioState.activeDeckId);
+        if (!deck) {
+          studioState.activeDeckId = null;
+        } else {
+          renderStudioDeckViewer(headerHtml, deck);
+          return;
+        }
+      }
+
+      const tabsHtml = `
+        <div class="studio-tabs">
+          <button class="studio-tab ${studioState.tab === "decks" ? "active" : ""}" data-tab="decks" type="button">我的卡包</button>
+          <button class="studio-tab ${studioState.tab === "prompts" ? "active" : ""}" data-tab="prompts" type="button">AI 制卡</button>
+          <button class="studio-tab ${studioState.tab === "import" ? "active" : ""}" data-tab="import" type="button">导入</button>
+        </div>`;
+
+      let bodyHtml = "";
+      if (studioState.tab === "decks") bodyHtml = buildStudioDecksTab();
+      else if (studioState.tab === "prompts") bodyHtml = buildStudioPromptsTab();
+      else bodyHtml = buildStudioImportTab();
+
+      $screen.innerHTML = `${headerHtml}${tabsHtml}${bodyHtml}`;
+      animatePanel();
+
+      document.getElementById("studio-back-hub").onclick = () => { playSound("click"); renderMainMenu(); };
+      $screen.querySelectorAll(".studio-tab").forEach(btn => {
+        btn.onclick = () => {
+          playSound("click");
+          studioState.tab = btn.dataset.tab;
+          studioState.activeDeckId = null;
+          renderCardsStudio(false);
+        };
+      });
+
+      if (studioState.tab === "decks") bindStudioDecksEvents();
+      else if (studioState.tab === "prompts") bindStudioPromptsEvents();
+      else bindStudioImportEvents();
+    }
+
+    function buildStudioDecksTab() {
+      const decks = getAllStudioDecks();
+      const srs = window.SRS_ENGINE;
+      const srsCache = srs ? srs.loadAll() : {};
+      const customCount = loadCustomDecks().length;
+      const totalDue = decks.reduce((s, d) => s + (srs ? srs.getDeckStats(d, srsCache).due : (d.cards || []).length), 0);
+
+      const rowsHtml = decks.map(d => {
+        const isStarter = d.source === "starter";
+        const stats = srs ? srs.getDeckStats(d, srsCache) : { total: (d.cards || []).length, due: (d.cards || []).length, mastered: 0 };
+        const badge = isStarter
+          ? `<span class="studio-pill">内置</span>`
+          : `<span class="studio-pill warn">自导入 · 未核验</span>`;
+        const dueText = stats.due > 0
+          ? `<span style="color:var(--mint-dark);font-weight:600;">待复习 ${stats.due}</span>`
+          : `今日已完成`;
+        return `
+          <div class="studio-deck-row">
+            <div class="studio-deck-body">
+              <div class="studio-deck-title">${escapeHtml(d.title)} ${badge}</div>
+              <div class="studio-deck-meta">共 ${stats.total} 张 · ${dueText} · 已掌握 ${stats.mastered}</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              <button class="btn ${stats.due > 0 ? "btn-primary" : "btn-secondary"} deck-open-btn" data-deck-id="${escapeHtml(d.id)}" data-action="${stats.due > 0 ? "review" : "list"}" type="button" style="padding:8px 14px;min-height:38px;font-size:13px;">${stats.due > 0 ? "复习" : "查看"}</button>
+            </div>
+          </div>`;
+      }).join("");
+
+      return `
+        <p class="studio-note">${totalDue > 0 ? `今日共 ${totalDue} 张待复习。` : "今日复习任务已全部完成。"}记住按 1/2/4/7/15/30 天推迟，没记住会重置并在本轮重看。</p>
+        <div class="studio-deck-list">${rowsHtml}</div>
+        <div class="action-row" style="margin-bottom:6px;">
+          <button class="btn btn-secondary" id="studio-go-prompt" type="button" style="font-size:13.5px;padding:10px;">生成新卡包</button>
+          <button class="btn btn-secondary" id="studio-go-import" type="button" style="font-size:13.5px;padding:10px;">导入卡包</button>
+        </div>
+        <div class="mem-link-row">
+          <button class="mem-text-btn" id="studio-export-backup" type="button">导出备份${customCount ? `（含 ${customCount} 个自导入包）` : "（含复习进度）"}</button>
+          <button class="mem-text-btn" id="studio-restore-backup" type="button">恢复备份</button>
+          <input type="file" id="studio-restore-file" accept=".json,.txt,application/json,text/plain" style="display:none;" />
+        </div>`;
+    }
+
+    function bindStudioDecksEvents() {
+      $screen.querySelectorAll(".deck-open-btn").forEach(btn => {
+        btn.onclick = () => {
+          const deck = getAllStudioDecks().find(d => d.id === btn.dataset.deckId);
+          if (!deck) return;
+          playSound("click");
+          if (btn.dataset.action === "review") startDeckReview(deck, false);
+          else {
+            studioState.activeDeckId = deck.id;
+            studioState.viewMode = "list";
+          }
+          renderCardsStudio(false);
+        };
+      });
+      document.getElementById("studio-go-prompt").onclick = () => { playSound("click"); studioState.tab = "prompts"; renderCardsStudio(false); };
+      document.getElementById("studio-go-import").onclick = () => { playSound("click"); studioState.tab = "import"; renderCardsStudio(false); };
+
+      const expBtn = document.getElementById("studio-export-backup");
+      if (expBtn) expBtn.onclick = () => {
+        const customs = loadCustomDecks();
+        const srsData = window.SRS_ENGINE ? window.SRS_ENGINE.loadAll() : {};
+        if (!customs.length && !Object.keys(srsData).length) {
+          showToast("暂无自定义卡包或复习记录可导出");
+          return;
+        }
+        const payload = JSON.stringify({
+          app: "doctor-game-cards",
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          decks: customs,
+          srs: srsData
+        }, null, 2);
+        const blob = new Blob([payload], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `memory-cards-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("已导出备份文件");
+      };
+
+      const resBtn = document.getElementById("studio-restore-backup");
+      const resFile = document.getElementById("studio-restore-file");
+      if (resBtn && resFile) {
+        resBtn.onclick = () => resFile.click();
+        resFile.onchange = () => {
+          const f = resFile.files && resFile.files[0];
+          if (!f) return;
+          if (f.size > 250 * 1024) { showToast("备份文件超过 250 KB 上限"); resFile.value = ""; return; }
+          const reader = new FileReader();
+          reader.onload = () => {
+            const tools = window.CARD_STUDIO_TOOLS;
+            const text = String(reader.result || "");
+            let restoredSrs = 0;
+            // Support SRS-only backup envelope gracefully
+            try {
+              const rawObj = JSON.parse(text);
+              if (rawObj && rawObj.app === "doctor-game-cards" && Array.isArray(rawObj.decks) && rawObj.decks.length === 0 && rawObj.srs && window.SRS_ENGINE) {
+                restoredSrs = window.SRS_ENGINE.mergeAll(rawObj.srs);
+                showToast(`已恢复 ${restoredSrs} 条复习进度`);
+                renderCardsStudio(false);
+                return;
+              }
+            } catch {}
+            const parsed = tools.parseAndValidateImport(text);
+            if (!parsed.ok) { showToast("恢复失败：" + parsed.error); return; }
+            const cur = loadCustomDecks();
+            const merged = [...cur, ...parsed.decks].slice(-tools.LIMITS.maxCustomDecks);
+            if (saveCustomDecks(merged)) {
+              if (parsed.srs && window.SRS_ENGINE) restoredSrs = window.SRS_ENGINE.mergeAll(parsed.srs);
+              playSound("click");
+              showToast(`已恢复 ${parsed.decks.length} 个卡包${restoredSrs ? `及 ${restoredSrs} 条进度` : ""}`);
+              renderCardsStudio(false);
+            }
+          };
+          reader.readAsText(f, "utf-8");
+        };
+      }
+    }
+
+    function renderStudioDeckViewer(headerHtml, deck) {
+      const cards = Array.isArray(deck.cards) ? deck.cards : [];
+      const isStarter = deck.source === "starter";
+      const srs = window.SRS_ENGINE;
+      const srsCache = srs ? srs.loadAll() : {};
+      const stats = srs ? srs.getDeckStats(deck, srsCache) : { total: cards.length, due: cards.length, mastered: 0 };
+
+      const topBar = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+          <div style="font-size:15.5px;font-weight:800;">${escapeHtml(deck.title)} <span style="font-size:12px;color:var(--muted);font-weight:500;">${cards.length} 张</span></div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-icon" id="studio-mode-btn" type="button">${studioState.viewMode === "list" ? "复习模式" : "全部浏览"}</button>
+            <button class="btn-icon" id="studio-list-back" type="button">返回列表</button>
+          </div>
+        </div>`;
+
+      let contentHtml = "";
+      if (studioState.viewMode === "list") {
+        const listHtml = cards.map((c, i) => {
+          const st = srs ? srs.getStatusLabel(c.id, srsCache) : { text: "新卡", kind: "new" };
+          const pillCls = st.kind === "mastered" ? "mastered" : st.kind === "due" ? "due" : "";
+          return `
+            <details class="studio-list-item">
+              <summary>
+                <span>${i + 1}. ${escapeHtml(c.front)}</span>
+                <span class="studio-pill ${pillCls}" style="flex-shrink:0;">${escapeHtml(st.text)}</span>
+              </summary>
+              <div class="studio-card-a" style="margin-top:8px;">${escapeHtml(c.back)}</div>
+              ${renderStudioCardDetailHtml(c)}
+            </details>`;
+        }).join("");
+
+        contentHtml = `
+          <div class="action-row" style="margin-bottom:12px;">
+            <button class="btn btn-primary" id="list-start-due" type="button" ${stats.due > 0 ? "" : "disabled"}>复习待办（${stats.due}）</button>
+            <button class="btn btn-secondary" id="list-practice-all" type="button">整包重刷一遍</button>
+          </div>
+          ${listHtml}
+          <div class="mem-link-row">
+            <button class="mem-text-btn" id="studio-reset-srs" type="button">重置本包复习进度</button>
+            ${!isStarter ? `<button class="mem-text-btn danger" id="studio-delete-deck" type="button">删除卡包</button>` : ""}
+          </div>`;
+      } else {
+        // Review queue mode
+        if (!studioState.queue.length) {
+          contentHtml = `
+            <div class="mem-done-box">
+              <div style="font-size:18px;font-weight:800;margin-bottom:6px;">本轮复习完成</div>
+              <div style="font-size:13px;color:var(--muted);line-height:1.6;">
+                记住 ${studioState.sessionKnown} 次 · 需重看 ${studioState.sessionForgot} 次<br>
+                当前已掌握 ${stats.mastered} / ${stats.total} 张
+              </div>
+            </div>
+            <div class="action-row">
+              <button class="btn btn-primary" id="done-back-list" type="button">返回卡包</button>
+              <button class="btn btn-secondary" id="done-view-all" type="button">浏览全部卡片</button>
+            </div>`;
+        } else {
+          const curId = studioState.queue[0];
+          const card = cards.find(c => c.id === curId) || cards[0];
+          const pct = studioState.sessionTotal > 0
+            ? Math.min(100, Math.round(((studioState.sessionTotal - studioState.queue.length) / studioState.sessionTotal) * 100))
+            : 0;
+          const st = srs ? srs.getStatusLabel(card.id, srsCache) : { text: "新卡", kind: "new" };
+
+          const detailBlock = (card.pitfalls || (card.checklist && card.checklist.length) || card.ref)
+            ? `<details class="studio-card-detail"><summary>查看易错点与要点清单 ▾</summary>${renderStudioCardDetailHtml(card)}</details>`
+            : "";
+
+          contentHtml = `
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);">
+              <span>剩余 ${studioState.queue.length} 张</span>
+              <span>已掌握 ${stats.mastered}/${stats.total}</span>
+            </div>
+            <div class="mem-progress-bar"><div class="mem-progress-fill" style="width:${pct}%"></div></div>
+            <div class="studio-flashcard ${studioState.flipped ? "flipped" : ""}" id="studio-flip-card">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                  <span class="studio-pill">${escapeHtml(card.tag || "考点")}</span>
+                  <span style="font-size:11.5px;color:var(--muted);">${escapeHtml(st.text)}</span>
+                </div>
+                <div class="studio-card-q">${escapeHtml(card.front)}</div>
+                ${studioState.flipped ? `<div class="studio-card-a">${escapeHtml(card.back)}</div>${detailBlock}` : ""}
+              </div>
+            </div>
+            ${studioState.flipped
+              ? `<div class="mem-judge-row">
+                   <button class="btn btn-miss" id="srs-forgot" type="button">没记住（重看）</button>
+                   <button class="btn btn-primary" id="srs-known" type="button">记住了</button>
+                 </div>`
+              : `<button class="btn btn-primary btn-full" id="studio-show-answer" type="button" style="margin-bottom:10px;">显示答案</button>`}`;
+        }
+      }
+
+      const footnote = `<p style="font-size:11.5px;color:var(--muted);margin:14px 0 0;line-height:1.5;">${escapeHtml(deck.verifiedNote || "仅供参考，请以权威教材与最新临床指南为准。")}</p>`;
+      $screen.innerHTML = `${headerHtml}${topBar}${contentHtml}${footnote}`;
+      animatePanel();
+
+      document.getElementById("studio-back-hub").onclick = () => { playSound("click"); renderMainMenu(); };
+      document.getElementById("studio-list-back").onclick = () => { playSound("click"); studioState.activeDeckId = null; renderCardsStudio(false); };
+      document.getElementById("studio-mode-btn").onclick = () => {
+        playSound("click");
+        if (studioState.viewMode === "list") startDeckReview(deck, false);
+        else studioState.viewMode = "list";
+        renderCardsStudio(false);
+      };
+
+      const showAnsBtn = document.getElementById("studio-show-answer");
+      if (showAnsBtn) showAnsBtn.onclick = () => { playSound("click"); studioState.flipped = true; renderCardsStudio(false); };
+
+      const forgotBtn = document.getElementById("srs-forgot");
+      if (forgotBtn) forgotBtn.onclick = () => {
+        const curId = studioState.queue.shift();
+        if (curId && srs) srs.markForgot(curId);
+        // Re-insert near the end (or 2nd position if more than 1 card left) so user re-tests in same session
+        if (curId) {
+          if (studioState.queue.length >= 2) studioState.queue.splice(2, 0, curId);
+          else studioState.queue.push(curId);
+        }
+        studioState.sessionForgot++;
+        studioState.flipped = false;
+        playSound("click");
+        showToast("已重置进度，本轮稍后再看一遍");
+        renderCardsStudio(false);
+      };
+
+      const knownBtn = document.getElementById("srs-known");
+      if (knownBtn) knownBtn.onclick = () => {
+        const curId = studioState.queue.shift();
+        let msg = "已记录";
+        if (curId && srs) {
+          const res = srs.markKnown(curId);
+          msg = `下次复习：${res.days} 天后`;
+        }
+        studioState.sessionKnown++;
+        studioState.flipped = false;
+        playSound("click");
+        showToast(msg);
+        renderCardsStudio(false);
+      };
+
+      const listDue = document.getElementById("list-start-due");
+      if (listDue) listDue.onclick = () => { playSound("click"); startDeckReview(deck, false); renderCardsStudio(false); };
+      const listAll = document.getElementById("list-practice-all");
+      if (listAll) listAll.onclick = () => { playSound("click"); startDeckReview(deck, true); renderCardsStudio(false); };
+
+      const doneBack = document.getElementById("done-back-list");
+      if (doneBack) doneBack.onclick = () => { playSound("click"); studioState.activeDeckId = null; renderCardsStudio(false); };
+      const doneAll = document.getElementById("done-view-all");
+      if (doneAll) doneAll.onclick = () => { playSound("click"); studioState.viewMode = "list"; renderCardsStudio(false); };
+
+      const resetBtn = document.getElementById("studio-reset-srs");
+      if (resetBtn) resetBtn.onclick = () => {
+        if (!confirm(`确定重置「${deck.title}」的复习进度吗？`)) return;
+        if (srs) srs.resetDeck(deck);
+        showToast("已重置复习进度");
+        renderCardsStudio(false);
+      };
+
+      const delBtn = document.getElementById("studio-delete-deck");
+      if (delBtn) delBtn.onclick = () => {
+        if (!confirm(`确定删除卡包「${deck.title}」吗？建议先在列表页导出备份。`)) return;
+        if (srs) srs.resetDeck(deck);
+        saveCustomDecks(loadCustomDecks().filter(d => d.id !== deck.id));
+        studioState.activeDeckId = null;
+        showToast("已删除卡包");
+        renderCardsStudio(false);
+      };
+    }
+
+    function buildStudioPromptsTab() {
+      const prompts = window.CARD_STUDIO_TOOLS?.AI_PROMPTS || [];
+      const cardsHtml = prompts.map(p => `
+        <div class="studio-prompt-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:14.5px;">${escapeHtml(p.title)}</strong>
+            <button class="btn btn-primary copy-prompt-btn" data-pid="${escapeHtml(p.id)}" type="button" style="padding:7px 13px;min-height:36px;font-size:12.5px;">复制指令</button>
+          </div>
+          <div style="font-size:12.5px;color:var(--muted);margin:5px 0 8px;line-height:1.45;">${escapeHtml(p.desc)}</div>
+          <details class="summary-item" style="padding:8px 10px;">
+            <summary style="font-size:12px;font-weight:600;color:var(--muted);"><span>查看指令全文</span><span>▾</span></summary>
+            <pre class="studio-pre">${escapeHtml(p.text)}</pre>
+          </details>
+        </div>`).join("");
+
+      return `
+        <p class="studio-note">用法：复制下方指令 → 在任意 AI 末尾贴上你的笔记 → 把 AI 回复粘贴到「导入」页。</p>
+        ${cardsHtml}
+        <button class="btn btn-secondary btn-full" id="prompt-go-import" type="button">前往导入 ›</button>`;
+    }
+
+    function bindStudioPromptsEvents() {
+      const prompts = window.CARD_STUDIO_TOOLS?.AI_PROMPTS || [];
+      $screen.querySelectorAll(".copy-prompt-btn").forEach(btn => {
+        btn.onclick = () => {
+          const item = prompts.find(p => p.id === btn.dataset.pid);
+          if (!item) return;
+          if (navigator.clipboard?.writeText) {
+            navigator.clipboard.writeText(item.text)
+              .then(() => { playSound("click"); showToast(`已复制「${item.title}」指令`); })
+              .catch(() => prompt("复制以下指令：", item.text));
+          } else {
+            prompt("复制以下指令：", item.text);
+          }
+        };
+      });
+      document.getElementById("prompt-go-import").onclick = () => { playSound("click"); studioState.tab = "import"; renderCardsStudio(false); };
+    }
+
+    function buildStudioImportTab() {
+      const pending = studioState.pendingImport;
+      let previewHtml = "";
+      if (pending) {
+        if (!pending.ok) {
+          previewHtml = `<div class="studio-warn-bar danger">校验未通过：${escapeHtml(pending.error)}</div>`;
+        } else {
+          const warns = (pending.warnings || []).map(w => `<li>${escapeHtml(w)}</li>`).join("");
+          const decksPreview = pending.decks.map(d => {
+            const sample = d.cards.slice(0, 3).map((c, i) => `
+              <div style="font-size:12.5px;padding:6px 8px;background:#fff;border:1px solid var(--line);border-radius:8px;margin-top:5px;">
+                <div><strong>${i + 1}. </strong>${escapeHtml(c.front)}</div>
+                <div style="color:var(--muted);margin-top:2px;">${escapeHtml(c.back)}</div>
+              </div>`).join("");
+            return `
+              <div style="background:var(--surface);border:1px solid #c5e3dc;border-radius:12px;padding:10px 12px;margin-bottom:8px;">
+                <div style="font-weight:700;font-size:14px;">${escapeHtml(d.title)} <span class="studio-pill due">${d.cards.length} 张</span></div>
+                ${sample}
+                ${d.cards.length > 3 ? `<div style="font-size:11.5px;color:var(--muted);margin-top:5px;">其余 ${d.cards.length - 3} 张已通过校验</div>` : ""}
+              </div>`;
+          }).join("");
+
+          previewHtml = `
+            ${warns ? `<div class="studio-warn-bar"><ul style="margin:0;padding-left:16px;">${warns}</ul></div>` : ""}
+            <div style="margin-bottom:8px;">${decksPreview}</div>
+            <button class="btn btn-primary btn-full" id="import-confirm-btn" type="button" style="margin-bottom:8px;">保存到我的卡包</button>`;
+        }
+      }
+
+      return `
+        <p class="studio-note">直接粘贴 AI 回复即可，会自动过滤代码块和多余文字（上限 250 KB / 100 张，纯文本安全显示）。</p>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">
+          <input class="input" id="import-title" type="text" maxlength="40" placeholder="可选：卡包名称（留空使用 JSON 内标题）" value="${escapeHtml(studioState.importTitle)}" />
+          <select class="input" id="import-cat" style="min-height:40px;">
+            <option value="" ${studioState.importCategory === "" ? "selected" : ""}>自动识别类型</option>
+            <option value="drug" ${studioState.importCategory === "drug" ? "selected" : ""}>用药避坑</option>
+            <option value="skill" ${studioState.importCategory === "skill" ? "selected" : ""}>临床技能</option>
+            <option value="general" ${studioState.importCategory === "general" ? "selected" : ""}>通用记忆卡</option>
+          </select>
+          <textarea class="textarea" id="import-raw" style="min-height:130px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;" placeholder="粘贴 JSON 或包含 \`\`\`json 代码块的 AI 回复">${escapeHtml(studioState.importText)}</textarea>
+          <div class="action-row">
+            <button class="btn btn-primary" id="import-validate-btn" type="button">校验并预览</button>
+            <button class="btn btn-secondary" id="import-file-btn" type="button">选择文件</button>
+            <input type="file" id="import-file-input" accept=".json,.txt,application/json,text/plain" style="display:none;" />
+          </div>
+        </div>
+        ${previewHtml}`;
+    }
+
+    function bindStudioImportEvents() {
+      const titleEl = document.getElementById("import-title");
+      const catEl = document.getElementById("import-cat");
+      const rawEl = document.getElementById("import-raw");
+      const fileInput = document.getElementById("import-file-input");
+
+      const syncInputs = () => {
+        studioState.importTitle = titleEl.value;
+        studioState.importCategory = catEl.value;
+        studioState.importText = rawEl.value;
+      };
+      titleEl.oninput = syncInputs;
+      catEl.onchange = syncInputs;
+      rawEl.oninput = syncInputs;
+
+      document.getElementById("import-validate-btn").onclick = () => {
+        syncInputs();
+        const tools = window.CARD_STUDIO_TOOLS;
+        if (!tools) { showToast("导入工具未加载，请刷新页面"); return; }
+        studioState.pendingImport = tools.parseAndValidateImport(studioState.importText, {
+          title: studioState.importTitle.trim(),
+          category: studioState.importCategory
+        });
+        playSound(studioState.pendingImport.ok ? "click" : "fail");
+        renderCardsStudio(false);
+      };
+
+      document.getElementById("import-file-btn").onclick = () => fileInput.click();
+      fileInput.onchange = () => {
+        const f = fileInput.files && fileInput.files[0];
+        if (!f) return;
+        if (f.size > 250 * 1024) {
+          studioState.pendingImport = { ok: false, error: "所选文件超过 250 KB 上限。" };
+          renderCardsStudio(false);
+          fileInput.value = "";
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          studioState.importText = String(reader.result || "");
+          studioState.pendingImport = window.CARD_STUDIO_TOOLS.parseAndValidateImport(studioState.importText, {
+            title: titleEl.value.trim(),
+            category: catEl.value
+          });
+          renderCardsStudio(false);
+        };
+        reader.readAsText(f, "utf-8");
+      };
+
+      const confirmBtn = document.getElementById("import-confirm-btn");
+      if (confirmBtn) confirmBtn.onclick = () => {
+        const p = studioState.pendingImport;
+        if (!p || !p.ok) return;
+        const tools = window.CARD_STUDIO_TOOLS;
+        const cur = loadCustomDecks();
+        const merged = [...cur, ...p.decks];
+        if (merged.length > tools.LIMITS.maxCustomDecks) {
+          showToast(`最多保存 ${tools.LIMITS.maxCustomDecks} 个自导入卡包，请先清理旧卡包。`);
+          return;
+        }
+        if (saveCustomDecks(merged)) {
+          if (p.srs && window.SRS_ENGINE) window.SRS_ENGINE.mergeAll(p.srs);
+          const addedDeck = p.decks.length === 1 ? p.decks[0] : null;
+          studioState.pendingImport = null;
+          studioState.importText = "";
+          studioState.importTitle = "";
+          studioState.tab = "decks";
+          if (addedDeck) startDeckReview(addedDeck, false);
+          else studioState.activeDeckId = null;
+          playSound("click");
+          showToast(`已保存 ${p.decks.reduce((s, d) => s + d.cards.length, 0)} 张记忆卡`);
+          renderCardsStudio(false);
+        }
+      };
+    }
+
     document.getElementById("back-hub").onclick = () => { playSound("click"); renderHub(); };
     document.getElementById("sound-toggle").onclick = e => {
       state.soundOn = !state.soundOn; saveSoundPref(state.soundOn);
@@ -1578,9 +2382,11 @@
 
     // Initial Hash Deep-Link Restoration
     const initHash = location.hash || "";
-    if (initHash === "#hub") renderHub(false);
+    if (initHash === "#menu") renderMainMenu(false);
+    else if (initHash === "#hub") renderHub(false);
     else if (initHash === "#comments") renderCommentsPage("总评区", false);
     else if (initHash === "#finale") renderFinale(false);
+    else if (initHash === "#cards") renderCardsStudio(false);
     else if (initHash.startsWith("#review/")) renderStageReview(Number(initHash.split("/")[1]) || 1, false);
     else renderSplash(false);
     initCloudData();
