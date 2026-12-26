@@ -1,28 +1,40 @@
 /* =========================================================
- * 休闲解压模块 — 原创轻量减压工具集 (V1.1.3)
+ * 休闲解压模块 — 轻量减压小工具集 (V1.1.4)
  * 包含：
  * 1. 电子木鱼（本地计数 + 合成敲击音效）
  * 2. 捏泡泡纸（30 颗触控泡泡 + 合成爆破音效）
- * 3. 值班小蛙（100% 原创简化小蛙互动 SVG，点击肚子/手/脚/头有独立动画与音效）
- * 注：均为原创图形与 Web Audio 合成音效，不复刻任何商业游戏或第三方受保护 IP。
+ * 3. 奶蛙互动（3 张本地轻量图 + 原生 <button> 无障碍热区与快捷按钮）
+ * 注：奶蛙梗图素材来自网络公开传播二创，仅作非盈利趣味互动展示；如有版权疑问请联系删除。
  * ========================================================= */
 (function () {
   const RELAX_KEY = "doctor_game_relax_v1";
   const BUBBLE_COUNT = 30;
+  const NAIWA_IMGS = {
+    idle: "naiwa-idle.jpg",
+    laugh: "naiwa-laugh.jpg",
+    sit: "naiwa-sit.jpg"
+  };
+
+  // Preload Naiwa poses once so switching is instant with zero flash
+  window._naiwaPreload = [];
+  Object.values(NAIWA_IMGS).forEach(src => {
+    const im = new Image();
+    im.onload = () => { if (im.decode) im.decode().catch(() => {}); };
+    im.src = src;
+    window._naiwaPreload.push(im);
+  });
 
   const FISH_WORDS = {
     merit: ["功德 +1", "心态 +1", "平安 +1"],
     sanity: ["理智 +1", "情绪稳住 +1", "不生气 +1"],
-    luck: ["执医稳过 +1", "少值夜班 +1", "顺利下班 +1"]
+    luck: ["执医稳过 +1", "少收急诊 +1", "顺利下班 +1"]
   };
 
-  const FROG_LINES = {
-    belly: ["哈哈哈，好痒", "肚皮圆滚滚", "笑一笑，松一口气", "嘎哈哈，继续加油"],
-    handL: ["左爪举高高", "击个掌，辛苦了", "挥挥手打个招呼"],
-    handR: ["右爪举高高", "加油，今天很棒", "给你递杯温水"],
-    footL: ["左脚蹬一蹬", "久坐记得活动腿", "哒哒哒"],
-    footR: ["右脚翘一翘", "站起来伸个懒腰吧", "晃晃小脚"],
-    head: ["摸摸头，歇两分钟", "眨眨眼，看看远处", "深吸气，慢慢呼气"]
+  const NAIWA_LINES = {
+    belly: ["哈哈哈哈，肚皮痒痒", "笑得停不下来了", "笑一笑，松一口气", "今天也要开心呀"],
+    hands: ["爪爪举高高", "击个掌，辛苦啦", "歇两分钟再背吧"],
+    feet: ["蹬蹬小脚丫", "久坐记得起来走两步", "哒哒哒～"],
+    head: ["托腮陪你发会儿呆", "摸摸头，今天已经很棒了", "眨眨眼，看看远处"]
   };
 
   function todayYmd() {
@@ -71,7 +83,6 @@
       const now = ctx.currentTime;
 
       if (kind === "fish") {
-        // Warm hollow wooden knock
         const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
         o1.type = "sine";
         o1.frequency.setValueAtTime(520, now);
@@ -85,7 +96,6 @@
         o1.connect(g); o2.connect(g); g.connect(ctx.destination);
         o1.start(now); o2.start(now); o1.stop(now + 0.15); o2.stop(now + 0.15);
       } else if (kind === "pop") {
-        // Short soft bubble pop
         const o = ctx.createOscillator(), g = ctx.createGain();
         o.type = "sine";
         const base = 360 + Math.random() * 160;
@@ -96,7 +106,6 @@
         o.connect(g); g.connect(ctx.destination);
         o.start(now); o.stop(now + 0.07);
       } else if (kind === "laugh") {
-        // Cute cheerful 3-note giggle chirp
         [520, 660, 740].forEach((f, i) => {
           const t = now + i * 0.075;
           const o = ctx.createOscillator(), g = ctx.createGain();
@@ -140,92 +149,17 @@
   }
 
   const rState = {
-    tab: "fish", // fish | bubble | frog
+    tab: "fish", // fish | bubble | naiwa
     bubbles: Array(BUBBLE_COUNT).fill(false),
-    frogLine: "点点小蛙的肚子、手或脚试试",
-    frogMood: "idle",
+    naiwaLine: "点点奶蛙的肚子、手、脚或头试试",
+    naiwaPose: "idle",
     stats: loadStats()
   };
-
-  function renderFrogSvg(isLaugh) {
-    // 100% original rounded chubby yellow-green frog mascot
-    const eyes = isLaugh
-      ? `<path d="M84 82 Q92 73 100 82" fill="none" stroke="#2f3f36" stroke-width="3.6" stroke-linecap="round"/>
-         <path d="M120 82 Q128 73 136 82" fill="none" stroke="#2f3f36" stroke-width="3.6" stroke-linecap="round"/>`
-      : `<circle cx="92" cy="80" r="6" fill="#2f3f36"/><circle cx="90" cy="78" r="2" fill="#fff"/>
-         <circle cx="128" cy="80" r="6" fill="#2f3f36"/><circle cx="126" cy="78" r="2" fill="#fff"/>`;
-    const mouth = isLaugh
-      ? `<path d="M90 100 Q110 124 130 100 Z" fill="#e57a6f" stroke="#2f3f36" stroke-width="3" stroke-linejoin="round"/>
-         <path d="M98 110 Q110 116 122 110" fill="none" stroke="#f7b2a8" stroke-width="3" stroke-linecap="round"/>`
-      : `<path d="M98 100 Q110 108 122 100" fill="none" stroke="#2f3f36" stroke-width="3.2" stroke-linecap="round"/>`;
-
-    return `
-      <svg id="frog-svg" class="frog-svg" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="互动小蛙">
-        <!-- Soft floor shadow -->
-        <ellipse cx="110" cy="196" rx="58" ry="10" fill="#e1ebe7"/>
-
-        <!-- Left & Right Feet (clickable) -->
-        <g id="frog-foot-l" class="frog-part frog-foot-l" tabindex="0">
-          <ellipse cx="82" cy="184" rx="22" ry="12" fill="#a5d694" stroke="#466842" stroke-width="2.6"/>
-          <circle cx="67" cy="183" r="4" fill="#a5d694" stroke="#466842" stroke-width="2.2"/>
-          <circle cx="77" cy="175" r="4" fill="#a5d694" stroke="#466842" stroke-width="2.2"/>
-          <rect x="52" y="164" width="52" height="38" fill="transparent"/>
-        </g>
-        <g id="frog-foot-r" class="frog-part frog-foot-r" tabindex="0">
-          <ellipse cx="138" cy="184" rx="22" ry="12" fill="#a5d694" stroke="#466842" stroke-width="2.6"/>
-          <circle cx="153" cy="183" r="4" fill="#a5d694" stroke="#466842" stroke-width="2.2"/>
-          <circle cx="143" cy="175" r="4" fill="#a5d694" stroke="#466842" stroke-width="2.2"/>
-          <rect x="116" y="164" width="52" height="38" fill="transparent"/>
-        </g>
-
-        <!-- Body group (squeezes on laugh) -->
-        <g id="frog-body-grp" class="frog-body-grp">
-          <!-- Left & Right Arms/Paws (clickable) -->
-          <g id="frog-hand-l" class="frog-part frog-hand-l" tabindex="0">
-            <ellipse cx="52" cy="134" rx="18" ry="12" transform="rotate(28 52 134)" fill="#bce29e" stroke="#466842" stroke-width="2.6"/>
-            <circle cx="38" cy="127" r="4.5" fill="#bce29e" stroke="#466842" stroke-width="2.2"/>
-            <rect x="20" y="106" width="48" height="52" fill="transparent"/>
-          </g>
-          <g id="frog-hand-r" class="frog-part frog-hand-r" tabindex="0">
-            <ellipse cx="168" cy="134" rx="18" ry="12" transform="rotate(-28 168 134)" fill="#bce29e" stroke="#466842" stroke-width="2.6"/>
-            <circle cx="182" cy="127" r="4.5" fill="#bce29e" stroke="#466842" stroke-width="2.2"/>
-            <rect x="152" y="106" width="48" height="52" fill="transparent"/>
-          </g>
-
-          <!-- Main round body -->
-          <ellipse cx="110" cy="136" rx="58" ry="50" fill="#bce29e" stroke="#466842" stroke-width="2.8"/>
-
-          <!-- Belly (clickable) -->
-          <g id="frog-belly" class="frog-part" tabindex="0">
-            <ellipse cx="110" cy="144" rx="40" ry="33" fill="#fff7d6" stroke="#d8cfa6" stroke-width="1.8"/>
-            <ellipse cx="110" cy="144" rx="42" ry="35" fill="transparent"/>
-          </g>
-
-          <!-- Head (clickable) -->
-          <g id="frog-head" class="frog-part" tabindex="0">
-            <circle cx="88" cy="64" r="18" fill="#bce29e" stroke="#466842" stroke-width="2.8"/>
-            <circle cx="132" cy="64" r="18" fill="#bce29e" stroke="#466842" stroke-width="2.8"/>
-            <ellipse cx="110" cy="88" rx="48" ry="36" fill="#bce29e" stroke="#466842" stroke-width="2.8"/>
-            <!-- cover inner seam -->
-            <ellipse cx="110" cy="86" rx="45" ry="33" fill="#bce29e"/>
-            <circle cx="88" cy="66" r="15.5" fill="#bce29e"/>
-            <circle cx="132" cy="66" r="15.5" fill="#bce29e"/>
-            <!-- cheeks -->
-            <ellipse cx="76" cy="96" rx="8" ry="5" fill="#f7c2b9" opacity="0.8"/>
-            <ellipse cx="144" cy="96" rx="8" ry="5" fill="#f7c2b9" opacity="0.8"/>
-            <!-- eyes & mouth -->
-            ${eyes}
-            ${mouth}
-          </g>
-        </g>
-      </svg>`;
-  }
 
   function renderWoodfishSvg() {
     return `
       <svg class="fish-svg" viewBox="0 0 220 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="电子木鱼">
         <ellipse cx="108" cy="144" rx="70" ry="12" fill="#e1e8e5"/>
-        <!-- Wooden fish body -->
         <g id="fish-body" class="fish-body">
           <path d="M40 98 C38 56, 72 34, 118 36 C158 38, 180 62, 180 96 C180 128, 152 142, 108 142 C66 142, 42 126, 40 98 Z" fill="#c9935f" stroke="#5b3d22" stroke-width="3"/>
           <path d="M56 76 C70 50, 102 44, 134 49" fill="none" stroke="#e4b98c" stroke-width="5" stroke-linecap="round" opacity="0.7"/>
@@ -233,12 +167,15 @@
           <circle cx="128" cy="102" r="9.5" fill="#5b3d22"/>
           <circle cx="156" cy="84" r="5" fill="#8b5e34"/>
         </g>
-        <!-- Mallet -->
         <g id="fish-mallet" class="fish-mallet">
           <line x1="120" y1="30" x2="196" y2="10" stroke="#7a512a" stroke-width="6" stroke-linecap="round"/>
           <circle cx="118" cy="31" r="10.5" fill="#e6c49a" stroke="#5b3d22" stroke-width="2.5"/>
         </g>
       </svg>`;
+  }
+
+  function escapeHtmlLocal(s) {
+    return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
   }
 
   function renderView(container, ctx) {
@@ -249,7 +186,7 @@
       <div class="hub-header">
         <div>
           <h2 class="hub-title">休闲解压</h2>
-          <p class="hub-sub">学习间隙放松 2 分钟的小工具，数据仅存本机</p>
+          <p class="hub-sub">学累了歇 2 分钟，数据仅存本机</p>
         </div>
         <button class="btn-icon" id="relax-back-menu" type="button">‹ 功能</button>
       </div>`;
@@ -258,7 +195,7 @@
       <div class="studio-tabs">
         <button class="studio-tab ${rState.tab === "fish" ? "active" : ""}" data-rtab="fish" type="button">电子木鱼</button>
         <button class="studio-tab ${rState.tab === "bubble" ? "active" : ""}" data-rtab="bubble" type="button">捏泡泡纸</button>
-        <button class="studio-tab ${rState.tab === "frog" ? "active" : ""}" data-rtab="frog" type="button">值班小蛙</button>
+        <button class="studio-tab ${rState.tab === "naiwa" ? "active" : ""}" data-rtab="naiwa" type="button">奶蛙</button>
       </div>`;
 
     let body = "";
@@ -282,7 +219,7 @@
           </div>
         </div>
         <div class="mem-link-row">
-          <span style="font-size:12px;color:var(--muted);">轻点即可发声，静音开关同步生效</span>
+          <span style="font-size:12px;color:var(--muted);">静音开关与全局同步</span>
           <button class="mem-text-btn" id="fish-reset-today" type="button">清零今日</button>
         </div>`;
     } else if (rState.tab === "bubble") {
@@ -300,21 +237,31 @@
           <button class="btn ${popped >= BUBBLE_COUNT ? "btn-primary" : "btn-secondary"} btn-full" id="bubble-refill" type="button" style="margin-top:14px;">再铺一张</button>
         </div>`;
     } else {
+      const imgSrc = NAIWA_IMGS[rState.naiwaPose] || NAIWA_IMGS.idle;
       body = `
         <div class="relax-stage">
-          <div class="frog-bubble" id="frog-line">${escapeHtmlLocal(rState.frogLine)}</div>
-          <div class="frog-wrap" id="frog-wrap">
-            ${renderFrogSvg(rState.frogMood === "laugh")}
+          <div class="naiwa-bubble" id="naiwa-line">${escapeHtmlLocal(rState.naiwaLine)}</div>
+          <div class="naiwa-stage" id="naiwa-stage">
+            <img class="naiwa-img" id="naiwa-img" src="${imgSrc}" alt="奶蛙" />
+            <button class="naiwa-hot head" data-npart="head" type="button" aria-label="摸摸奶蛙的头"></button>
+            <button class="naiwa-hot hands" data-npart="hands" type="button" aria-label="戳戳奶蛙的手"></button>
+            <button class="naiwa-hot belly" data-npart="belly" type="button" aria-label="揉揉奶蛙的肚子"></button>
+            <button class="naiwa-hot feet" data-npart="feet" type="button" aria-label="点点奶蛙的脚"></button>
           </div>
-          <div class="relax-tap-hint" style="margin-top:4px;">点肚子笑 · 点手举爪 · 点脚蹬腿 · 点头放松</div>
+          <div class="naiwa-quick-row">
+            <button class="relax-chip naiwa-qbtn" data-npart="head" type="button">摸头</button>
+            <button class="relax-chip naiwa-qbtn" data-npart="belly" type="button">揉肚子</button>
+            <button class="relax-chip naiwa-qbtn" data-npart="hands" type="button">戳爪爪</button>
+            <button class="relax-chip naiwa-qbtn" data-npart="feet" type="button">点小脚</button>
+          </div>
           <div class="relax-stat-line">
-            <span>今日互动 <strong id="frog-today">${stats.frogToday}</strong></span>
-            <span>累计 <strong id="frog-total">${stats.frogTotal}</strong></span>
+            <span>今日互动 <strong id="naiwa-today">${stats.frogToday}</strong></span>
+            <span>累计 <strong id="naiwa-total">${stats.frogTotal}</strong></span>
           </div>
         </div>`;
     }
 
-    const footnote = `<p style="font-size:11.5px;color:var(--muted);margin:14px 0 0;line-height:1.5;">本模块所有图形与音效均为原创简化实现，非任何商业游戏或第三方 IP 复刻。</p>`;
+    const footnote = `<p style="font-size:11.5px;color:var(--muted);margin:14px 0 0;line-height:1.5;">电子木鱼与捏泡泡纸为原创简化工具；奶蛙梗图素材来自网络公开传播二创，仅作非盈利趣味互动展示，如有版权疑问请通过页脚联系删除。</p>`;
     container.innerHTML = `${header}${tabs}${body}${footnote}`;
 
     document.getElementById("relax-back-menu").onclick = () => {
@@ -331,11 +278,7 @@
 
     if (rState.tab === "fish") bindFishEvents(container, isSoundOn, onClickSound);
     else if (rState.tab === "bubble") bindBubbleEvents(container, ctx);
-    else bindFrogEvents(container, isSoundOn);
-  }
-
-  function escapeHtmlLocal(s) {
-    return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    else bindNaiwaEvents(container, isSoundOn);
   }
 
   function bindFishEvents(container, isSoundOn, onClickSound) {
@@ -424,70 +367,60 @@
     };
   }
 
-  function bindFrogEvents(container, isSoundOn) {
-    const wrap = document.getElementById("frog-wrap");
-    const lineEl = document.getElementById("frog-line");
-    const todayEl = document.getElementById("frog-today");
-    const totalEl = document.getElementById("frog-total");
-    let timer = null;
+  function bindNaiwaEvents(container, isSoundOn) {
+    const stageEl = document.getElementById("naiwa-stage");
+    const imgEl = document.getElementById("naiwa-img");
+    const lineEl = document.getElementById("naiwa-line");
+    const todayEl = document.getElementById("naiwa-today");
+    const totalEl = document.getElementById("naiwa-total");
+    let resetTimer = null;
 
-    const trigger = (part, soundKind, animClass, laughMode = false) => {
+    const trigger = (part) => {
       rState.stats.frogToday++;
       rState.stats.frogTotal++;
       saveStats(rState.stats);
       todayEl.textContent = rState.stats.frogToday;
       totalEl.textContent = rState.stats.frogTotal;
 
-      rState.frogLine = pick(FROG_LINES[part]);
-      rState.frogMood = laughMode ? "laugh" : "idle";
-      playRelaxSound(soundKind, isSoundOn());
+      const config = {
+        belly: { pose: "laugh", sound: "laugh", anim: "anim-belly", resetMs: 1300 },
+        head: { pose: "sit", sound: "pat", anim: "anim-head", resetMs: 1500 },
+        hands: { pose: "sit", sound: "wave", anim: "anim-hands", resetMs: 1200 },
+        feet: { pose: "idle", sound: "kick", anim: "anim-feet", resetMs: 700 }
+      }[part] || { pose: "idle", sound: "pat", anim: "anim-head", resetMs: 1000 };
 
-      // Re-render SVG only when switching laugh/idle face so transitions stay crisp
-      if (wrap) wrap.innerHTML = renderFrogSvg(laughMode);
-      if (lineEl) lineEl.textContent = rState.frogLine;
+      rState.naiwaPose = config.pose;
+      rState.naiwaLine = pick(NAIWA_LINES[part] || NAIWA_LINES.belly);
 
-      const svg = document.getElementById("frog-svg");
-      if (svg) {
-        svg.classList.remove("anim-belly", "anim-hand-l", "anim-hand-r", "anim-foot-l", "anim-foot-r", "anim-head");
-        void svg.offsetWidth;
-        svg.classList.add(animClass);
+      if (imgEl) imgEl.src = NAIWA_IMGS[config.pose];
+      if (lineEl) lineEl.textContent = rState.naiwaLine;
+      playRelaxSound(config.sound, isSoundOn());
+
+      if (stageEl) {
+        stageEl.classList.remove("anim-belly", "anim-hands", "anim-feet", "anim-head");
+        void stageEl.offsetWidth;
+        stageEl.classList.add(config.anim);
       }
-      rebindParts();
 
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        if (laughMode && document.getElementById("frog-wrap")) {
-          rState.frogMood = "idle";
-          const curWrap = document.getElementById("frog-wrap");
-          if (curWrap) {
-            curWrap.innerHTML = renderFrogSvg(false);
-            rebindParts();
-          }
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => {
+        const curImg = document.getElementById("naiwa-img");
+        if (curImg) {
+          rState.naiwaPose = "idle";
+          curImg.src = NAIWA_IMGS.idle;
         }
-      }, 950);
+      }, config.resetMs);
     };
 
-    function rebindParts() {
-      const bind = (id, part, sound, anim, laugh) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.onclick = e => { e.stopPropagation(); trigger(part, sound, anim, laugh); };
-      };
-      bind("frog-belly", "belly", "laugh", "anim-belly", true);
-      bind("frog-hand-l", "handL", "wave", "anim-hand-l", false);
-      bind("frog-hand-r", "handR", "wave", "anim-hand-r", false);
-      bind("frog-foot-l", "footL", "kick", "anim-foot-l", false);
-      bind("frog-foot-r", "footR", "kick", "anim-foot-r", false);
-      bind("frog-head", "head", "pat", "anim-head", false);
-    }
-
-    rebindParts();
+    container.querySelectorAll("[data-npart]").forEach(btn => {
+      btn.onclick = () => trigger(btn.dataset.npart);
+    });
   }
 
   window.RELAX_MODULE = {
     renderView,
     setTab(tab) {
-      if (["fish", "bubble", "frog"].includes(tab)) rState.tab = tab;
+      if (["fish", "bubble", "naiwa"].includes(tab)) rState.tab = tab;
     }
   };
 })();
