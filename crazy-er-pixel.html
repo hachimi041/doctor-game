@@ -37,12 +37,12 @@
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
     html, body {
-      margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--ink);
+      margin: 0; padding: 0; min-height: 100%; background: var(--bg); color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
       overflow-x: hidden;
     }
     body {
-      display: flex; justify-content: center;
+      display: flex; justify-content: center; align-items: flex-start;
       background-image:
         linear-gradient(to right, rgba(27,34,32,0.03) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(27,34,32,0.03) 1px, transparent 1px);
@@ -53,7 +53,8 @@
     .px-app {
       width: 100%; max-width: 460px; min-height: 100dvh;
       display: flex; flex-direction: column;
-      padding: 6px 12px 10px; position: relative; overflow: hidden;
+      padding: 6px 12px calc(14px + env(safe-area-inset-bottom));
+      position: relative; overflow-y: auto; overflow-x: hidden;
     }
     .px-app.shake { animation: pxShake 0.42s steps(5); }
     @keyframes pxShake {
@@ -63,9 +64,11 @@
       70% { transform: translate(-3px, -1px); }
     }
     @media (min-width: 560px) {
+      body { align-items: center; min-height: 100dvh; }
       .px-app {
-        min-height: 680px; max-height: 840px; height: calc(100dvh - 20px);
-        margin: auto; padding: 10px 14px 10px;
+        min-height: 0; max-height: none;
+        margin: 10px auto; padding: 10px 14px 14px;
+        overflow: visible;
       }
     }
 
@@ -216,6 +219,7 @@
       box-shadow: var(--shadow-card);
     }
     @media (max-height: 760px) { .px-stage-wrap { height: 214px; } }
+    @media (max-height: 700px) { .px-stage-wrap { height: 190px; } }
     .px-stage-wall { flex: 1; position: relative; overflow: hidden; }
     .px-stage-wrap.scene-clinic .px-stage-wall {
       background: linear-gradient(to bottom, #eeeae0 0 64%, #cfe0d8 64% 68%, #e2ece7 68% 100%);
@@ -454,7 +458,7 @@
     .px-roast-strip.ok { background: var(--amber-soft); border-color: var(--amber); color: #7d4e00; }
 
     /* Battle Card & Compact Content-Adaptive Options (NO vertical dead gap!) */
-    .px-battle { flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 0; justify-content: flex-start; }
+    .px-battle { flex: 1 0 auto; display: flex; flex-direction: column; gap: 8px; justify-content: flex-start; }
     .px-card {
       background: var(--paper); border: 2px solid var(--ink);
       border-radius: var(--r); padding: 11px 13px;
@@ -538,7 +542,7 @@
     }
 
     /* Clean 4-button Bottom Action Bar (2 items + synergy + hint) */
-    .px-items-row { display: grid; grid-template-columns: 1fr 1fr 0.78fr 0.96fr; gap: 6px; flex-shrink: 0; margin-top: auto; }
+    .px-items-row { display: grid; grid-template-columns: 1fr 1fr 0.78fr 0.96fr; gap: 6px; flex-shrink: 0; margin-top: 10px; }
     .px-item-slot {
       min-height: 40px; padding: 4px 5px;
       border: 2px dashed #b5ad9c; background: var(--surface); color: var(--muted);
@@ -822,8 +826,7 @@
     .px-skill-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 4px; }
     .px-skill-card { background: var(--surface); border: 2px solid var(--ink); border-radius: 0; padding: 9px; display: flex; flex-direction: column; gap: 5px; text-align: left; }
     .px-skill-card.owned { background: var(--er-soft); border-color: var(--er); }
-    .px-foot { text-align: center; font-size: 9.5px; font-weight: 700; color: var(--muted); margin-top: 6px; flex-shrink: 0; line-height: 1.5; }
-    .px-foot span { white-space: nowrap; }
+    .px-foot { text-align: center; font-size: 9.5px; font-weight: 700; color: var(--muted); margin-top: 10px; padding-top: 4px; flex-shrink: 0; line-height: 1.55; }
   </style>
 </head>
 <body>
@@ -841,16 +844,16 @@
         <button class="px-chip icon-only" id="btn-mute" type="button" aria-label="切换音效"></button>
       </div>
     </div>
-    <div id="view" style="flex:1;display:flex;flex-direction:column;min-height:0;"></div>
+    <div id="view" style="flex:1 0 auto;display:flex;flex-direction:column;"></div>
     <div class="px-foot">
-      <span>V2.9 · 94卡 · 14成就</span> · <span>角色参考：ZipZipPipe</span><br />
-      <span>奶蛙非盈利二创</span> · <span>娱乐简化机制，不构成医疗建议</span>
+      V2.9 · 94卡 · 14成就 · 角色参考：ZipZipPipe<br />
+      奶蛙非盈利二创 · 娱乐简化机制，不构成医疗建议
     </div>
   </main>
 
   <div id="modal-root"></div>
 
-  <script src="crazy-er-pixel-data.js?v=2.9.0"></script>
+  <script src="crazy-er-pixel-data.js?v=2.9.1"></script>
   <script src="er-poster.js?v=1.3.0"></script>
   <script>
     (function () {

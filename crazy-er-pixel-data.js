@@ -1,5 +1,5 @@
 /* =========================================================
- * 「疯狂急诊室 · 像素回合制肉鸽」原创数据层 (v2.9.0)
+ * 「疯狂急诊室 · 像素回合制肉鸽」原创数据层 (v2.9.1)
  * - 94 张 3 选 1 卡片（tier 1: 30 / tier 2: 40 / tier 3: 24，每卡 1 best / 1 ok / 1 bad）
  * - 3 大流派羁绊（抢救 / 法理 / 运营）+ 同稀有度能力卡（每卡专精 1 效果）
  * - 阶梯定价 6 节点策略树 + 固定星币经济 + 自愿第 2 大层加班 + 星级挑战
@@ -18,8 +18,8 @@
       note: "无脉室颤首选尽早非同步电除颤，同时高质量按压。",
       opts: [
         { label: "尽快电除颤", tier: "best", roast: "开机放电稳如老狗！" },
-        { label: "先胸外按压", tier: "ok", roast: "对，但除颤越早越好" },
-        { label: "静推氯化钾", tier: "bad", roast: "室颤补钾直接送走！" }
+        { label: "先持续胸外按压等除颤仪", tier: "ok", roast: "对，但除颤越早越好" },
+        { label: "静推一支氯化钾", tier: "bad", roast: "室颤补钾直接送走！" }
       ]
     },
     {
@@ -45,9 +45,9 @@
       patientStyle: "urgent",
       note: "心电图异常时先静推钙剂稳定心肌膜，再促钾内移或排钾。",
       opts: [
-        { label: "先静推钙剂", tier: "best", roast: "先稳心肌膜不心慌！" },
-        { label: "糖配胰岛素", tier: "ok", roast: "降钾好，先上钙护心" },
-        { label: "加瓶氯化钾", tier: "bad", roast: "高钾补钾当场停跳！" }
+        { label: "先推钙剂稳心肌膜", tier: "best", roast: "先稳心肌膜不心慌！" },
+        { label: "葡萄糖配胰岛素", tier: "ok", roast: "降钾好，先上钙护心" },
+        { label: "先加瓶氯化钾慢慢滴", tier: "bad", roast: "高钾补钾当场停跳！" }
       ]
     },
     {
@@ -60,8 +60,8 @@
       isWarmup: true,
       opts: [
         { label: "静推高渗糖", tier: "best", roast: "秒醒！家属狂点赞！" },
-        { label: "测生命体征", tier: "ok", roast: "稳，但糖得快推上" },
-        { label: "强灌甜糖水", tier: "bad", roast: "昏迷灌水极易呛窒！" }
+        { label: "先复测生命体征与血氧", tier: "ok", roast: "稳，但糖得快推上" },
+        { label: "掰开嘴强灌甜糖水", tier: "bad", roast: "昏迷灌水极易呛窒！" }
       ]
     },
     {
@@ -72,9 +72,9 @@
       sub: "气管偏移、极度憋气",
       patientStyle: "urgent",
       opts: [
-        { label: "穿刺快排气", tier: "best", roast: "一声嘶气瞬间救命！" },
-        { label: "高流量吸氧", tier: "ok", roast: "缺减压还憋得慌啊" },
-        { label: "推去拍增强", tier: "bad", roast: "气胸排队CT就晚了！" }
+        { label: "立即穿刺排气减压", tier: "best", roast: "一声嘶气瞬间救命！" },
+        { label: "高流量吸氧先顶着", tier: "ok", roast: "缺减压还憋得慌啊" },
+        { label: "先推去做增强CT看清楚", tier: "bad", roast: "气胸排队CT就晚了！" }
       ]
     },
     {
@@ -99,9 +99,9 @@
       patientStyle: "iv",
       note: "高血压型急性左心衰可扩管利尿减负荷，低血压患者禁用扩管。",
       opts: [
-        { label: "利尿与扩管", tier: "best", roast: "前负荷一卸呼吸顺！" },
-        { label: "端坐并吸氧", tier: "ok", roast: "体位对，再减轻负荷" },
-        { label: "放平快补液", tier: "bad", roast: "心衰平躺灌水炸肺！" }
+        { label: "利尿配合扩血管", tier: "best", roast: "前负荷一卸呼吸顺！" },
+        { label: "先扶端坐吸氧", tier: "ok", roast: "体位对，再减轻负荷" },
+        { label: "放平床头快速大量补液", tier: "bad", roast: "心衰平躺灌水炸肺！" }
       ]
     },
     {
@@ -128,9 +128,9 @@
       patientStyle: "normal",
       isWarmup: true,
       opts: [
-        { label: "停药稳循环", tier: "best", roast: "断药吸氧防低血压！" },
+        { label: "停药吸氧稳住循环", tier: "best", roast: "断药吸氧防低血压！" },
         { label: "急查电解质", tier: "ok", roast: "先停头孢再看化验" },
-        { label: "再喝两口顺", tier: "bad", roast: "双硫仑还喝直接倒！" }
+        { label: "再喝两口白酒压压惊", tier: "bad", roast: "双硫仑还喝直接倒！" }
       ]
     },
     {
@@ -141,9 +141,9 @@
       sub: "前臂红肿硬结",
       patientStyle: "iv",
       opts: [
-        { label: "更换抗菌药", tier: "best", roast: "标红过敏史并换药！" },
-        { label: "标记过敏贴", tier: "ok", roast: "记得还要换药治疗" },
-        { label: "减半剂量滴", tier: "bad", roast: "过敏哪能减半试探！" }
+        { label: "果断更换其他抗菌药", tier: "best", roast: "标红过敏史并换药！" },
+        { label: "先标红过敏史", tier: "ok", roast: "记得还要换药治疗" },
+        { label: "把剂量减半慢慢滴试试", tier: "bad", roast: "过敏哪能减半试探！" }
       ]
     },
     {
@@ -154,9 +154,9 @@
       sub: "eGFR 仅 28",
       patientStyle: "normal",
       opts: [
-        { label: "停二甲双胍", tier: "best", roast: "防乳酸酸中毒真稳！" },
-        { label: "复核肾功能", tier: "ok", roast: "确认完记得先停药" },
-        { label: "加量保血糖", tier: "bad", roast: "肾差打碘再加倍危！" }
+        { label: "暂停二甲双胍", tier: "best", roast: "防乳酸酸中毒真稳！" },
+        { label: "先复核一下近期肾功能", tier: "ok", roast: "确认完记得先停药" },
+        { label: "怕血糖高再加点量", tier: "bad", roast: "肾差打碘再加倍危！" }
       ]
     },
     {
@@ -167,9 +167,9 @@
       sub: "INR 6.8 渗血",
       patientStyle: "iv",
       opts: [
-        { label: "停药配维K", tier: "best", roast: "迅速拮抗止血稳住！" },
-        { label: "急复查凝血", tier: "ok", roast: "别只查，先停药救场" },
-        { label: "照常拔智齿", tier: "bad", roast: "凝血崩盘拔牙飙血！" }
+        { label: "停药并用维 K 拮抗", tier: "best", roast: "迅速拮抗止血稳住！" },
+        { label: "急复查凝血功能", tier: "ok", roast: "别只查，先停药救场" },
+        { label: "按原计划先去拔掉智齿", tier: "bad", roast: "凝血崩盘拔牙飙血！" }
       ]
     },
     {
@@ -181,9 +181,9 @@
       patientStyle: "urgent",
       note: "基础气道与辅助通气至关重要，同时予纳洛酮精准拮抗。",
       opts: [
-        { label: "通气推纳洛酮", tier: "best", roast: "拮抗配合通气呼吸回！" },
-        { label: "开放气道辅助", tier: "ok", roast: "基础通气稳，再上拮抗" },
-        { label: "再加点镇静药", tier: "bad", roast: "抑制叠满当场停呼吸" }
+        { label: "通气并推纳洛酮", tier: "best", roast: "拮抗配合通气呼吸回！" },
+        { label: "开放气道、球囊辅助通气", tier: "ok", roast: "基础通气稳，再上拮抗" },
+        { label: "再给点镇静药", tier: "bad", roast: "抑制叠满当场停呼吸" }
       ]
     },
     {
@@ -194,9 +194,9 @@
       sub: "小数点疑似错",
       patientStyle: "normal",
       opts: [
-        { label: "叫停并复核", tier: "best", roast: "拦住十倍剂量事故！" },
-        { label: "暂缓并留言", tier: "ok", roast: "急药别等，尽快电话" },
-        { label: "按单先推上", tier: "bad", roast: "盲目执行十倍大雷！" }
+        { label: "叫停医嘱并电话复核", tier: "best", roast: "拦住十倍剂量事故！" },
+        { label: "先暂缓执行留言等回复", tier: "ok", roast: "急药别等，尽快电话" },
+        { label: "照单全推上", tier: "bad", roast: "盲目执行十倍大雷！" }
       ]
     },
 
@@ -209,9 +209,9 @@
       sub: "厚信封往兜塞",
       patientStyle: "recorder",
       opts: [
-        { label: "拒收并登记", tier: "best", roast: "退不掉 24h 内上交！" },
-        { label: "笑着先推辞", tier: "ok", roast: "硬塞时要登记上交" },
-        { label: "先收后私退", tier: "bad", roast: "私存红包喜提喝茶！" }
+        { label: "当场拒收并留痕登记", tier: "best", roast: "退不掉 24h 内上交！" },
+        { label: "笑着推辞说不用", tier: "ok", roast: "硬塞时要登记上交" },
+        { label: "先揣兜里等下台私下退还", tier: "bad", roast: "私存红包喜提喝茶！" }
       ]
     },
     {
@@ -222,9 +222,9 @@
       sub: "REC 红灯狂闪",
       patientStyle: "recorder",
       opts: [
-        { label: "规范并留痕", tier: "best", roast: "说清风险同步入病历" },
-        { label: "冷静慢解释", tier: "ok", roast: "说完别忘写沟通记录" },
-        { label: "上手夺手机", tier: "bad", roast: "抢手机秒上同城热搜" }
+        { label: "规范沟通并同步留痕", tier: "best", roast: "说清风险同步入病历" },
+        { label: "保持冷静慢慢解释病情", tier: "ok", roast: "说完别忘写沟通记录" },
+        { label: "直接上手夺手机", tier: "bad", roast: "抢手机秒上同城热搜" }
       ]
     },
     {
@@ -235,9 +235,9 @@
       sub: "老人意识清醒",
       patientStyle: "normal",
       opts: [
-        { label: "本人拒签字", tier: "best", roast: "尊重自主且完整留痕" },
-        { label: "反复再科普", tier: "ok", roast: "坚持拒查一定要签字" },
-        { label: "儿子代签字", tier: "bad", roast: "绕过清醒本人属越权" }
+        { label: "尊重本人拒查并签字", tier: "best", roast: "尊重自主且完整留痕" },
+        { label: "耐着性子再反复科普", tier: "ok", roast: "坚持拒查一定要签字" },
+        { label: "绕过本人直接让儿子代签", tier: "bad", roast: "绕过清醒本人属越权" }
       ]
     },
     {
@@ -248,9 +248,9 @@
       sub: "未获本人授权",
       patientStyle: "recorder",
       opts: [
-        { label: "拒确认在院", tier: "best", roast: "连住没住院都要保密" },
-        { label: "让其找本人", tier: "ok", roast: "别顺嘴说人挺平安" },
-        { label: "拍张化验单", tier: "bad", roast: "发单据实锤侵犯隐私" }
+        { label: "连是否在院都不能确认", tier: "best", roast: "连住没住院都要保密" },
+        { label: "让他直接找本人问", tier: "ok", roast: "别顺嘴说人挺平安" },
+        { label: "随手拍张化验单发过去", tier: "bad", roast: "发单据实锤侵犯隐私" }
       ]
     },
     {
@@ -261,9 +261,9 @@
       sub: "家属要求删字",
       patientStyle: "recorder",
       opts: [
-        { label: "封存保原始", tier: "best", roast: "规范补记绝不动原稿" },
-        { label: "请示医务科", tier: "ok", roast: "先封存原件最稳妥" },
-        { label: "悄悄改时间", tier: "bad", roast: "伪造病历直接担全责" }
+        { label: "封存原稿绝不改字", tier: "best", roast: "规范补记绝不动原稿" },
+        { label: "先报医务科走流程", tier: "ok", roast: "先封存原件最稳妥" },
+        { label: "偷偷把记录时间往前改一点", tier: "bad", roast: "伪造病历直接担全责" }
       ]
     },
     {
@@ -274,9 +274,9 @@
       sub: "信仰坚拒输血",
       patientStyle: "iv",
       opts: [
-        { label: "留痕求替代", tier: "best", roast: "尊意同时尽全力护命" },
-        { label: "再劝讲风险", tier: "ok", roast: "一定写清本人拒签" },
-        { label: "趁睡偷输血", tier: "bad", roast: "违背清醒拒权惹官司" }
+        { label: "签字留痕并寻求替代方案", tier: "best", roast: "尊意同时尽全力护命" },
+        { label: "再劝一遍讲清风险", tier: "ok", roast: "一定写清本人拒签" },
+        { label: "趁他睡着偷偷输点血", tier: "bad", roast: "违背清醒拒权惹官司" }
       ]
     },
     {
@@ -288,9 +288,9 @@
       patientStyle: "normal",
       note: "兼顾未成年人隐私保护、监护权沟通，若涉性侵风险需依法履行强制报告义务。",
       opts: [
-        { label: "护隐评监护", tier: "best", roast: "兼顾隐私与强制报告边界" },
-        { label: "单独问风险", tier: "ok", roast: "别当走廊喊出结果" },
-        { label: "出门喊早孕", tier: "bad", roast: "未成年隐私也被泄光" }
+        { label: "保护隐私并评估监护与报告", tier: "best", roast: "兼顾隐私与强制报告边界" },
+        { label: "先单独问清有无侵害风险", tier: "ok", roast: "别当走廊喊出结果" },
+        { label: "推开门朝走廊喊出来", tier: "bad", roast: "未成年隐私也被泄光" }
       ]
     },
     {
@@ -316,9 +316,9 @@
       sub: "急诊铃又炸响",
       patientStyle: "normal",
       opts: [
-        { label: "先判轻重级", tier: "best", roast: "急症先冲，轻症交代" },
-        { label: "喊同事顶会", tier: "ok", roast: "记得交代清患者情况" },
-        { label: "关机吃完饭", tier: "bad", roast: "全院广播疯狂找你！" }
+        { label: "先判断急诊轻重缓急", tier: "best", roast: "急症先冲，轻症交代" },
+        { label: "喊同事帮忙顶一下", tier: "ok", roast: "记得交代清患者情况" },
+        { label: "静音关机把饭吃完再说", tier: "bad", roast: "全院广播疯狂找你！" }
       ]
     },
     {
@@ -330,8 +330,8 @@
       patientStyle: "normal",
       isWarmup: true,
       opts: [
-        { label: "闭嘴敲木鱼", tier: "best", roast: "保住玄学！120 绕道" },
-        { label: "默默补病历", tier: "ok", roast: "低调发育才是王道" },
+        { label: "闭嘴轻敲电子木鱼", tier: "best", roast: "保住玄学！120 绕道" },
+        { label: "默默低头补会儿病历", tier: "ok", roast: "低调发育才是王道" },
         { label: "大喊今晚闲", tier: "bad", roast: "救护车队已收到召唤" }
       ]
     },
@@ -343,9 +343,9 @@
       sub: "“肯定绝症了”",
       patientStyle: "recorder",
       opts: [
-        { label: "拿检查逐释", tier: "best", roast: "数据说话家属秒安心" },
-        { label: "先共情安抚", tier: "ok", roast: "安抚完还要讲清依据" },
-        { label: "你行你来看", tier: "bad", roast: "一句怼出三页投诉单" }
+        { label: "拿检查结果一条条解释", tier: "best", roast: "数据说话家属秒安心" },
+        { label: "先共情安抚情绪", tier: "ok", roast: "安抚完还要讲清依据" },
+        { label: "回一句那你行你来看啊", tier: "bad", roast: "一句怼出三页投诉单" }
       ]
     },
     {
@@ -356,9 +356,9 @@
       sub: "后排三十双眸",
       patientStyle: "normal",
       opts: [
-        { label: "按分诊排序", tier: "best", roast: "危重优先，公平最稳" },
-        { label: "请主任协调", tier: "ok", roast: "别私下放行破规矩" },
-        { label: "悄悄让插队", tier: "bad", roast: "后排举机直播上热搜" }
+        { label: "按分诊规则正常排队", tier: "best", roast: "危重优先，公平最稳" },
+        { label: "请主任出面协调沟通", tier: "ok", roast: "别私下放行破规矩" },
+        { label: "悄悄放他插队先看", tier: "bad", roast: "后排举机直播上热搜" }
       ]
     },
     {
@@ -382,9 +382,9 @@
       sub: "出院单卡一半",
       patientStyle: "normal",
       opts: [
-        { label: "换机并报修", tier: "best", roast: "不跟老古董斗气最快" },
-        { label: "轻拍侧面板", tier: "ok", roast: "别太用力小心拍散架" },
-        { label: "飞踹两脚解", tier: "bad", roast: "踢坏公物赔掉半月薪" }
+        { label: "直接换台机器打并报修", tier: "best", roast: "不跟老古董斗气最快" },
+        { label: "轻轻拍两下侧板", tier: "ok", roast: "别太用力小心拍散架" },
+        { label: "上脚飞踹两下出出气", tier: "bad", roast: "踢坏公物赔掉半月薪" }
       ]
     },
     {
@@ -395,9 +395,9 @@
       sub: "新来胸闷患者",
       patientStyle: "urgent",
       opts: [
-        { label: "接诊稳再交", tier: "best", roast: "科里最靠谱的队友！" },
-        { label: "先电话上级", tier: "ok", roast: "同步接手稳住生命征" },
-        { label: "甩锅下班哥", tier: "bad", roast: "接班兄弟当场绝交！" }
+        { label: "接诊稳住再交班", tier: "best", roast: "科里最靠谱的队友！" },
+        { label: "先电话摇上级一起来评估", tier: "ok", roast: "同步接手稳住生命征" },
+        { label: "装没看见甩给接班兄弟", tier: "bad", roast: "接班兄弟当场绝交！" }
       ]
     },
     {
@@ -408,9 +408,9 @@
       sub: "检验报 K+6.8",
       patientStyle: "urgent",
       opts: [
-        { label: "复述快处置", tier: "best", roast: "回读记录+立刻抢救！" },
-        { label: "请护士再核", tier: "ok", roast: "务必本人回读别漏接" },
-        { label: "嗯嗯继续睡", tier: "bad", roast: "漏接危急值直接严惩" }
+        { label: "复述确认并马上去处置", tier: "best", roast: "回读记录+立刻抢救！" },
+        { label: "先请护士再核对一遍", tier: "ok", roast: "务必本人回读别漏接" },
+        { label: "嗯嗯两声继续补觉", tier: "bad", roast: "漏接危急值直接严惩" }
       ]
     },
     /* ---------- V2.5 新增 18 张新鲜卡（扩至 48 张） ---------- */
@@ -422,9 +422,9 @@
       sub: "ST段弓背抬高",
       patientStyle: "urgent",
       opts: [
-        { label: "嚼服双抗呼救", tier: "best", roast: "阿司匹林启动绿色通道！" },
-        { label: "先含硝酸甘油", tier: "ok", roast: "要排查右室梗死与低血压" },
-        { label: "当胃炎开达喜", tier: "bad", roast: "急性心梗漏诊要命啊！" }
+        { label: "嚼服双抗启动胸痛通道", tier: "best", roast: "阿司匹林启动绿色通道！" },
+        { label: "先含硝酸甘油观察", tier: "ok", roast: "要排查右室梗死与低血压" },
+        { label: "当胃炎先开达喜回家", tier: "bad", roast: "急性心梗漏诊要命啊！" }
       ]
     },
     {
@@ -449,9 +449,9 @@
       sub: "碳炉封闭取暖",
       patientStyle: "iv",
       opts: [
-        { label: "通风高流氧", tier: "best", roast: "先脱离环境并准备高压氧！" },
-        { label: "开窗叫急救", tier: "ok", roast: "记得自身防护别一起晕倒" },
-        { label: "低流氧观察", tier: "bad", roast: "一氧化碳中毒需高流量氧！" }
+        { label: "移至通风处高流量吸氧", tier: "best", roast: "先脱离环境并准备高压氧！" },
+        { label: "先开窗并呼叫急救车", tier: "ok", roast: "记得自身防护别一起晕倒" },
+        { label: "低流量吸氧观察", tier: "bad", roast: "一氧化碳中毒需高流量氧！" }
       ]
     },
     {
@@ -462,9 +462,9 @@
       sub: "口吐白沫不醒",
       patientStyle: "urgent",
       opts: [
-        { label: "侧卧防误吸", tier: "best", roast: "保持侧卧并尽快推药止抽！" },
-        { label: "解衣保通气", tier: "ok", roast: "尽快给药止抽护脑" },
-        { label: "撬牙塞毛巾", tier: "bad", roast: "撬断牙齿呛入气道更惨！" }
+        { label: "侧卧防误吸并准备止抽药", tier: "best", roast: "保持侧卧并尽快推药止抽！" },
+        { label: "解开衣领保持通气", tier: "ok", roast: "尽快给药止抽护脑" },
+        { label: "撬开牙关往嘴里塞毛巾", tier: "bad", roast: "撬断牙齿呛入气道更惨！" }
       ]
     },
     {
@@ -570,9 +570,9 @@
       patientStyle: "normal",
       note: "新服他汀后肌痛伴茶色尿警惕横纹肌溶解，须立刻停药并急查 CK 与肾功能。",
       opts: [
-        { label: "停药并急查肌酸激酶", tier: "best", roast: "横纹肌溶解及时刹车！" },
-        { label: "先停药尽快急诊复查", tier: "ok", roast: "很稳，记得同时多水化" },
-        { label: "加量巩固降血脂疗效", tier: "bad", roast: "肌溶解加量肾衰警告！" }
+        { label: "停药急查肌酸激酶", tier: "best", roast: "横纹肌溶解及时刹车！" },
+        { label: "先停药并尽快急诊化验复查", tier: "ok", roast: "很稳，记得同时多水化" },
+        { label: "加量巩固降血脂", tier: "bad", roast: "肌溶解加量肾衰警告！" }
       ]
     },
     {
@@ -583,9 +583,9 @@
       sub: "明确病毒性感冒",
       patientStyle: "normal",
       opts: [
-        { label: "科普拒滥用", tier: "best", roast: "守住抗菌药管理底线！" },
-        { label: "嘱随访再评", tier: "ok", roast: "交代红旗指征并坚持原则" },
-        { label: "先开个头孢", tier: "bad", roast: "无指征乱用属违规处方！" }
+        { label: "耐心科普拒滥用抗菌药", tier: "best", roast: "守住抗菌药管理底线！" },
+        { label: "嘱咐随访再评估", tier: "ok", roast: "交代红旗指征并坚持原则" },
+        { label: "图省事顺手开支头孢挂上", tier: "bad", roast: "无指征乱用属违规处方！" }
       ]
     },
     {
@@ -609,9 +609,9 @@
       sub: "疑似恶性肿瘤",
       patientStyle: "normal",
       opts: [
-        { label: "私密分步谈", tier: "best", roast: "人文关怀与知情兼顾！" },
-        { label: "先问家属意", tier: "ok", roast: "尊重本人意愿避免隐瞒" },
-        { label: "诊室当众说", tier: "bad", roast: "当众打击隐私全毁！" }
+        { label: "找私密空间分步沟通", tier: "best", roast: "人文关怀与知情兼顾！" },
+        { label: "先私下问问患者和家属意愿", tier: "ok", roast: "尊重本人意愿避免隐瞒" },
+        { label: "诊室门口当众说", tier: "bad", roast: "当众打击隐私全毁！" }
       ]
     },
     {
@@ -635,9 +635,9 @@
       sub: "波形平直像掉线",
       patientStyle: "urgent",
       opts: [
-        { label: "先看人再看机器", tier: "best", roast: "床旁评估防电极脱落漏诊！" },
-        { label: "先按静音再检查", tier: "ok", roast: "必须立刻触诊颈动脉看人" },
-        { label: "直接拔掉电源线", tier: "bad", roast: "拔电源万一真停跳完了！" }
+        { label: "先看患者再查机器", tier: "best", roast: "床旁评估防电极脱落漏诊！" },
+        { label: "先按静音再赶紧过去摸脉", tier: "ok", roast: "必须立刻触诊颈动脉看人" },
+        { label: "嫌太吵直接拔掉电源", tier: "bad", roast: "拔电源万一真停跳完了！" }
       ]
     },
     {
@@ -648,9 +648,9 @@
       sub: "对讲机响起呼救",
       patientStyle: "normal",
       opts: [
-        { label: "弹起核实赶床旁", tier: "best", roast: "白衣战神的肌肉记忆！" },
-        { label: "电话先问生命征", tier: "ok", roast: "急症信号务必立刻起身" },
-        { label: "假装熟睡等下班", tier: "bad", roast: "夜班失联科里全网通缉！" }
+        { label: "弹起核实赶去床旁", tier: "best", roast: "白衣战神的肌肉记忆！" },
+        { label: "先拿电话确认一下生命体征", tier: "ok", roast: "急症信号务必立刻起身" },
+        { label: "蒙头假装睡着等白班来接", tier: "bad", roast: "夜班失联科里全网通缉！" }
       ]
     },
     /* ---------- V2.7 新增 tier: 1（12 张，合计 30 张） ---------- */
@@ -662,9 +662,9 @@
       sub: "血顺咽喉往下呛",
       patientStyle: "normal",
       opts: [
-        { label: "前倾捏住鼻翼", tier: "best", roast: "捏紧软骨10分钟最稳！" },
-        { label: "先塞纸团轻按", tier: "ok", roast: "不如直接前倾捏翼靠谱" },
-        { label: "仰头高举双手", tier: "bad", roast: "仰头容易呛血误吸啊！" }
+        { label: "低头前倾捏住鼻翼", tier: "best", roast: "捏紧软骨10分钟最稳！" },
+        { label: "先拿干净纸团塞鼻孔轻压", tier: "ok", roast: "不如直接前倾捏翼靠谱" },
+        { label: "仰起头把双手举高", tier: "bad", roast: "仰头容易呛血误吸啊！" }
       ]
     },
     {
@@ -675,9 +675,9 @@
       sub: "脚踝发热青紫",
       patientStyle: "normal",
       opts: [
-        { label: "制动冷敷抬高", tier: "best", roast: "急性期PRICE原则满分！" },
-        { label: "先拍片再观察", tier: "ok", roast: "拍片前也得先冰敷制动" },
-        { label: "趁热揉开涂酒", tier: "bad", roast: "越揉越肿出血翻倍！" }
+        { label: "先制动冷敷并抬高", tier: "best", roast: "急性期PRICE原则满分！" },
+        { label: "先去拍片排查有没有骨折", tier: "ok", roast: "拍片前也得先冰敷制动" },
+        { label: "趁热揉开擦点药酒", tier: "bad", roast: "越揉越肿出血翻倍！" }
       ]
     },
     {
@@ -688,9 +688,9 @@
       sub: "双手掐颈说不出",
       patientStyle: "urgent",
       opts: [
-        { label: "立刻海姆立克", tier: "best", roast: "腹部冲击一举喷出异物！" },
-        { label: "拍背鼓励咳嗽", tier: "ok", roast: "完全梗阻咳不出需冲击" },
-        { label: "猛灌一大杯水", tier: "bad", roast: "灌水把气道堵得更死！" }
+        { label: "立即海姆立克冲击", tier: "best", roast: "腹部冲击一举喷出异物！" },
+        { label: "先拍背并鼓励用力咳出来", tier: "ok", roast: "完全梗阻咳不出需冲击" },
+        { label: "赶紧猛灌一大杯水", tier: "bad", roast: "灌水把气道堵得更死！" }
       ]
     },
     {
@@ -715,9 +715,9 @@
       sub: "牙根完整沾点灰",
       patientStyle: "normal",
       opts: [
-        { label: "泡牛奶急再植", tier: "best", roast: "捏牙冠泡牛奶保住恒牙！" },
-        { label: "湿纱布包送医", tier: "ok", roast: "生理盐水或牛奶更保活" },
-        { label: "刷净牙根晾干", tier: "bad", roast: "刷死牙周膜彻底种不回！" }
+        { label: "捏牙冠泡牛奶急诊再植", tier: "best", roast: "捏牙冠泡牛奶保住恒牙！" },
+        { label: "湿纱布包好赶紧送医", tier: "ok", roast: "生理盐水或牛奶更保活" },
+        { label: "刷干净牙根再拿纸巾晾干", tier: "bad", roast: "刷死牙周膜彻底种不回！" }
       ]
     },
     {
@@ -728,9 +728,9 @@
       sub: "酮洛芬光敏反应",
       patientStyle: "normal",
       opts: [
-        { label: "停药避光冷敷", tier: "best", roast: "识破外用药光敏皮炎！" },
-        { label: "擦炉甘石观察", tier: "ok", roast: "先停掉光敏药再处理" },
-        { label: "厚涂再去暴晒", tier: "bad", roast: "光敏叠加水泡直接炸裂！" }
+        { label: "停药避光并冷敷", tier: "best", roast: "识破外用药光敏皮炎！" },
+        { label: "擦点炉甘石洗剂再观察", tier: "ok", roast: "先停掉光敏药再处理" },
+        { label: "多厚涂两层再去晒太阳", tier: "bad", roast: "光敏叠加水泡直接炸裂！" }
       ]
     },
     {
@@ -741,9 +741,9 @@
       sub: "天天浓茶送铁片",
       patientStyle: "normal",
       opts: [
-        { label: "错开茶配维C", tier: "best", roast: "鞣酸挡铁，维C促吸收！" },
-        { label: "复查血常规看", tier: "ok", roast: "别忘问饮食服药习惯" },
-        { label: "铁片加倍泡茶", tier: "bad", roast: "伤胃又依然吸收不了！" }
+        { label: "和浓茶错开并配维C", tier: "best", roast: "鞣酸挡铁，维C促吸收！" },
+        { label: "先复查血常规看看指标", tier: "ok", roast: "别忘问饮食服药习惯" },
+        { label: "铁片剂量翻倍继续泡茶喝", tier: "bad", roast: "伤胃又依然吸收不了！" }
       ]
     },
     {
@@ -767,9 +767,9 @@
       sub: "抢救刚需开医嘱",
       patientStyle: "normal",
       opts: [
-        { label: "借笔先记关键", tier: "best", roast: "抢救记录绝不耽误一秒！" },
+        { label: "顺手借笔先记下关键医嘱", tier: "best", roast: "抢救记录绝不耽误一秒！" },
         { label: "手机先拍留档", tier: "ok", roast: "及时补录纸质正规病历" },
-        { label: "停下来翻抽屉", tier: "bad", roast: "抢救现场找笔真要命！" }
+        { label: "停下抢救先翻遍抽屉找笔", tier: "bad", roast: "抢救现场找笔真要命！" }
       ]
     },
     {
@@ -780,9 +780,9 @@
       sub: "手抖心慌还发困",
       patientStyle: "normal",
       opts: [
-        { label: "补水控量稳心", tier: "best", roast: "医生也是人，别硬扛！" },
-        { label: "换温水歇十分", tier: "ok", roast: "注意心悸别超量咖啡因" },
-        { label: "再灌两罐红牛", tier: "bad", roast: "心率飙到150先躺急诊！" }
+        { label: "赶紧补水控量稳心率", tier: "best", roast: "医生也是人，别硬扛！" },
+        { label: "换温水歇十分钟", tier: "ok", roast: "注意心悸别超量咖啡因" },
+        { label: "再连灌两罐红牛硬顶到下班", tier: "bad", roast: "心率飙到150先躺急诊！" }
       ]
     },
     {
@@ -793,9 +793,9 @@
       sub: "3床临时躺5床",
       patientStyle: "iv",
       opts: [
-        { label: "双核姓名腕带", tier: "best", roast: "查对制度铁律防张冠李戴！" },
-        { label: "喊护士来确认", tier: "ok", roast: "务必本人双核对再操作" },
-        { label: "凭印象直接扎", tier: "bad", roast: "输错药当场重大差错！" }
+        { label: "重新双核对姓名与腕带", tier: "best", roast: "查对制度铁律防张冠李戴！" },
+        { label: "喊责任护士过来确认", tier: "ok", roast: "务必本人双核对再操作" },
+        { label: "凭床号印象直接就扎", tier: "bad", roast: "输错药当场重大差错！" }
       ]
     },
     {
@@ -806,9 +806,9 @@
       sub: "诊室人满坐一排",
       patientStyle: "normal",
       opts: [
-        { label: "递新口罩教戴", tier: "best", roast: "温柔提醒护己也护他人！" },
-        { label: "自己退后半步", tier: "ok", roast: "不如帮患者盖好口鼻" },
-        { label: "摘口罩对着咳", tier: "bad", roast: "互相飞沫交流太离谱！" }
+        { label: "递个新口罩教他盖严鼻口", tier: "best", roast: "温柔提醒护己也护他人！" },
+        { label: "默默往后退半步", tier: "ok", roast: "不如帮患者盖好口鼻" },
+        { label: "摘下口罩对着一起咳", tier: "bad", roast: "互相飞沫交流太离谱！" }
       ]
     },
     /* ---------- V2.7 新增 tier: 2（12 张，合计 40 张） ---------- */
@@ -899,9 +899,9 @@
       sub: "小腿红肿两牙印",
       patientStyle: "urgent",
       opts: [
-        { label: "制动送血清", tier: "best", roast: "少动慢流赶快打血清！" },
-        { label: "冲洗摘手环", tier: "ok", roast: "记清蛇貌别乱切乱捆" },
-        { label: "近心死捆扎", tier: "bad", roast: "过紧捆扎易致肢体坏死" }
+        { label: "制动送医打抗毒血清", tier: "best", roast: "少动慢流赶快打血清！" },
+        { label: "先冲洗伤口并摘掉手环", tier: "ok", roast: "记清蛇貌别乱切乱捆" },
+        { label: "近心端死捆扎", tier: "bad", roast: "过紧捆扎易致肢体坏死" }
       ]
     },
     {
@@ -912,9 +912,9 @@
       sub: "求开左氧氟沙星",
       patientStyle: "normal",
       opts: [
-        { label: "换药护肌腱", tier: "best", roast: "喹诺酮伤肌腱黑框警告！" },
-        { label: "停跑先观察", tier: "ok", roast: "能不用喹诺酮尽量换" },
-        { label: "常规开沙星", tier: "bad", roast: "黑框警告易诱发跟腱断！" }
+        { label: "换其他抗菌药保护肌腱", tier: "best", roast: "喹诺酮伤肌腱黑框警告！" },
+        { label: "嘱他先停跑观察几天", tier: "ok", roast: "能不用喹诺酮尽量换" },
+        { label: "照常开沙星", tier: "bad", roast: "黑框警告易诱发跟腱断！" }
       ]
     },
     {
@@ -939,9 +939,9 @@
       sub: "24小时内刚吃过",
       patientStyle: "urgent",
       opts: [
-        { label: "禁硝酸甘油先评", tier: "best", roast: "联用导致致命顽固低血压！" },
-        { label: "吸氧急查心电图", tier: "ok", roast: "务必先问清PDE5抑制剂" },
-        { label: "舌下连含三片油", tier: "bad", roast: "血压瞬间跌穿救都难救！" }
+        { label: "禁用硝酸甘油先评估", tier: "best", roast: "联用导致致命顽固低血压！" },
+        { label: "吸氧同时急查心电图", tier: "ok", roast: "务必先问清PDE5抑制剂" },
+        { label: "舌下先连含三片硝酸甘油", tier: "bad", roast: "血压瞬间跌穿救都难救！" }
       ]
     },
     {
@@ -966,9 +966,9 @@
       sub: "只懂外语瞪大眼",
       patientStyle: "recorder",
       opts: [
-        { label: "配翻译确保知情", tier: "best", roast: "真正理解才是有效同意！" },
+        { label: "安排专业翻译确保真正知情", tier: "best", roast: "真正理解才是有效同意！" },
         { label: "画简图慢慢比划", tier: "ok", roast: "重大手术必须专业翻译" },
-        { label: "抓手按个红手印", tier: "bad", roast: "无效知情法律大雷区！" }
+        { label: "直接抓着手按个红手印", tier: "bad", roast: "无效知情法律大雷区！" }
       ]
     },
     /* ---------- V2.7 新增 tier: 3（22 张，合计 24 张） ---------- */
@@ -1006,9 +1006,9 @@
       sub: "心音遥远、颈静脉怒张",
       patientStyle: "boss",
       opts: [
-        { label: "紧急心包穿刺减压", tier: "best", roast: "抽出一管血血压秒回弹！" },
-        { label: "先扩容并急召心外", tier: "ok", roast: "过渡期间别用降压利尿" },
-        { label: "猛推利尿卸前负荷", tier: "bad", roast: "压塞心室充不起直接停！" }
+        { label: "急诊心包穿刺减压", tier: "best", roast: "抽出一管血血压秒回弹！" },
+        { label: "先适量扩容并急召心外", tier: "ok", roast: "过渡期间别用降压利尿" },
+        { label: "猛推利尿剂想卸前负荷", tier: "bad", roast: "压塞心室充不起直接停！" }
       ]
     },
     {
@@ -1059,8 +1059,8 @@
       patientStyle: "urgent",
       opts: [
         { label: "给氧并予亚甲蓝解毒", tier: "best", roast: "高铁血红蛋白精准解毒！" },
-        { label: "急查血气分析判比例", tier: "ok", roast: "吸氧难升饱和度快备蓝" },
-        { label: "当普通贫血直接输血", tier: "bad", roast: "耽误解毒缺氧继续加重！" }
+        { label: "急查血气分析判高铁比例", tier: "ok", roast: "吸氧难升饱和度快备蓝" },
+        { label: "当普通贫血先输血", tier: "bad", roast: "耽误解毒缺氧继续加重！" }
       ]
     },
     {
@@ -1072,9 +1072,9 @@
       patientStyle: "urgent",
       note: "先脱衣去污并保证气道通畅，联合阿托品与解磷定达阿托品化。",
       opts: [
-        { label: "阿托品加解磷定", tier: "best", roast: "去污护气道双药联攻！" },
-        { label: "吸痰保通气建路", tier: "ok", roast: "气道支持稳，快上特效药" },
-        { label: "单用镇静压抽搐", tier: "bad", roast: "呼吸肌麻痹雪上加霜！" }
+        { label: "阿托品联用解磷定", tier: "best", roast: "去污护气道双药联攻！" },
+        { label: "吸痰保通气并先建静脉通路", tier: "ok", roast: "气道支持稳，快上特效药" },
+        { label: "单用镇静药压抽搐", tier: "bad", roast: "呼吸肌麻痹雪上加霜！" }
       ]
     },
     {
@@ -1152,8 +1152,8 @@
       patientStyle: "urgent",
       opts: [
         { label: "停药镇静控体温", tier: "best", roast: "认出5-羟色胺综合征！" },
-        { label: "补液监护查肌酶", tier: "ok", roast: "苯二氮卓镇静优于退烧" },
-        { label: "再加哌替啶止痛", tier: "bad", roast: "血清素叠爆直接抽不停！" }
+        { label: "补液监护并急查肌酸激酶", tier: "ok", roast: "苯二氮卓镇静优于退烧" },
+        { label: "再加一支哌替啶止痛", tier: "bad", roast: "血清素叠爆直接抽不停！" }
       ]
     },
     {
@@ -1193,7 +1193,7 @@
       opts: [
         { label: "重复肾上腺素并考虑静滴", tier: "best", roast: "二针+小剂量静滴稳血压！" },
         { label: "保气道同时继续加量补液", tier: "ok", roast: "别忘继续肾上腺素核心" },
-        { label: "改口服激素让其回家观察", tier: "bad", roast: "双相发作半夜致命啊！" }
+        { label: "改口服激素回家", tier: "bad", roast: "双相发作半夜致命啊！" }
       ]
     },
     {
