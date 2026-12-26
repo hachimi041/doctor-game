@@ -1,5 +1,5 @@
 /* =========================================================
- * 「疯狂急诊室 · 像素回合制肉鸽」原创数据层 (v2.8.0)
+ * 「疯狂急诊室 · 像素回合制肉鸽」原创数据层 (v2.9.0)
  * - 94 张 3 选 1 卡片（tier 1: 30 / tier 2: 40 / tier 3: 24，每卡 1 best / 1 ok / 1 bad）
  * - 3 大流派羁绊（抢救 / 法理 / 运营）+ 同稀有度能力卡（每卡专精 1 效果）
  * - 阶梯定价 6 节点策略树 + 固定星币经济 + 自愿第 2 大层加班 + 星级挑战
@@ -27,11 +27,11 @@
       kind: "急诊红线",
       tier: 2,
       tag: "过敏性休克",
-      sub: "BP60/40 喘鸣",
+      sub: "血压 60/40、喉头喘鸣",
       patientStyle: "iv",
       note: "一线抢救药是肌注肾上腺素，补液与抗组胺不能替代。",
       opts: [
-        { label: "肌注肾上腺", tier: "best", roast: "肌注救命第一针！" },
+        { label: "肌注肾上腺素", tier: "best", roast: "肌注救命第一针！" },
         { label: "先快速补液", tier: "ok", roast: "要补，先打肾上腺素" },
         { label: "口服扑尔敏", tier: "bad", roast: "休克吃抗组胺太慢！" }
       ]
@@ -69,7 +69,7 @@
       kind: "急诊红线",
       tier: 2,
       tag: "张力性气胸",
-      sub: "气管偏极度憋",
+      sub: "气管偏移、极度憋气",
       patientStyle: "urgent",
       opts: [
         { label: "穿刺快排气", tier: "best", roast: "一声嘶气瞬间救命！" },
@@ -109,12 +109,12 @@
       kind: "急诊红线",
       tier: 3,
       tag: "危重感染休克",
-      sub: "高热BP 68/38",
+      sub: "高热、BP 68/38",
       patientStyle: "boss",
       opts: [
-        { label: "补液+广谱", tier: "best", roast: "黄金一小时拿下Boss！" },
-        { label: "先留血培养", tier: "ok", roast: "快采别拖延抗菌药" },
-        { label: "退热贴观察", tier: "bad", roast: "贴纸退热休克崩盘！" }
+        { label: "快速补液并上广谱抗菌", tier: "best", roast: "黄金一小时拿下Boss！" },
+        { label: "先留血培养再评估用药", tier: "ok", roast: "快采别拖延抗菌药" },
+        { label: "先贴退热贴观察体温", tier: "bad", roast: "贴纸退热休克崩盘！" }
       ]
     },
 
@@ -298,12 +298,12 @@
       kind: "伦理法规",
       tier: 3,
       tag: "濒危无家属",
-      sub: "心跳呼吸骤停",
+      sub: "心跳呼吸骤停、联系不上亲属",
       patientStyle: "boss",
       opts: [
-        { label: "院批立即抢", tier: "best", roast: "生命优先！报批抢救" },
-        { label: "同步联系警", tier: "ok", roast: "报警同时先报院领导" },
-        { label: "等家属签字", tier: "bad", roast: "干等四分钟错过救命" }
+        { label: "报院领导审批立即抢救", tier: "best", roast: "生命优先！报批抢救" },
+        { label: "同步联系警方与保卫", tier: "ok", roast: "报警同时先报院领导" },
+        { label: "等家属到场签字再按", tier: "bad", roast: "干等四分钟错过救命" }
       ]
     },
 
@@ -472,13 +472,13 @@
       kind: "急诊红线",
       tier: 2,
       tag: "烂苹果味呼吸",
-      sub: "血糖26 pH 7.1",
+      sub: "血糖 26，pH 7.1",
       patientStyle: "iv",
       note: "DKA 首要补液并核查血钾，血钾≥3.3mmol/L 才启动小剂量胰岛素。",
       opts: [
-        { label: "补液配小胰岛", tier: "best", roast: "盯紧血钾同步稳纠酮症！" },
-        { label: "补液急查血钾", tier: "ok", roast: "稳妥！低钾先补再上胰岛" },
-        { label: "直接静推碱剂", tier: "bad", roast: "轻中度纠酸过猛反伤脑！" }
+        { label: "补液并按钾用小剂量胰岛素", tier: "best", roast: "盯紧血钾同步稳纠酮症！" },
+        { label: "先快速补液并急查血钾", tier: "ok", roast: "稳妥！低钾先补再上胰岛" },
+        { label: "直接静脉推注碳酸氢钠", tier: "bad", roast: "轻中度纠酸过猛反伤脑！" }
       ]
     },
     {
@@ -486,13 +486,13 @@
       kind: "急诊红线",
       tier: 1,
       tag: "刚被沸水烫伤",
-      sub: "前臂大片红肿",
+      sub: "前臂大片红肿发烫",
       patientStyle: "normal",
       note: "遵循冲脱泡盖送：流动凉水冲 15–20 分钟，忌冰敷与早期涂药膏/牙膏。",
       opts: [
-        { label: "冷水冲20分钟", tier: "best", roast: "冲脱泡盖送五步满分！" },
-        { label: "脱热凉水轻淋", tier: "ok", roast: "对！再冲满时间别涂药膏" },
-        { label: "抹牙膏酱油", tier: "bad", roast: "土偏方加重感染难清创！" }
+        { label: "流动冷水冲洗20分钟", tier: "best", roast: "冲脱泡盖送五步满分！" },
+        { label: "脱离热源后温凉水轻淋", tier: "ok", roast: "对！再冲满时间别涂药膏" },
+        { label: "抹牙膏或酱油先盖住", tier: "bad", roast: "土偏方加重感染难清创！" }
       ]
     },
     {
@@ -516,36 +516,36 @@
       sub: "求开强效止痛片",
       patientStyle: "normal",
       opts: [
-        { label: "避用NSAID", tier: "best", roast: "防上消化道大出血满分！" },
-        { label: "加胃药谨慎用", tier: "ok", roast: "优先换对乙酰或外用药" },
-        { label: "常规上布洛芬", tier: "bad", roast: "溃疡碰强NSAIDs当场穿孔！" }
+        { label: "避开 NSAIDs 保护胃黏膜", tier: "best", roast: "防上消化道大出血满分！" },
+        { label: "加胃药再谨慎评估", tier: "ok", roast: "优先换对乙酰或外用药" },
+        { label: "常规直接上布洛芬", tier: "bad", roast: "溃疡碰强NSAIDs当场穿孔！" }
       ]
     },
     {
       id: "px_dig",
       kind: "用药避坑",
       tier: 2,
-      tag: "黄绿视恶心",
-      sub: "长期服地高辛",
+      tag: "黄绿视伴恶心",
+      sub: "近期长期服用地高辛",
       patientStyle: "iv",
       note: "黄绿视伴恶心高度怀疑洋地黄中毒，需立即停药并复查心电图、血钾及血药浓度。",
       opts: [
-        { label: "停药查钾浓度", tier: "best", roast: "精准抓出洋地黄中毒！" },
-        { label: "停药快查心电", tier: "ok", roast: "同步急查血钾与血药浓度" },
-        { label: "加量稳住心率", tier: "bad", roast: "中毒再加量直接室颤！" }
+        { label: "停药并查血钾与血药浓度", tier: "best", roast: "精准抓出洋地黄中毒！" },
+        { label: "先停药并尽快查心电图", tier: "ok", roast: "同步急查血钾与血药浓度" },
+        { label: "加量强心稳住当前心率", tier: "bad", roast: "中毒再加量直接室颤！" }
       ]
     },
     {
       id: "px_kiv",
       kind: "用药避坑",
       tier: 2,
-      tag: "护士催加钾速度",
+      tag: "护士催加快补钾",
       sub: "患者喊静脉剧痛",
       patientStyle: "iv",
       opts: [
-        { label: "控浓慢速滴", tier: "best", roast: "宁慢勿快防高钾停跳！" },
-        { label: "改为口服补", tier: "ok", roast: "轻度首选口服更安全" },
-        { label: "静推氯化钾", tier: "bad", roast: "静推氯化钾绝对红线！" }
+        { label: "严控浓度慢速静脉滴注", tier: "best", roast: "宁慢勿快防高钾停跳！" },
+        { label: "评估轻症改口服补钾", tier: "ok", roast: "轻度首选口服更安全" },
+        { label: "直接静推氯化钾溶液", tier: "bad", roast: "静推氯化钾绝对红线！" }
       ]
     },
     {
@@ -565,14 +565,14 @@
       id: "px_statin",
       kind: "用药避坑",
       tier: 1,
-      tag: "肌痛深茶色尿",
-      sub: "近期新上他汀",
+      tag: "肌痛、深茶色尿",
+      sub: "近期新启动他汀类药物",
       patientStyle: "normal",
       note: "新服他汀后肌痛伴茶色尿警惕横纹肌溶解，须立刻停药并急查 CK 与肾功能。",
       opts: [
-        { label: "停药急查肌酸酶", tier: "best", roast: "横纹肌溶解及时刹车！" },
-        { label: "停药快去查化验", tier: "ok", roast: "很稳，记得同时多水化" },
-        { label: "加量巩固降血脂", tier: "bad", roast: "肌溶解加量肾衰警告！" }
+        { label: "停药并急查肌酸激酶", tier: "best", roast: "横纹肌溶解及时刹车！" },
+        { label: "先停药尽快急诊复查", tier: "ok", roast: "很稳，记得同时多水化" },
+        { label: "加量巩固降血脂疗效", tier: "bad", roast: "肌溶解加量肾衰警告！" }
       ]
     },
     {
@@ -816,40 +816,40 @@
       id: "px_gi_bleed",
       kind: "急诊红线",
       tier: 2,
-      tag: "呕血BP85/55",
-      sub: "柏油黑便出冷汗",
+      tag: "呕血伴低血压",
+      sub: "BP 85/55、柏油黑便出冷汗",
       patientStyle: "iv",
       opts: [
-        { label: "双路补液备血", tier: "best", roast: "先稳循环再谈内镜止血！" },
-        { label: "急查血常规配", tier: "ok", roast: "同步开通两条大静脉" },
-        { label: "直接先做胃镜", tier: "bad", roast: "休克未稳做镜当场倒！" }
+        { label: "开通双静脉通路补液备血", tier: "best", roast: "先稳循环再谈内镜止血！" },
+        { label: "急查血常规并交叉配血", tier: "ok", roast: "同步开通两条大静脉" },
+        { label: "直接推去做急诊胃镜", tier: "bad", roast: "休克未稳做镜当场倒！" }
       ]
     },
     {
       id: "px_asthma_silent",
       kind: "急诊红线",
       tier: 2,
-      tag: "哮喘突“沉默肺”",
-      sub: "哮鸣消失却发绀",
+      tag: "哮喘突现“沉默肺”",
+      sub: "哮鸣音突然消失却发绀",
       patientStyle: "urgent",
       opts: [
-        { label: "备插管保通气", tier: "best", roast: "没喘声不是好了是堵死！" },
-        { label: "雾化加用激素", tier: "ok", roast: "极重危象需即备气道" },
-        { label: "好转准其离院", tier: "bad", roast: "把沉默肺当好转要命！" }
+        { label: "准备插管、抢救通气", tier: "best", roast: "没喘声不是好了是堵死！" },
+        { label: "高频雾化加用激素", tier: "ok", roast: "极重危象需即备气道" },
+        { label: "以为好转准其离院", tier: "bad", roast: "把沉默肺当好转要命！" }
       ]
     },
     {
       id: "px_ectopic",
       kind: "急诊红线",
       tier: 2,
-      tag: "停经腹痛晕厥",
-      sub: "面色苍白BP80/50",
+      tag: "停经腹痛伴晕厥",
+      sub: "面色苍白、BP 80/50",
       patientStyle: "urgent",
       note: "育龄期停经伴休克高度怀疑异位妊娠破裂，严禁单纯止痛观察，应抗休克并急查超声配血。",
       opts: [
-        { label: "急查超声抗休克", tier: "best", roast: "抓出宫外孕破裂大出血！" },
-        { label: "急查床旁B超血", tier: "ok", roast: "动作稳！同步快速抗休克" },
-        { label: "先按胃炎输液", tier: "bad", roast: "漏诊异位妊娠直接危命！" }
+        { label: "急查超声、配血抗休克", tier: "best", roast: "抓出宫外孕破裂大出血！" },
+        { label: "急查床旁超声与配血", tier: "ok", roast: "动作稳！同步快速抗休克" },
+        { label: "先按急性胃炎输液", tier: "bad", roast: "漏诊异位妊娠直接危命！" }
       ]
     },
     {
@@ -869,26 +869,26 @@
       id: "px_epiglot",
       kind: "急诊红线",
       tier: 2,
-      tag: "咽痛流涎吼鸣",
-      sub: "急性会厌炎危象",
+      tag: "咽痛流涎伴喉鸣",
+      sub: "高度警惕急性会厌炎",
       patientStyle: "urgent",
       opts: [
-        { label: "护气道忌压舌", tier: "best", roast: "刺激痉挛瞬间窒息封喉！" },
-        { label: "吸氧静滴激素", tier: "ok", roast: "同步备好气管切开包" },
-        { label: "压舌板探查下", tier: "bad", roast: "诱发喉痉挛当场没气！" }
+        { label: "保护气道，严禁用压舌板", tier: "best", roast: "刺激痉挛瞬间窒息封喉！" },
+        { label: "吸氧并静滴大剂量激素", tier: "ok", roast: "同步备好气管切开包" },
+        { label: "拿压舌板压住看清咽喉", tier: "bad", roast: "诱发喉痉挛当场没气！" }
       ]
     },
     {
       id: "px_glaucoma",
       kind: "急诊红线",
       tier: 2,
-      tag: "眼胀头痛狂吐",
-      sub: "角膜雾瞳孔散大",
+      tag: "眼胀头痛伴剧吐",
+      sub: "角膜雾状混浊、瞳孔散大",
       patientStyle: "normal",
       opts: [
-        { label: "降眼压缩瞳", tier: "best", roast: "急闭青光眼别当偏头痛！" },
-        { label: "止吐查头CT", tier: "ok", roast: "摸眼压硬如石头快转眼" },
-        { label: "阿托品散瞳", tier: "bad", roast: "散瞳封死房角直接失明！" }
+        { label: "急诊降眼压、缩瞳会诊", tier: "best", roast: "急闭青光眼别当偏头痛！" },
+        { label: "先止吐并查头颅 CT", tier: "ok", roast: "摸眼压硬如石头快转眼" },
+        { label: "滴阿托品散瞳再检查", tier: "bad", roast: "散瞳封死房角直接失明！" }
       ]
     },
     {
@@ -921,14 +921,14 @@
       id: "px_acei_k",
       kind: "用药避坑",
       tier: 2,
-      tag: "普利加螺内酯",
-      sub: "一天没尿脚发软",
+      tag: "普利类联用螺内酯",
+      sub: "一天少尿、双腿发软无力",
       patientStyle: "iv",
       note: "双重保钾联用伴少尿肌无力高度警惕高钾血症，须停药并急查肾功与血钾。",
       opts: [
-        { label: "停药查血钾", tier: "best", roast: "拦住双重保钾高钾风暴！" },
-        { label: "停药查心电", tier: "ok", roast: "同步急查肾功与血钾" },
-        { label: "明日再复查", tier: "bad", roast: "少尿肌无力拖不得高钾！" }
+        { label: "停药急查血钾与肾功能", tier: "best", roast: "拦住双重保钾高钾风暴！" },
+        { label: "先停药并做心电监护", tier: "ok", roast: "同步急查肾功与血钾" },
+        { label: "叮嘱多喝水明日复查", tier: "bad", roast: "少尿肌无力拖不得高钾！" }
       ]
     },
     {
@@ -948,14 +948,14 @@
       id: "px_blood_reaction",
       kind: "用药避坑",
       tier: 2,
-      tag: "输血寒战高热",
-      sub: "腰背剧痛尿色深",
+      tag: "输血中寒战高热",
+      sub: "腰背剧痛、尿色明显变深",
       patientStyle: "iv",
       note: "疑似急性溶血性输血反应必须第一时间停输、换通路并保留血袋核查。",
       opts: [
-        { label: "停输留血袋查", tier: "best", roast: "急停换管护肾查溶血！" },
-        { label: "停输测生命征", tier: "ok", roast: "对了！别忘了保血袋复核" },
-        { label: "先加激素续输", tier: "bad", roast: "急性溶血继续输极高危！" }
+        { label: "停输换管、留血袋核查", tier: "best", roast: "急停换管护肾查溶血！" },
+        { label: "立即停输测生命体征", tier: "ok", roast: "对了！别忘了保血袋复核" },
+        { label: "先加激素继续慢输完", tier: "bad", roast: "急性溶血继续输极高危！" }
       ]
     },
     {
@@ -976,39 +976,39 @@
       id: "px_rv_mi",
       kind: "急诊红线",
       tier: 3,
-      tag: "下壁心梗低血压",
-      sub: "颈静脉怒张肺清",
+      tag: "下壁心梗伴低血压",
+      sub: "颈静脉怒张、双肺听诊尚清",
       patientStyle: "boss",
       opts: [
-        { label: "禁甘油适量补液", tier: "best", roast: "右室梗死靠前负荷撑压！" },
-        { label: "急查右胸V4R导", tier: "ok", roast: "确诊后坚决避开硝酸酯" },
-        { label: "含甘油扩管降压", tier: "bad", roast: "右室梗死用甘油秒休克！" }
+        { label: "禁用硝酸甘油、适量补液", tier: "best", roast: "右室梗死靠前负荷撑压！" },
+        { label: "急查右胸 V4R 导联", tier: "ok", roast: "确诊后坚决避开硝酸酯" },
+        { label: "含硝酸甘油扩管降压", tier: "bad", roast: "右室梗死用甘油秒休克！" }
       ]
     },
     {
       id: "px_aortic_dis",
       kind: "急诊红线",
       tier: 3,
-      tag: "撕裂背痛双压差",
-      sub: "左臂180右臂138",
+      tag: "撕裂样背痛伴压差",
+      sub: "左臂 180、右臂 138",
       patientStyle: "boss",
       opts: [
-        { label: "控心率降压查CTA", tier: "best", roast: "先β阻滞降剪切防撕爆！" },
-        { label: "严密监护先止痛", tier: "ok", roast: "绝对别急着给抗凝溶栓" },
-        { label: "当心梗直接溶栓", tier: "bad", roast: "主动脉夹层溶栓当场亡！" }
+        { label: "控心率降压并急查 CTA", tier: "best", roast: "先β阻滞降剪切防撕爆！" },
+        { label: "严密监护先镇痛稳住", tier: "ok", roast: "绝对别急着给抗凝溶栓" },
+        { label: "当心梗启动静脉溶栓", tier: "bad", roast: "主动脉夹层溶栓当场亡！" }
       ]
     },
     {
       id: "px_tamponade",
       kind: "急诊红线",
       tier: 3,
-      tag: "Beck三联征休克",
-      sub: "心音遥远颈怒张",
+      tag: "Beck 三联征伴休克",
+      sub: "心音遥远、颈静脉怒张",
       patientStyle: "boss",
       opts: [
-        { label: "急心包穿刺减压", tier: "best", roast: "抽出一管血血压秒回弹！" },
-        { label: "扩容并急召心外", tier: "ok", roast: "过渡期间别用降压利尿" },
-        { label: "猛推利尿卸负荷", tier: "bad", roast: "压塞心室充不起直接停！" }
+        { label: "紧急心包穿刺减压", tier: "best", roast: "抽出一管血血压秒回弹！" },
+        { label: "先扩容并急召心外", tier: "ok", roast: "过渡期间别用降压利尿" },
+        { label: "猛推利尿卸前负荷", tier: "bad", roast: "压塞心室充不起直接停！" }
       ]
     },
     {
@@ -1028,13 +1028,13 @@
       id: "px_tbi_hern",
       kind: "急诊红线",
       tier: 3,
-      tag: "脑外伤瞳孔不等",
-      sub: "左散大对光消失",
+      tag: "脑外伤后瞳孔不等",
+      sub: "左侧瞳孔散大、对光消失",
       patientStyle: "boss",
       opts: [
-        { label: "保气道脱水急减", tier: "best", roast: "小脑幕切迹疝分秒抢命！" },
-        { label: "床头抬高复查CT", tier: "ok", roast: "马上启动降颅压与神外" },
-        { label: "腰穿测脑脊液压", tier: "bad", roast: "高压腰穿直接诱发脑疝！" }
+        { label: "保气道、脱水降颅压急会诊", tier: "best", roast: "小脑幕切迹疝分秒抢命！" },
+        { label: "床头抬高并复查头颅 CT", tier: "ok", roast: "马上启动降颅压与神外" },
+        { label: "腰穿测脑脊液压力", tier: "bad", roast: "高压腰穿直接诱发脑疝！" }
       ]
     },
     {
@@ -1054,13 +1054,13 @@
       id: "px_met_hb",
       kind: "急诊红线",
       tier: 3,
-      tag: "酱油色血口唇紫",
-      sub: "误服工业亚硝盐",
+      tag: "酱油色血、口唇发紫",
+      sub: "误服工业亚硝酸盐",
       patientStyle: "urgent",
       opts: [
-        { label: "亚甲蓝解毒给氧", tier: "best", roast: "高铁血红蛋白精准解毒！" },
-        { label: "急查血气判比例", tier: "ok", roast: "吸氧难升饱和度快备蓝" },
-        { label: "当贫血直接输血", tier: "bad", roast: "耽误解毒缺氧继续加重！" }
+        { label: "给氧并予亚甲蓝解毒", tier: "best", roast: "高铁血红蛋白精准解毒！" },
+        { label: "急查血气分析判比例", tier: "ok", roast: "吸氧难升饱和度快备蓝" },
+        { label: "当普通贫血直接输血", tier: "bad", roast: "耽误解毒缺氧继续加重！" }
       ]
     },
     {
@@ -1081,27 +1081,27 @@
       id: "px_malignant_h",
       kind: "急诊红线",
       tier: 3,
-      tag: "全麻突发42°C",
-      sub: "咬肌强直CO2飙",
+      tag: "全麻中体温骤升 42℃",
+      sub: "咬肌强直、呼气末 CO2 飙升",
       patientStyle: "boss",
       opts: [
-        { label: "停触发上丹曲林", tier: "best", roast: "恶性高热唯一特效神药！" },
-        { label: "冰水降温高通气", tier: "ok", roast: "必须即刻停药并上特效" },
-        { label: "打支退烧针等醒", tier: "bad", roast: "恶性高热死亡率极高啊！" }
+        { label: "停触发药并上丹曲林", tier: "best", roast: "恶性高热唯一特效神药！" },
+        { label: "冰水降温并高通气", tier: "ok", roast: "必须即刻停药并上特效" },
+        { label: "先打退烧针等麻药醒", tier: "bad", roast: "恶性高热死亡率极高啊！" }
       ]
     },
     {
       id: "px_thyroid_st",
       kind: "急诊红线",
       tier: 3,
-      tag: "甲亢危象HR160",
-      sub: "高热谵妄呕吐泻",
+      tag: "甲亢危象、HR 160",
+      sub: "高热谵妄、伴剧烈呕吐腹泻",
       patientStyle: "urgent",
       note: "必须先用硫脲类（首选 PTU）阻断合成，间隔约 1 小时后再给碘剂，并配合 β 阻滞/激素。",
       opts: [
-        { label: "先PTU隔1h给碘", tier: "best", roast: "严格先抑制合成再上碘剂！" },
-        { label: "降温补液稳生命", tier: "ok", roast: "基础稳住，别忘PTU优先" },
-        { label: "单用阿司匹林退", tier: "bad", roast: "置换游离激素火上浇油！" }
+        { label: "先用 PTU，隔 1h 再给碘剂", tier: "best", roast: "严格先抑制合成再上碘剂！" },
+        { label: "先降温补液稳住生命体征", tier: "ok", roast: "基础稳住，别忘PTU优先" },
+        { label: "单用阿司匹林退高烧", tier: "bad", roast: "置换游离激素火上浇油！" }
       ]
     },
     {
@@ -1121,26 +1121,26 @@
       id: "px_hyponat_corr",
       kind: "用药避坑",
       tier: 3,
-      tag: "慢性低钠仅108",
+      tag: "慢性低钠仅 108",
       sub: "嗜睡伴阵发抽搐",
       patientStyle: "iv",
       opts: [
-        { label: "限速升钠防脱髓", tier: "best", roast: "24h不超6-8防脑桥崩！" },
-        { label: "小量高渗盐复查", tier: "ok", roast: "严控速率每2h盯血钠" },
-        { label: "一夜冲回140", tier: "bad", roast: "渗透脱髓鞘永久瘫痪！" }
+        { label: "限速补钠防渗透脱髓鞘", tier: "best", roast: "24h不超6-8防脑桥崩！" },
+        { label: "小量高渗盐并频复查", tier: "ok", roast: "严控速率每2h盯血钠" },
+        { label: "快速补回血钠至 140", tier: "bad", roast: "渗透脱髓鞘永久瘫痪！" }
       ]
     },
     {
       id: "px_dka_k_low",
       kind: "用药避坑",
       tier: 3,
-      tag: "DKA初查K+2.8",
-      sub: "血糖28重度酸中",
+      tag: "DKA 初查血钾 2.8",
+      sub: "血糖 28，重度酸中毒",
       patientStyle: "iv",
       opts: [
-        { label: "先补钾再推胰岛", tier: "best", roast: "低钾推胰岛素直接停跳！" },
-        { label: "补液盯紧心电图", tier: "ok", roast: "钾≥3.3才启动胰岛素" },
-        { label: "立刻大推胰岛素", tier: "bad", roast: "钾骤降诱发致命室颤！" }
+        { label: "先补钾达标再用胰岛素", tier: "best", roast: "低钾推胰岛素直接停跳！" },
+        { label: "补液同时盯紧心电图", tier: "ok", roast: "钾≥3.3才启动胰岛素" },
+        { label: "立刻大剂量静推胰岛素", tier: "bad", roast: "钾骤降诱发致命室颤！" }
       ]
     },
     {
@@ -1160,105 +1160,105 @@
       id: "px_beta_cccb",
       kind: "用药避坑",
       tier: 3,
-      tag: "β阻滞剂过量",
-      sub: "HR32 BP60/30",
+      tag: "β 阻滞剂过量",
+      sub: "HR 32、BP 60/30",
       patientStyle: "urgent",
       note: "严重 β 阻滞剂过量可予胰高血糖素及高剂量胰岛素/葡萄糖疗法，并备起搏。",
       opts: [
-        { label: "胰高糖素配大胰岛", tier: "best", roast: "绕过β受体精准强心救命！" },
-        { label: "补液备临时起搏", tier: "ok", roast: "尽快配合胰高糖素与胰岛素" },
-        { label: "单给降糖升压液", tier: "bad", roast: "错过关键解毒心率掉穿！" }
+        { label: "胰高糖素或高剂量胰岛素", tier: "best", roast: "绕过β受体精准强心救命！" },
+        { label: "补液并备好临时起搏", tier: "ok", roast: "尽快配合胰高糖素与胰岛素" },
+        { label: "只挂普通补液观望心率", tier: "bad", roast: "错过关键解毒心率掉穿！" }
       ]
     },
     {
       id: "px_warfarin_vitk",
       kind: "用药避坑",
       tier: 3,
-      tag: "华法林脑出血",
-      sub: "INR 7.2 偏瘫昏",
+      tag: "华法林相关脑出血",
+      sub: "INR 7.2，突发偏瘫昏迷",
       patientStyle: "boss",
       opts: [
-        { label: "4F-PCC+维K急转", tier: "best", roast: "即刻逆转凝血救命防扩！" },
-        { label: "停药急请神外评", tier: "ok", roast: "PCC比单等维K快数小时" },
-        { label: "口服维K明早看", tier: "bad", roast: "干等12小时血肿爆满颅！" }
+        { label: "急用 4F-PCC 配维 K 逆转", tier: "best", roast: "即刻逆转凝血救命防扩！" },
+        { label: "先停药并急请神外会诊", tier: "ok", roast: "PCC比单等维K快数小时" },
+        { label: "口服维 K 等明早再复查", tier: "bad", roast: "干等12小时血肿爆满颅！" }
       ]
     },
     {
       id: "px_anaph_biphasic",
       kind: "急诊红线",
       tier: 3,
-      tag: "顽固过敏性休克",
-      sub: "首针10分仍低BP",
+      tag: "顽固性过敏性休克",
+      sub: "首针 10 分钟后仍低血压",
       patientStyle: "urgent",
       opts: [
-        { label: "重复肾上腺素滴", tier: "best", roast: "二针+小剂量静滴稳血压！" },
-        { label: "保气道加量补液", tier: "ok", roast: "别忘继续肾上腺素核心" },
-        { label: "改口服激素回家", tier: "bad", roast: "双相发作半夜致命啊！" }
+        { label: "重复肾上腺素并考虑静滴", tier: "best", roast: "二针+小剂量静滴稳血压！" },
+        { label: "保气道同时继续加量补液", tier: "ok", roast: "别忘继续肾上腺素核心" },
+        { label: "改口服激素让其回家观察", tier: "bad", roast: "双相发作半夜致命啊！" }
       ]
     },
     {
       id: "px_sepsis_lac",
       kind: "急诊红线",
       tier: 3,
-      tag: "BP尚可乳酸5.2",
-      sub: "高龄高热意识淡",
+      tag: "血压尚可但乳酸 5.2",
+      sub: "高龄高热、意识淡漠",
       patientStyle: "boss",
       opts: [
-        { label: "按隐匿休克快救", tier: "best", roast: "别被假正常血压骗了！" },
-        { label: "复测乳酸留培养", tier: "ok", roast: "尽快上广谱抗感染液体" },
-        { label: "压正常让回家睡", tier: "bad", roast: "隐匿脓毒症夜里骤崩！" }
+        { label: "按隐匿性休克立即抢救", tier: "best", roast: "别被假正常血压骗了！" },
+        { label: "复测乳酸并先留取血培养", tier: "ok", roast: "尽快上广谱抗感染液体" },
+        { label: "血压正常就让回家休息", tier: "bad", roast: "隐匿脓毒症夜里骤崩！" }
       ]
     },
     {
       id: "px_mass_casualty",
       kind: "医院生态",
       tier: 3,
-      tag: "6伤员同时涌入",
-      sub: "大喊的反而轻伤",
+      tag: "6 名伤员同时涌入",
+      sub: "大声呼痛的反而多是轻伤",
       patientStyle: "urgent",
       opts: [
-        { label: "分诊先救沉默危", tier: "best", roast: "检伤分类救命效率最大！" },
-        { label: "摇主任协同支援", tier: "ok", roast: "喊得响说明气道还通畅" },
-        { label: "谁吵最凶先缝谁", tier: "bad", roast: "漏掉不吭声休克伤员！" }
+        { label: "检伤分类，先救沉默危重", tier: "best", roast: "检伤分类救命效率最大！" },
+        { label: "呼叫主任与兄弟科支援", tier: "ok", roast: "喊得响说明气道还通畅" },
+        { label: "谁喊得最凶先处理谁", tier: "bad", roast: "漏掉不吭声休克伤员！" }
       ]
     },
     {
       id: "px_dementia_dnr",
       kind: "伦理法规",
       tier: 3,
-      tag: "心跳停家属互撕",
-      sub: "生前文书争议中",
+      tag: "心跳骤停、家属争执",
+      sub: "生前预嘱文书存在争议",
       patientStyle: "recorder",
       opts: [
-        { label: "核文书先护生命", tier: "best", roast: "无确切有效拒抢先抢救！" },
-        { label: "同步留痕上报院", tier: "ok", roast: "先别因争吵停下手上按压" },
-        { label: "听门外嗓门大的", tier: "bad", roast: "随意决策涉严重法律险！" }
+        { label: "核查文书期间先持续抢救", tier: "best", roast: "无确切有效拒抢先抢救！" },
+        { label: "同步沟通留痕并上报医院", tier: "ok", roast: "先别因争吵停下手上按压" },
+        { label: "听门外嗓门最大的家属", tier: "bad", roast: "随意决策涉严重法律险！" }
       ]
     },
     {
       id: "px_needle_stick",
       kind: "医院生态",
       tier: 3,
-      tag: "拔针刺伤疑HIV",
-      sub: "手套破渗出鲜血",
+      tag: "拔针刺伤，疑暴露 HIV",
+      sub: "手套破裂渗出鲜血",
       patientStyle: "iv",
       opts: [
-        { label: "挤冲上报评PEP", tier: "best", roast: "黄金2小时阻断越早越稳！" },
-        { label: "查双方传染四项", tier: "ok", roast: "先近心向远心轻挤冲洗" },
-        { label: "贴创可贴熬下班", tier: "bad", roast: "错过最佳阻断后悔莫及！" }
+        { label: "轻挤冲洗上报、评估 PEP", tier: "best", roast: "黄金2小时阻断越早越稳！" },
+        { label: "急查双方传染病四项", tier: "ok", roast: "先近心向远心轻挤冲洗" },
+        { label: "贴创可贴继续熬到下班", tier: "bad", roast: "错过最佳阻断后悔莫及！" }
       ]
     },
     {
       id: "px_subdural_old",
       kind: "急诊红线",
       tier: 3,
-      tag: "老人渐淡漠走歪",
-      sub: "一月前轻微碰头",
+      tag: "老人日渐淡漠、走路偏歪",
+      sub: "一月前曾轻微磕碰到头",
       patientStyle: "boss",
       opts: [
-        { label: "急查CT排硬膜下", tier: "best", roast: "慢性硬膜下血肿经典陷阱！" },
-        { label: "查血糖钠排代谢", tier: "ok", roast: "有外伤史务必扫头CT" },
-        { label: "当痴呆随他多睡", tier: "bad", roast: "颅压渐增延误钻孔引流！" }
+        { label: "急查头 CT 排硬膜下血肿", tier: "best", roast: "慢性硬膜下血肿经典陷阱！" },
+        { label: "查血糖血钠排查代谢原因", tier: "ok", roast: "有外伤史务必扫头CT" },
+        { label: "当老年痴呆让其回家多睡", tier: "bad", roast: "颅压渐增延误钻孔引流！" }
       ]
     }
   ];
@@ -1342,7 +1342,7 @@
     clinic: { id: "clinic", name: "接诊", short: "接诊", desc: "治好 1 位患者至康复 100", icon: "clinic", badge: "常规" },
     emergency: { id: "emergency", name: "急诊抢救", short: "急诊", desc: "硬核临床题 · 赏金 +20 金币", icon: "urgent", badge: "硬核" },
     challenge13: { id: "challenge13", name: "星级挑战", short: "星挑", desc: "自选 ★1 / ★2 / ★3 风险与赏金", icon: "star", badge: "自选" },
-    challenge23: { id: "challenge23", name: "星级挑战", short: "星挑", desc: "自选 ★2 / ★3 高阶挑战", icon: "star", badge: "高危" },
+    challenge23: { id: "challenge23", name: "星级挑战", short: "星挑", desc: "自选 ★1 / ★2 / ★3 风险与赏金", icon: "star", badge: "自选" },
     augment: { id: "augment", name: "能力强化", short: "强化", desc: "同品阶 3 选 1 · 激活流派羁绊", icon: "zap", badge: "构筑" },
     shop: { id: "shop", name: "商店", short: "商店", desc: "买道具、刷新或回复心态补给", icon: "coin", badge: "补给" },
     lounge: { id: "lounge", name: "茶水休整", short: "休整", desc: "二选一：回复 +35 心态 或 强化 1 次", icon: "drop", badge: "休整" },
@@ -1433,22 +1433,22 @@
     type: "easter",
     name: "星屑拿铁",
     price: 0,
-    short: "免费 +20 心态 · 彩蛋",
+    short: "回复 +20 心态",
     icon: "star_latte"
   };
 
   const HAKIMI_LINES = [
     "联合值班的哈基米递来星屑拿铁！",
-    "慢慢选，没有催命倒计时~",
+    "慢慢选，按节奏来~",
     "护士打针好准，康复条一路变绿！",
-    "商店偶尔会刷出免费星屑拿铁哦！",
+    "小卖部偶尔会刷出限定特饮哦！",
     "心态偏低啦，快去喝杯冰美式歇歇！"
   ];
   const HAKIMI_MOOD_LINES = {
-    idle: ["慢慢看，不限时哦~", "点下方星标可问我锦囊！", "商店有概率偶遇星屑拿铁~"],
+    idle: ["慢慢看，稳住节奏~", "点下方星标可问我锦囊！", "小卖部偶尔有限定特饮~"],
     cheer: ["连击太稳啦！继续冲！", "康复条蹭蹭往上涨！", "主任都在旁边夸你呢！"],
     lowHp: ["心态有点低，先稳住！", "快用冰美式或找茶水间！", "别慌，我帮你看着呢！"],
-    shop: ["联合值班的哈基米递来星屑拿铁！"],
+    shop: ["惊喜！哈基米悄悄塞给你一杯星屑拿铁！"],
     hint: ["推荐星标已经点亮啦！", "星眸锁定最优方案！"]
   };
 
