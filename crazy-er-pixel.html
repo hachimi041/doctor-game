@@ -192,11 +192,19 @@
       border-top: 2px solid var(--ink);
     }
 
-    /* Doctor + Desk */
+    /* Doctor + Hakimi Easter Egg + Desk */
     .px-doctor-slot {
-      position: absolute; left: 10px; bottom: 16px; width: 64px; height: 72px; z-index: 5;
+      position: absolute; left: 8px; bottom: 16px; width: 62px; height: 70px; z-index: 5;
       transition: transform 0.1s steps(2);
     }
+    .px-hakimi-slot {
+      position: absolute; left: 96px; bottom: 60px; width: 42px; height: 48px; z-index: 5;
+      cursor: pointer;
+    }
+    .px-hakimi-slot.cheer { animation: pxHakimiHop 0.56s steps(2) infinite alternate; }
+    .px-hakimi-slot.panic { animation: pxHakimiShiver 0.36s steps(2) infinite; }
+    @keyframes pxHakimiHop { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+    @keyframes pxHakimiShiver { 0%,100% { transform: translateX(0); } 50% { transform: translateX(2px); } }
     .px-doctor-slot.fever {
       outline: 2px solid var(--amber);
       outline-offset: 2px;
@@ -397,6 +405,9 @@
       box-shadow: 3px 3px 0 rgba(29,36,34,0.16);
     }
     .px-shop-card.bought { opacity: 0.5; }
+    .px-shop-card.easter { background: #f3f0fc; border-color: #6c76d9; }
+    .px-shop-type.easter { background: #e6e0fa; color: #463a8e; border-color: #463a8e; }
+    .px-buy-btn.free { background: #6c76d9; box-shadow: 0 3px 0 #3f4694; }
     .px-shop-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .px-shop-ico {
       width: 36px; height: 36px; border: 2px solid var(--ink); border-radius: 0; background: var(--paper);
@@ -440,38 +451,40 @@
       padding: 6px 8px; font-size: 11.5px; line-height: 1.45;
     }
 
-    /* Home hero & 5-ending collector strip */
+    /* Home hero & 6-ending collector strip */
     .px-home-hero {
       border: 2px solid var(--ink); border-radius: 0; background: var(--wall);
-      padding: 10px 12px; margin: 6px 0 10px; position: relative;
-      display: flex; align-items: flex-end; justify-content: center; gap: 8px; height: 112px;
+      padding: 8px 10px; margin: 4px 0 8px; position: relative;
+      display: flex; align-items: flex-end; justify-content: center; gap: 6px; height: 92px;
       background-image: linear-gradient(to bottom, #e6ece8 0 68%, #c0d2ca 68% 74%, #e6e3d9 74% 100%);
     }
     .px-ending-strip {
       background: var(--bg); border: 2px solid var(--ink); border-radius: 0;
-      padding: 8px 9px; margin-bottom: 12px;
+      padding: 7px 8px; margin-bottom: 9px;
     }
     .px-ending-head {
       display: flex; justify-content: space-between; align-items: center;
-      font-size: 11.5px; font-weight: 700; letter-spacing: 0.3px; margin-bottom: 7px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.3px; margin-bottom: 6px;
       font-variant-numeric: tabular-nums;
     }
     .px-ending-grid {
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
     }
     .px-ending-badge {
       border: 2px solid #aab3ae; border-radius: 0; background: #edeae1; color: var(--muted);
-      padding: 6px 2px; text-align: center; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; gap: 2px;
-      font-size: 10px; font-weight: 700; letter-spacing: 0.3px; line-height: 1.2;
+      padding: 4px 4px; text-align: center; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.3px; line-height: 1.2;
+      white-space: nowrap;
     }
-    .px-ending-badge .g { font-size: 14px; line-height: 1.1; }
+    .px-ending-badge .g { font-size: 12px; line-height: 1; }
     .px-ending-badge.unlocked {
       border-color: var(--ink); background: var(--er-soft); color: var(--er);
       box-shadow: 2px 2px 0 rgba(29,36,34,0.2);
     }
     .px-ending-badge.unlocked.rar-perfect { background: var(--amber-soft); color: #7a4b00; border-color: var(--amber-dark); }
     .px-ending-badge.unlocked.rar-easter { background: var(--blue-soft); color: var(--blue); border-color: var(--blue); }
+    .px-ending-badge.unlocked.rar-partner { background: #f3f0fc; color: #463a8e; border-color: #6c76d9; }
     .px-ending-badge.unlocked.rar-fail { background: var(--red-soft); color: var(--red); border-color: var(--red); }
 
     /* Non-occluding toast in top bar gap */
@@ -519,25 +532,19 @@
       </div>
     </div>
     <div id="view" style="flex:1;display:flex;flex-direction:column;min-height:0;"></div>
-    <div class="px-foot">原创像素绘制 · 娱乐简化机制，仅供参考，不构成正式医疗建议</div>
+    <div class="px-foot">原创像素绘制 · 角色参考：ZipZipPipe（非盈利像素二创纪念，侵权联系删除） · 娱乐简化机制，仅供参考，不构成正式医疗建议</div>
   </main>
 
   <div id="modal-root"></div>
 
-  <script src="crazy-er-pixel-data.js?v=1.0.0"></script>
+  <script src="crazy-er-pixel-data.js?v=1.1.0"></script>
   <script src="er-poster.js?v=1.1.0"></script>
   <script>
     (function () {
       const DATA = window.CRAZY_ER_PIXEL_DATA;
       const SAVE_KEY = "crazy_er_pixel_save_v1";
       const PENTA = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
-      const ENDINGS = [
-        { id: "director_happy", glyph: "★", short: "主任", name: "主任医师·幸福人生", badge: "完美", rar: "perfect", note: "0 拍桌硬核通关，未甩锅 Boss，全科起立鼓掌！", hint: "0 拍桌且未甩锅 Boss 通关" },
-        { id: "vice_director", glyph: "◆", short: "副主", name: "副主任医师", badge: "优秀", rar: "good", note: "通关且拍桌 ≤ 2 次，稳住全场堪称科室脊梁。", hint: "通关且拍桌 ≤ 2 次" },
-        { id: "buck_passer", glyph: "⇄", short: "甩锅", name: "甩锅艺术大师", badge: "彩蛋", rar: "easter", note: "对最终 Boss 甩锅总住院通关，职场太极宗师！", hint: "隐藏：对 Boss 用甩锅总住院通关" },
-        { id: "barely_off", glyph: "○", short: "打卡", name: "带伤打卡下班", badge: "普通", rar: "normal", note: "虽然桌裂了几道缝，但好歹活着打完下班卡！", hint: "通关但拍桌 ≥ 3 次" },
-        { id: "license_revoked", glyph: "×", short: "吊销", name: "执业证吊销，从头再来", badge: "重开", rar: "fail", note: "理智蒸发，诊桌碎成木屑，速去喝杯冰美式再来。", hint: "理智归零阵亡" }
-      ];
+      const ENDINGS = DATA.ENDINGS;
       const ENDING_MAP = Object.fromEntries(ENDINGS.map(e => [e.id, e]));
 
       function esc(s) {
@@ -722,7 +729,67 @@
         </svg>`;
       }
 
+      /* Original mini-pixel Hakimi (Gemini-chan) tribute — ZipZipPipe ref, zero raster embed */
+      function hakimiPixelSvg(mood = "idle") {
+        const isCheer = mood === "cheer";
+        const isPanic = mood === "panic";
+        const extraFx = isCheer
+          ? `<rect x="0" y="1" width="1" height="1" fill="#f2c14e"/><rect x="1" y="0" width="1" height="3" fill="#f2c14e"/><rect x="2" y="1" width="1" height="1" fill="#f2c14e"/><rect x="14" y="0" width="1" height="1" fill="#67c7e8"/><rect x="15" y="1" width="1" height="1" fill="#67c7e8"/>`
+          : isPanic
+            ? `<rect x="14" y="5" width="1" height="2" fill="#3a86a8"/><rect x="14" y="8" width="1" height="1" fill="#3a86a8"/>`
+            : "";
+        return `<svg class="px" viewBox="0 0 16 18" width="100%" height="100%" aria-hidden="true">
+          ${extraFx}
+          <!-- Cat ears (purple-blue outer + pink inner) -->
+          <rect x="2" y="0" width="2" height="3" fill="#6c76d9"/>
+          <rect x="3" y="1" width="1" height="2" fill="#f2b8d8"/>
+          <rect x="12" y="0" width="2" height="3" fill="#6c76d9"/>
+          <rect x="12" y="1" width="1" height="2" fill="#f2b8d8"/>
+          <!-- Gradient purple-blue hair crown & flowing locks -->
+          <rect x="3" y="2" width="10" height="3" fill="#6c76d9"/>
+          <rect x="2" y="4" width="2" height="5" fill="#6c76d9"/>
+          <rect x="12" y="4" width="2" height="5" fill="#a37ae8"/>
+          <rect x="2" y="9" width="2" height="4" fill="#a37ae8"/>
+          <rect x="12" y="9" width="2" height="4" fill="#c882e8"/>
+          <rect x="1" y="12" width="2" height="2" fill="#c882e8"/>
+          <!-- Four-point star hair accessory (right temple) -->
+          <rect x="11" y="2" width="1" height="3" fill="#f2c14e"/>
+          <rect x="10" y="3" width="3" height="1" fill="#67c7e8"/>
+          <rect x="11" y="3" width="1" height="1" fill="#ffffff"/>
+          <!-- Face + heterochromia eyes (rose #e0487a / amber #f2c14e) -->
+          <rect x="4" y="4" width="8" height="5" fill="#f7e7cf"/>
+          <rect x="4" y="4" width="8" height="1" fill="#a37ae8"/>
+          <rect x="5" y="5" width="1" height="1" fill="#1d2422"/>
+          <rect x="10" y="5" width="1" height="1" fill="#1d2422"/>
+          <rect x="5" y="6" width="1" height="1" fill="#e0487a"/>
+          <rect x="10" y="6" width="1" height="1" fill="#f2c14e"/>
+          ${isCheer
+            ? '<rect x="7" y="7" width="2" height="1" fill="#e0487a"/>'
+            : isPanic
+              ? '<rect x="7" y="7" width="2" height="1" fill="#1d2422"/><rect x="7" y="8" width="1" height="1" fill="#1d2422"/>'
+              : '<rect x="7" y="7" width="2" height="1" fill="#b86b77"/>'}
+          <!-- Navy & white-trim dress + purple accent + chest star -->
+          <rect x="4" y="9" width="8" height="6" fill="#28305a"/>
+          <rect x="4" y="9" width="8" height="1" fill="#fbfaf4"/>
+          <rect x="5" y="13" width="6" height="1" fill="#fbfaf4"/>
+          <rect x="7" y="10" width="2" height="2" fill="#a37ae8"/>
+          <rect x="7" y="11" width="1" height="1" fill="#67c7e8"/>
+          <rect x="3" y="10" width="1" height="3" fill="#fbfaf4"/>
+          <rect x="12" y="10" width="1" height="3" fill="#fbfaf4"/>
+          <!-- Boots -->
+          <rect x="5" y="15" width="2" height="3" fill="#28305a"/>
+          <rect x="9" y="15" width="2" height="3" fill="#28305a"/>
+          <rect x="5" y="15" width="2" height="1" fill="#fbfaf4"/>
+          <rect x="9" y="15" width="2" height="1" fill="#fbfaf4"/>
+          <!-- Fluffy purple-pink tail -->
+          <rect x="13" y="12" width="2" height="2" fill="#6c76d9"/>
+          <rect x="14" y="10" width="2" height="3" fill="#a37ae8"/>
+          <rect x="14" y="9" width="1" height="2" fill="#c882e8"/>
+        </svg>`;
+      }
+
       const ITEM_SVGS = {
+        star_latte: '<rect x="4" y="4" width="5" height="6" fill="#6c76d9"/><rect x="3" y="3" width="7" height="2" fill="#fbfaf4"/><rect x="6" y="0" width="1" height="3" fill="#f2c14e"/><rect x="5" y="1" width="3" height="1" fill="#67c7e8"/><rect x="5" y="6" width="3" height="2" fill="#c882e8"/>',
         coffee: '<rect x="3" y="3" width="6" height="7" fill="#b86a1f"/><rect x="2" y="2" width="8" height="2" fill="#1d2422"/><rect x="5" y="0" width="2" height="2" fill="#0f4c43"/><rect x="4" y="5" width="4" height="3" fill="#fbfaf4"/><rect x="5" y="6" width="2" height="1" fill="#c93b2b"/>',
         chief: '<rect x="3" y="1" width="6" height="3" fill="#7c8784"/><rect x="3" y="4" width="6" height="3" fill="#f7e7cf"/><rect x="3" y="5" width="2" height="1" fill="#1d2422"/><rect x="7" y="5" width="2" height="1" fill="#1d2422"/><rect x="2" y="7" width="8" height="4" fill="#d99518"/>',
         skip: '<rect x="1" y="5" width="7" height="2" fill="#1d2422"/><rect x="6" y="3" width="2" height="6" fill="#0f4c43"/><rect x="8" y="4" width="2" height="4" fill="#0f4c43"/>',
@@ -777,32 +844,29 @@
         }).join("");
 
         $view.innerHTML = `
-          <section class="px-panel">
+          <section class="px-panel" style="padding:10px 12px;">
             <div style="font-size:11px;font-weight:700;color:var(--er);letter-spacing:0.6px;">原创像素 · 排队肉鸽版</div>
-            <h1 style="margin:4px 0 4px;font-size:25px;font-weight:700;letter-spacing:0.3px;color:var(--ink);">疯狂急诊室</h1>
-            <p style="margin:0 0 8px;font-size:12.5px;color:var(--muted);font-weight:700;">3 波 21 位患者 · 3 选 1 速判 · 小卖部买道具</p>
+            <h1 style="margin:2px 0 2px;font-size:24px;font-weight:700;letter-spacing:0.3px;color:var(--ink);">疯狂急诊室</h1>
+            <p style="margin:0 0 6px;font-size:12px;color:var(--muted);font-weight:700;">3 波 21 位患者 · 3 选 1 速判 · 小卖部买道具</p>
             <div class="px-home-hero">
-              <div style="width:52px;height:60px;">${doctorSvg(false)}</div>
-              <div style="width:76px;height:50px;">${deskSvg()}</div>
-              <div style="width:46px;height:54px;">${patientSvg("urgent", 0)}</div>
-              <div style="width:44px;height:52px;">${patientSvg("iv", 1)}</div>
-              <div style="width:46px;height:54px;">${patientSvg("recorder", 2)}</div>
+              <div style="width:42px;height:48px;">${hakimiPixelSvg("idle")}</div>
+              <div style="width:48px;height:56px;">${doctorSvg(false)}</div>
+              <div style="width:68px;height:44px;">${deskSvg()}</div>
+              <div style="width:42px;height:48px;">${patientSvg("urgent", 0)}</div>
+              <div style="width:40px;height:46px;">${patientSvg("iv", 1)}</div>
             </div>
-            <div class="px-summary-grid" style="margin-bottom:10px;">
-              <div class="px-sum-box"><div class="px-sum-v">${save.bestScore}</div><div class="px-sum-k">最高分</div></div>
-              <div class="px-sum-box"><div class="px-sum-v">×${save.bestCombo}</div><div class="px-sum-k">最高连击</div></div>
-              <div class="px-sum-box"><div class="px-sum-v">${save.clears}</div><div class="px-sum-k">通关次数</div></div>
+            <div class="px-summary-grid" style="margin:0 0 8px;">
+              <div class="px-sum-box" style="padding:6px 4px;"><div class="px-sum-v">${save.bestScore}</div><div class="px-sum-k">最高分</div></div>
+              <div class="px-sum-box" style="padding:6px 4px;"><div class="px-sum-v">×${save.bestCombo}</div><div class="px-sum-k">最高连击</div></div>
+              <div class="px-sum-box" style="padding:6px 4px;"><div class="px-sum-v">${save.clears}</div><div class="px-sum-k">通关次数</div></div>
             </div>
-            <div style="font-size:12px;line-height:1.55;color:var(--muted);background:var(--bg);border:2px solid var(--ink);padding:8px 10px;margin-bottom:10px;">
-              <strong>极简规则：</strong>按键 <code>1/2/3</code> 或直接点选。<br>
-              • 最优解：患者开心跳两下离开 + 绩效 <code>¥</code><br>
-              • 次选解：头顶 <code>...</code> 慢走离开（不断诊）<br>
-              • 大雷/超时：<strong>冲上来拍桌扣理智！</strong>
+            <div style="font-size:11.5px;line-height:1.5;color:var(--muted);background:var(--bg);border:2px solid var(--ink);padding:7px 9px;margin-bottom:8px;">
+              <strong>极简规则：</strong>按键 <code>1/2/3</code> 或点选。最优解跳两下离开 + 绩效；次选慢走不断诊；大雷/超时拍桌扣理智！
             </div>
             <div class="px-ending-strip">
               <div class="px-ending-head">
-                <span>5 结局图鉴</span>
-                <span style="color:var(--er);">已解锁 ${unlockedCount}/5</span>
+                <span>6 结局图鉴</span>
+                <span style="color:var(--er);">已解锁 ${unlockedCount}/${ENDINGS.length}</span>
               </div>
               <div class="px-ending-grid">${endingBadgesHtml}</div>
             </div>
@@ -847,6 +911,9 @@
           passives: { defib: 0, law: 0, slow: 0, coin: 0 },
           recShield: 0,
           bossSkipped: false,
+          hakimiLatteOffered: false,
+          metHakimi: false,
+          hakimiLineIdx: 0,
           paused: false,
           locked: false,
           curCard: null,
@@ -987,6 +1054,7 @@
             </div>
             <div class="px-floor"></div>
             <div class="px-chief-ghost">${chiefGhostSvg()}</div>
+            <div class="px-hakimi-slot ${isLowHp ? "panic" : (isFever ? "cheer" : "idle")}" id="px-hakimi" title="联合值班 · 哈基米">${hakimiPixelSvg(isLowHp ? "panic" : (isFever ? "cheer" : "idle"))}</div>
             <div class="px-doctor-slot ${isFever ? "fever" : ""}">${doctorSvg(isLowHp)}</div>
             <div class="px-desk-slot" id="px-desk">${deskSvg()}</div>
             <div class="px-queue">${queueHtml}</div>
@@ -1012,6 +1080,16 @@
         $view.querySelectorAll(".px-item-slot.filled").forEach(btn => {
           btn.onclick = () => useActiveItem(Number(btn.dataset.slot));
         });
+        const hk = document.getElementById("px-hakimi");
+        if (hk) {
+          hk.onclick = () => {
+            sfx("tap");
+            const lines = DATA.HAKIMI_LINES || ["联合值班中！"];
+            const line = lines[run.hakimiLineIdx % lines.length];
+            run.hakimiLineIdx++;
+            toast(line);
+          };
+        }
       }
 
       function useActiveItem(slotIdx) {
@@ -1201,8 +1279,13 @@
         const actives = shuffle(DATA.SHOP_ITEMS.filter(x => x.type === "active"));
         const passives = shuffle(DATA.SHOP_ITEMS.filter(x => x.type === "passive"));
         // Always mix active + passive (1-2 active + 1-2 passive = 3 total)
-        const pickList = [actives[0], passives[0], shuffle([...actives.slice(1), ...passives.slice(1)])[0]];
-        run.shopItems = shuffle(pickList);
+        const pickList = shuffle([actives[0], passives[0], shuffle([...actives.slice(1), ...passives.slice(1)])[0]]);
+        // ~30% chance to swap 1 shelf slot with ¥0 Star Latte easter egg (max once per run)
+        if (DATA.HAKIMI_LATTE && !run.hakimiLatteOffered && Math.random() < 0.30) {
+          pickList[0] = DATA.HAKIMI_LATTE;
+          run.hakimiLatteOffered = true;
+        }
+        run.shopItems = pickList;
         run.shopBought = {};
       }
 
@@ -1220,17 +1303,19 @@
         const nextW = DATA.WAVES[run.waveIdx + 1];
         const cardsHtml = run.shopItems.map((it, i) => {
           const bought = Boolean(run.shopBought[i]);
-          const cantAfford = run.coins < it.price;
+          const isEaster = it.type === "easter";
+          const cantAfford = !isEaster && run.coins < it.price;
+          const typeLbl = isEaster ? "彩蛋" : (it.type === "active" ? "主动" : "被动");
           return `
-            <div class="px-shop-card ${bought ? "bought" : ""}">
+            <div class="px-shop-card ${bought ? "bought" : ""} ${isEaster ? "easter" : ""}">
               <div class="px-shop-left">
-                <div class="px-shop-ico">${itemSvg(it.icon)}</div>
+                <div class="px-shop-ico">${isEaster ? hakimiPixelSvg("cheer") : itemSvg(it.icon)}</div>
                 <div>
-                  <div class="px-shop-name">${esc(it.name)} <span class="px-shop-type ${it.type === "passive" ? "passive" : ""}">${it.type === "active" ? "主动" : "被动"}</span></div>
+                  <div class="px-shop-name">${esc(it.name)} <span class="px-shop-type ${isEaster ? "easter" : (it.type === "passive" ? "passive" : "")}">${typeLbl}</span></div>
                   <div class="px-shop-desc">${esc(it.short)}</div>
                 </div>
               </div>
-              <button class="px-buy-btn" data-si="${i}" type="button" ${bought || cantAfford ? "disabled" : ""}>${bought ? "已购" : `¥${it.price}`}</button>
+              <button class="px-buy-btn ${isEaster ? "free" : ""}" data-si="${i}" type="button" ${bought || cantAfford ? "disabled" : ""}>${bought ? (isEaster ? "已领" : "已购") : (isEaster ? "¥0 领取" : `¥${it.price}`)}</button>
             </div>`;
         }).join("");
 
@@ -1251,7 +1336,18 @@
           btn.onclick = () => {
             const idx = Number(btn.dataset.si);
             const it = run.shopItems[idx];
-            if (!it || run.shopBought[idx] || run.coins < it.price) return;
+            if (!it || run.shopBought[idx]) return;
+            if (it.type === "easter") {
+              run.shopBought[idx] = true;
+              run.hp = Math.min(run.maxHp, run.hp + 20);
+              run.metHakimi = true;
+              sfx("active");
+              const lines = DATA.HAKIMI_LINES || ["哈基米递来星屑拿铁！"];
+              toast(lines[0]);
+              renderShop();
+              return;
+            }
+            if (run.coins < it.price) return;
             if (it.type === "active" && run.actives.length >= 2) {
               toast("主动槽已满(上限2)");
               return;
@@ -1299,12 +1395,19 @@
           earnedCoins: run.earnedCoins,
           waveStats: [...run.waveStats],
           slams: [...run.slams],
-          bossSkipped: Boolean(run.bossSkipped)
+          bossSkipped: Boolean(run.bossSkipped),
+          metHakimi: Boolean(run.metHakimi)
         };
-        const endingId = resolveEnding(cleared, snap.slams.length, snap.bossSkipped);
+        const perfEndingId = resolveEnding(cleared, snap.slams.length, snap.bossSkipped);
+        const gotPartner = Boolean(cleared && snap.metHakimi);
+        const isNewPartner = gotPartner && !save.endings.best_partner;
+        const isNewPerf = !save.endings[perfEndingId];
+        save.endings[perfEndingId] = true;
+        if (gotPartner) save.endings.best_partner = true;
+
+        const endingId = gotPartner ? "best_partner" : perfEndingId;
         const ending = ENDING_MAP[endingId];
-        const isNewEnding = !save.endings[endingId];
-        save.endings[endingId] = true;
+        const isNewEnding = gotPartner ? isNewPartner : isNewPerf;
 
         if (snap.score > save.bestScore) save.bestScore = snap.score;
         if (snap.maxCombo > save.bestCombo) save.bestCombo = snap.maxCombo;
@@ -1331,9 +1434,9 @@
         const unlockedCount = ENDINGS.filter(e => save.endings[e.id]).length;
         $view.innerHTML = `
           <section class="px-panel" style="text-align:center;">
-            <div style="font-size:11.5px;font-weight:700;letter-spacing:0.3px;color:${cleared ? "var(--er)" : "var(--red)"};">${isNewEnding ? `★ 新解锁结局（${unlockedCount}/5）` : `本局达成结局（已解锁 ${unlockedCount}/5）`}</div>
+            <div style="font-size:11.5px;font-weight:700;letter-spacing:0.3px;color:${cleared ? "var(--er)" : "var(--red)"};">${isNewEnding ? `★ 新解锁结局（${unlockedCount}/${ENDINGS.length}）` : `本局达成结局（已解锁 ${unlockedCount}/${ENDINGS.length}）`}</div>
             <div style="font-size:36px;font-weight:700;margin:4px 0;font-variant-numeric:tabular-nums;">${snap.score}</div>
-            <div style="display:inline-block;background:${cleared ? "var(--amber-soft)" : "var(--red-soft)"};border:2px solid var(--ink);padding:4px 12px;font-size:14px;font-weight:700;letter-spacing:0.3px;margin:0 auto 5px;">${esc(ending.name)}</div>
+            <div style="display:inline-block;background:${ending.rar === "partner" ? "#f3f0fc" : (cleared ? "var(--amber-soft)" : "var(--red-soft)")};border:2px solid ${ending.rar === "partner" ? "#6c76d9" : "var(--ink)"};padding:4px 12px;font-size:14px;font-weight:700;letter-spacing:0.3px;margin:0 auto 5px;">${esc(ending.name)}</div>
             <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;line-height:1.45;">${esc(ending.note)}</div>
             <div class="px-summary-grid">
               <div class="px-sum-box"><div class="px-sum-v">${snap.waveStats.join("/")}</div><div class="px-sum-k">3波稳接</div></div>

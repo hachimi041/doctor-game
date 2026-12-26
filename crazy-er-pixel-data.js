@@ -1,8 +1,9 @@
 /* =========================================================
- * 「疯狂急诊室 · 排队肉鸽版」原创像素数据层 (v1.0.0)
+ * 「疯狂急诊室 · 排队肉鸽版」原创像素数据层 (v1.1.0)
  * - 文案集中存放，便于后续按需扩展
  * - 30 张极简 3 选 1 卡片（确保 3 波 21 位患者零重复，含 Boss）
- * - 约束：原创内容 · 娱乐简化机制，仅供参考，不构成正式医疗建议
+ * - 新增像素哈基米彩蛋道具、互动文案与 6 结局配置
+ * - 约束：原创内容 · 角色参考：ZipZipPipe（非盈利像素二创纪念，侵权联系删除）
  * ========================================================= */
 (function () {
   const CARDS = [
@@ -402,10 +403,38 @@
     { minScore: 0, name: "值班桌受害者", note: "桌子差点被拍裂，再来一把！" }
   ];
 
+  const HAKIMI_LATTE = {
+    id: "hakimi_latte",
+    type: "easter",
+    name: "四角星拿铁",
+    price: 0,
+    short: "免费理智+20 解锁彩蛋",
+    icon: "star_latte"
+  };
+
+  const HAKIMI_LINES = [
+    "联合值班的哈基米递来星屑拿铁！",
+    "异色瞳已锁定：别慌，稳住节奏！",
+    "连击冲呀，主任都在旁边偷学了。",
+    "理智见底啦？快喝口星屑拿铁回血！"
+  ];
+
+  const ENDINGS = [
+    { id: "director_happy", glyph: "★", short: "主任医师", name: "主任医师·幸福人生", badge: "完美", rar: "perfect", note: "0 拍桌硬核通关，未甩锅 Boss，全科起立鼓掌！", hint: "0 拍桌且未甩锅 Boss 通关" },
+    { id: "vice_director", glyph: "◆", short: "副主任", name: "副主任医师", badge: "优秀", rar: "good", note: "通关且拍桌 ≤ 2 次，稳住全场堪称科室脊梁。", hint: "通关且拍桌 ≤ 2 次" },
+    { id: "buck_passer", glyph: "⇄", short: "甩锅大师", name: "甩锅艺术大师", badge: "彩蛋", rar: "easter", note: "对最终 Boss 甩锅总住院通关，职场太极宗师！", hint: "隐藏：对 Boss 用甩锅总住院通关" },
+    { id: "best_partner", glyph: "✦", short: "最佳搭档", name: "最佳搭档·联合值班", badge: "隐藏", rar: "partner", note: "偶遇哈基米收下四角星拿铁并成功通关！", hint: "隐藏：小卖部遇四角星拿铁并通关" },
+    { id: "barely_off", glyph: "○", short: "打卡下班", name: "带伤打卡下班", badge: "普通", rar: "normal", note: "虽然桌裂了几道缝，但好歹活着打完下班卡！", hint: "通关但拍桌 ≥ 3 次" },
+    { id: "license_revoked", glyph: "×", short: "证被吊销", name: "执业证吊销，从头再来", badge: "重开", rar: "fail", note: "理智蒸发，诊桌碎成木屑，速去喝杯冰美式再来。", hint: "理智归零阵亡" }
+  ];
+
   window.CRAZY_ER_PIXEL_DATA = {
     CARDS,
     WAVES,
     SHOP_ITEMS,
+    HAKIMI_LATTE,
+    HAKIMI_LINES,
+    ENDINGS,
     TITLES,
     REFRESH_COST: 10
   };
