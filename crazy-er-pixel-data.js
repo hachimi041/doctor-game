@@ -1,8 +1,8 @@
 /* =========================================================
- * 「疯狂急诊室 · 像素回合制肉鸽」原创数据层 (v2.4.0)
- * - 统一「康复进度」治疗模型（普通 100 / Boss 200·240·260）+ 题池 tier 1/2 分级
- * - 3 难度 + 6 节点 + 14 银/金/彩能力卡 + 6 节点永久「哈基米策略树」
- * - 像素哈基米彩蛋道具、情境互动文案与 6 结局配置
+ * 「疯狂急诊室 · 像素回合制肉鸽」原创数据层 (v2.5.0)
+ * - 48 张 3 选 1 卡片（每卡 1 best / 1 ok / 1 bad，含 tier 1/2 分级）
+ * - 3 大流派羁绊（抢救 / 法理 / 运营）+ 同稀有度能力卡（每卡专精 1 效果）
+ * - 阶梯定价 6 节点策略树 + 专属配色 Boss + 紧缩星币经济
  * - 约束：原创内容 · 角色参考：ZipZipPipe（非盈利像素二创纪念，侵权联系删除）
  * ========================================================= */
 (function () {
@@ -406,6 +406,241 @@
         { label: "请护士再核", tier: "ok", roast: "务必本人回读别漏接" },
         { label: "嗯嗯继续睡", tier: "bad", roast: "漏接危急值直接严惩" }
       ]
+    },
+    /* ---------- V2.5 新增 18 张新鲜卡（扩至 48 张） ---------- */
+    {
+      id: "px_mi",
+      kind: "急诊红线",
+      tier: 2,
+      tag: "胸痛压榨感",
+      sub: "ST段弓背抬高",
+      patientStyle: "urgent",
+      opts: [
+        { label: "嚼服双抗呼救", tier: "best", roast: "阿司匹林启动绿色通道！" },
+        { label: "先含硝酸甘油", tier: "ok", roast: "要排查右室梗死与低血压" },
+        { label: "当胃炎开达喜", tier: "bad", roast: "急性心梗漏诊要命啊！" }
+      ]
+    },
+    {
+      id: "px_pe",
+      kind: "急诊红线",
+      tier: 2,
+      tag: "术后突憋气",
+      sub: "D-二聚体飙高",
+      patientStyle: "urgent",
+      opts: [
+        { label: "急查CTPA评估", tier: "best", roast: "精准排查肺栓塞救大命！" },
+        { label: "先吸氧查血气", tier: "ok", roast: "氧合稳住别漏掉抗凝排查" },
+        { label: "拍拍背喝热水", tier: "bad", roast: "肺栓塞当岔气太危险！" }
+      ]
+    },
+    {
+      id: "px_co",
+      kind: "急诊红线",
+      tier: 2,
+      tag: "冬季多人昏迷",
+      sub: "碳炉封闭取暖",
+      patientStyle: "iv",
+      opts: [
+        { label: "通风高流量吸氧", tier: "best", roast: "先脱离环境并准备高压氧！" },
+        { label: "开窗叫急救车", tier: "ok", roast: "记得自身防护别一起晕倒" },
+        { label: "泼冷水拍醒来", tier: "bad", roast: "一氧化碳中毒耽误抢救！" }
+      ]
+    },
+    {
+      id: "px_epi",
+      kind: "急诊红线",
+      tier: 2,
+      tag: "抽搐持续5分",
+      sub: "口吐白沫不醒",
+      patientStyle: "urgent",
+      opts: [
+        { label: "侧卧防误吸推药", tier: "best", roast: "地西泮终止持续状态！" },
+        { label: "解衣领保通气", tier: "ok", roast: "尽快给药止抽护脑" },
+        { label: "塞筷子撬开牙", tier: "bad", roast: "撬断牙齿呛入气道更惨！" }
+      ]
+    },
+    {
+      id: "px_dka",
+      kind: "急诊红线",
+      tier: 2,
+      tag: "烂苹果味呼吸",
+      sub: "血糖26 pH 7.1",
+      patientStyle: "iv",
+      opts: [
+        { label: "补液+小剂量胰岛", tier: "best", roast: "盯紧血钾同步稳纠酮症！" },
+        { label: "先大推胰岛素", tier: "ok", roast: "得先补液并核查低钾风险" },
+        { label: "直接静推碳酸氢", tier: "bad", roast: "轻中度纠酸过猛反伤脑！" }
+      ]
+    },
+    {
+      id: "px_burn",
+      kind: "急诊红线",
+      tier: 1,
+      tag: "刚被沸水烫伤",
+      sub: "前臂大片红肿",
+      patientStyle: "normal",
+      opts: [
+        { label: "冷水冲20分钟", tier: "best", roast: "冲脱泡盖送五步满分！" },
+        { label: "冰敷后涂药膏", tier: "ok", roast: "别用冰块冻伤，流动水最稳" },
+        { label: "抹牙膏酱油", tier: "bad", roast: "土偏方加重感染难清创！" }
+      ]
+    },
+    {
+      id: "px_heat",
+      kind: "急诊红线",
+      tier: 1,
+      tag: "暴晒晕倒发热",
+      sub: "体温40.5无汗",
+      patientStyle: "urgent",
+      opts: [
+        { label: "移阴凉物理降温", tier: "best", roast: "冰敷大血管防热射病！" },
+        { label: "先扇风擦温水", tier: "ok", roast: "核心体温高要快速降下来" },
+        { label: "灌退烧药捂汗", tier: "bad", roast: "中暑捂汗直接送进ICU！" }
+      ]
+    },
+    {
+      id: "px_nsaids",
+      kind: "用药避坑",
+      tier: 2,
+      tag: "胃溃疡喊腿疼",
+      sub: "求开强效止痛片",
+      patientStyle: "normal",
+      opts: [
+        { label: "避开NSAIDs护胃", tier: "best", roast: "防上消化道大出血满分！" },
+        { label: "加胃药再谨慎用", tier: "ok", roast: "优先换对乙酰或外用药" },
+        { label: "直接上双倍布洛芬", tier: "bad", roast: "溃疡碰强NSAIDs当场穿孔！" }
+      ]
+    },
+    {
+      id: "px_dig",
+      kind: "用药避坑",
+      tier: 2,
+      tag: "黄绿视恶心",
+      sub: "长期服地高辛",
+      patientStyle: "iv",
+      opts: [
+        { label: "停药查血药和钾", tier: "best", roast: "精准抓出洋地黄中毒！" },
+        { label: "先开止吐药观察", tier: "ok", roast: "必须尽快停药复查心电图" },
+        { label: "加量强心稳心率", tier: "bad", roast: "中毒再加量直接室颤！" }
+      ]
+    },
+    {
+      id: "px_kiv",
+      kind: "用药避坑",
+      tier: 2,
+      tag: "护士催加钾速度",
+      sub: "患者喊静脉剧痛",
+      patientStyle: "iv",
+      opts: [
+        { label: "严控浓度慢滴注", tier: "best", roast: "宁慢勿快防高钾停跳！" },
+        { label: "换成口服补钾", tier: "ok", roast: "轻度首选口服更安全" },
+        { label: "直接静推一大支", tier: "bad", roast: "静推氯化钾绝对红线！" }
+      ]
+    },
+    {
+      id: "px_apap",
+      kind: "用药避坑",
+      tier: 1,
+      tag: "混吃3种感冒药",
+      sub: "均含乙酰氨基酚",
+      patientStyle: "normal",
+      opts: [
+        { label: "停重复核总量", tier: "best", roast: "拦住肝损伤大坑真细心！" },
+        { label: "查肝功能再交代", tier: "ok", roast: "先停叠加感冒药最紧要" },
+        { label: "各吃双倍好得快", tier: "bad", roast: "叠满剂量直接急性肝损！" }
+      ]
+    },
+    {
+      id: "px_statin",
+      kind: "用药避坑",
+      tier: 1,
+      tag: "肌痛深茶色尿",
+      sub: "近期新上他汀",
+      patientStyle: "normal",
+      opts: [
+        { label: "停药急查肌酸酶", tier: "best", roast: "横纹肌溶解及时刹车！" },
+        { label: "多喝水先观察", tier: "ok", roast: "赶紧停药查CK保肾！" },
+        { label: "加量巩固降血脂", tier: "bad", roast: "肌溶解加量肾衰警告！" }
+      ]
+    },
+    {
+      id: "px_insist",
+      kind: "伦理法规",
+      tier: 2,
+      tag: "患者要输抗生素",
+      sub: "明确病毒性感冒",
+      patientStyle: "normal",
+      opts: [
+        { label: "科普解释拒滥用", tier: "best", roast: "守住抗菌药管理底线！" },
+        { label: "嘱咐随访再评估", tier: "ok", roast: "交代红旗指征并坚持原则" },
+        { label: "图省事开高级头孢", tier: "bad", roast: "无指征乱用属违规处方！" }
+      ]
+    },
+    {
+      id: "px_cert",
+      kind: "伦理法规",
+      tier: 2,
+      tag: "熟人讨假病假条",
+      sub: "未就诊想请一周",
+      patientStyle: "recorder",
+      opts: [
+        { label: "婉拒坚守实证", tier: "best", roast: "严禁出具虚假医学证明！" },
+        { label: "请其本人来面诊", tier: "ok", roast: "必须据实评估绝不代开" },
+        { label: "随手盖章送一周", tier: "bad", roast: "假证明追责直接记大过！" }
+      ]
+    },
+    {
+      id: "px_disclose",
+      kind: "伦理法规",
+      tier: 2,
+      tag: "告知坏消息方式",
+      sub: "疑似恶性肿瘤",
+      patientStyle: "normal",
+      opts: [
+        { label: "私密共情分步谈", tier: "best", roast: "人文关怀与知情兼顾！" },
+        { label: "先问家属意见", tier: "ok", roast: "尊重本人意愿避免隐瞒" },
+        { label: "走廊大喊没救了", tier: "bad", roast: "当众打击隐私全毁！" }
+      ]
+    },
+    {
+      id: "px_rep",
+      kind: "医院生态",
+      tier: 1,
+      tag: "药代约私下吃饭",
+      sub: "塞张购物卡小样",
+      patientStyle: "recorder",
+      opts: [
+        { label: "严守九项准则拒", tier: "best", roast: "清白行医睡得最安稳！" },
+        { label: "公事请走科会", tier: "ok", roast: "学术沟通必须阳光透明" },
+        { label: "收下卡悄悄吃饭", tier: "bad", roast: "触碰底线直接喜提处分！" }
+      ]
+    },
+    {
+      id: "px_alarm",
+      kind: "医院生态",
+      tier: 1,
+      tag: "监护仪狂叫不停",
+      sub: "波形平直像掉线",
+      patientStyle: "urgent",
+      opts: [
+        { label: "先看人再看机器", tier: "best", roast: "床旁评估防电极脱落漏诊！" },
+        { label: "先按静音再检查", tier: "ok", roast: "必须立刻触诊颈动脉看人" },
+        { label: "直接拔掉电源线", tier: "bad", roast: "拔电源万一真停跳完了！" }
+      ]
+    },
+    {
+      id: "px_nap",
+      kind: "医院生态",
+      tier: 1,
+      tag: "刚躺值班床3分",
+      sub: "对讲机响起呼救",
+      patientStyle: "normal",
+      opts: [
+        { label: "弹起核实赶床旁", tier: "best", roast: "白衣战神的肌肉记忆！" },
+        { label: "电话先问生命征", tier: "ok", roast: "急症信号务必立刻起身" },
+        { label: "假装熟睡等下班", tier: "bad", roast: "夜班失联科里全网通缉！" }
+      ]
     }
   ];
 
@@ -413,97 +648,121 @@
     {
       id: "intern",
       name: "见习值班",
-      missDmg: 15,
+      missDmg: 16,
       okDmg: 0,
       coinMult: 1.0,
-      bossTarget: 200,
-      clearStars: 12,
+      bossTarget: 210,
+      clearStars: 4,
+      failStars: 1,
       unlockAfter: null,
       tag: "默认开放",
-      desc: "失误 -15 · 次优无伤 · Boss 康复 200"
+      desc: "失误 -16 · 次优无伤 · Boss 康复 210"
     },
     {
       id: "resident",
       name: "住院值班",
-      missDmg: 20,
-      okDmg: 5,
+      missDmg: 22,
+      okDmg: 6,
       coinMult: 1.2,
-      bossTarget: 240,
-      clearStars: 20,
+      bossTarget: 250,
+      clearStars: 8,
+      failStars: 2,
       unlockAfter: "intern",
       tag: "通关见习解锁",
-      desc: "失误 -20 · 次优 -5 断连 · Boss 康复 240"
+      desc: "失误 -22 · 次优 -6 断连 · Boss 康复 250"
     },
     {
       id: "attending",
       name: "主治攻坚",
-      missDmg: 25,
-      okDmg: 5,
+      missDmg: 26,
+      okDmg: 6,
       coinMult: 1.4,
-      bossTarget: 260,
-      clearStars: 30,
+      bossTarget: 280,
+      clearStars: 12,
+      failStars: 2,
       unlockAfter: "resident",
       tag: "通关住院解锁",
-      desc: "失误 -25 · 次优 -5 断连 · Boss 康复 260"
+      desc: "失误 -26 · 次优 -6 断连 · Boss 康复 280"
     }
   ];
 
   const NODE_TYPES = {
     clinic: { id: "clinic", name: "接诊", short: "接诊", desc: "治好 1 位患者至康复 100", icon: "clinic", badge: "常规" },
     emergency: { id: "emergency", name: "急诊抢救", short: "急诊", desc: "硬核临床题 · 赏金 +20 金币", icon: "urgent", badge: "硬核" },
-    augment: { id: "augment", name: "能力强化", short: "强化", desc: "银 / 金 / 彩 3 选 1（支持刷新）", icon: "zap", badge: "构筑" },
+    augment: { id: "augment", name: "能力强化", short: "强化", desc: "同品阶 3 选 1 · 激活流派羁绊", icon: "zap", badge: "构筑" },
     shop: { id: "shop", name: "商店", short: "商店", desc: "买道具、刷新或回血补给", icon: "coin", badge: "补给" },
     lounge: { id: "lounge", name: "茶水间", short: "茶水", desc: "免费回血 +35 或升级能力卡", icon: "drop", badge: "休整" },
     boss: { id: "boss", name: "终点 Boss", short: "Boss", desc: "危重患者连续康复总长条", icon: "boss", badge: "决战" }
   };
 
+  /* 3 大流派羁绊（凑满 2 张即激活） */
+  const ARCHETYPES = {
+    rescue: { id: "rescue", name: "抢救派", color: "#c93b2b", bonus: "2件：最佳治疗额外 +8 康复" },
+    law: { id: "law", name: "法理派", color: "#23538c", bonus: "2件：进 Boss 额外获 1 层护盾且失误 -4" },
+    ops: { id: "ops", name: "运营派", color: "#b86a1f", bonus: "2件：商店刷新减半且最佳 +5¥" }
+  };
+
+  /* 能力卡瘦身：每卡仅专精 1 个核心效果 + 归属 1 个流派 */
   const AUGMENTS = [
-    /* 银色（5 张） */
-    { id: "aug_coffee_drip", tier: "silver", name: "冰美式续杯", icon: "coffee", desc: "每过 1 个节点回复 +6 心态（升级 +10）" },
-    { id: "aug_budget", tier: "silver", name: "绩效补贴", icon: "coin", desc: "金币收入 +35%（升级 +60%）" },
-    { id: "aug_tip", tier: "silver", name: "好口碑", icon: "heart", desc: "每次「最佳」额外 +8 金币（升级 +14）" },
-    { id: "aug_tea", tier: "silver", name: "养生保温杯", icon: "drop", desc: "最大血量（心态上限）+20 并回血 +20（升级再 +15）" },
-    { id: "aug_steady_hands", tier: "silver", name: "稳健手法", icon: "heart", desc: "「次优」额外 +10 康复且不扣心态（升级 +18）" },
-    /* 金色（5 张） */
-    { id: "aug_rapid_heal", tier: "gold", name: "高效抢救", icon: "zap", desc: "「最佳」治疗量 +20%（升级 +35%）" },
-    { id: "aug_elim_ethics", tier: "gold", name: "清晰排除", icon: "eye", desc: "伦理/法规题自动划掉 1 个错误项（升级全题）" },
-    { id: "aug_double_budget", tier: "gold", name: "双倍预算", icon: "coin", desc: "金币收入 +50%（升级 +85%）" },
-    { id: "aug_calm_shield", tier: "gold", name: "冷静护盾", icon: "shield", desc: "立即获得 2 层免伤护盾（升级再 +2 层）" },
-    { id: "aug_chief_hint", tier: "gold", name: "主任指点", icon: "star", desc: "每阶段第 1 题标出推荐星标（升级前 2 题）" },
-    /* 彩色（4 张） */
-    { id: "aug_first_strike", tier: "prism", name: "先发制人", icon: "zap", desc: "Boss 开局 +35 康复进度并获 1 层护盾（升级 +55/2层）" },
-    { id: "aug_elim_all", tier: "prism", name: "慧眼排雷", icon: "eye", desc: "所有题目自动划掉 1 个错误项（升级再 +10 金币/题）" },
-    { id: "aug_iron_mind", tier: "prism", name: "钢铁心态", icon: "shield", desc: "失误扣血减半并立刻回血 +25（升级减至 35%）" },
-    { id: "aug_lucky_shop", tier: "prism", name: "特需津贴", icon: "chief", desc: "商店/茶水间额外回血 +15 且金币 +60%（升级 +25/+90%）" }
+    /* 银色（6 张） */
+    { id: "aug_r_heal_s", tier: "silver", arch: "rescue", name: "急救加速", icon: "zap", desc: "最佳治疗量 +15%（升级 +25%）" },
+    { id: "aug_r_drip_s", tier: "silver", arch: "rescue", name: "冰美式续杯", icon: "coffee", desc: "每过 1 层回复 +6 心态（升级 +10）" },
+    { id: "aug_l_hp_s", tier: "silver", arch: "law", name: "养生保温杯", icon: "drop", desc: "最大血量（心态上限）+20（升级再 +15）" },
+    { id: "aug_l_shd_s", tier: "silver", arch: "law", name: "随身录音笔", icon: "shield", desc: "立即获得 1 层护盾（升级再 +1 层）" },
+    { id: "aug_o_tip_s", tier: "silver", arch: "ops", name: "好口碑", icon: "heart", desc: "每次最佳额外 +6 金币（升级 +11）" },
+    { id: "aug_o_bud_s", tier: "silver", arch: "ops", name: "绩效补贴", icon: "coin", desc: "金币收入 +25%（升级 +45%）" },
+    /* 金色（6 张） */
+    { id: "aug_r_crit_g", tier: "gold", arch: "rescue", name: "连击暴击", icon: "zap", desc: "连击 ≥2 时最佳治疗 +12（升级 +20）" },
+    { id: "aug_r_nurse_g", tier: "gold", arch: "rescue", name: "强化针剂", icon: "heart", desc: "护士打针效果额外 +10 康复（升级 +18）" },
+    { id: "aug_l_eth_g", tier: "gold", arch: "law", name: "清晰排除", icon: "eye", desc: "伦理/法规题划掉 1 错项（升级全题）" },
+    { id: "aug_l_dmg_g", tier: "gold", arch: "law", name: "免责护甲", icon: "shield", desc: "失误扣血永久 -30%（升级 -45%）" },
+    { id: "aug_o_reroll_g", tier: "gold", arch: "ops", name: "采购折扣", icon: "coin", desc: "商店刷新费减半（升级免费）" },
+    { id: "aug_o_item_g", tier: "gold", arch: "ops", name: "道具增幅", icon: "chief", desc: "主动道具治疗/推进 +35%（升级 +60%）" },
+    /* 彩色（6 张） */
+    { id: "aug_r_first_p", tier: "prism", arch: "rescue", name: "先发制人", icon: "zap", desc: "Boss 开局 +40 康复进度（升级 +60）" },
+    { id: "aug_r_surge_p", tier: "prism", arch: "rescue", name: "特级抢救", icon: "heart", desc: "最佳治疗量 +30%（升级 +45%）" },
+    { id: "aug_l_all_p", tier: "prism", arch: "law", name: "慧眼排雷", icon: "eye", desc: "所有题目自动划掉 1 错项（升级并+1盾）" },
+    { id: "aug_l_iron_p", tier: "prism", arch: "law", name: "钢铁心态", icon: "shield", desc: "立即获得 2 层免伤护盾（升级再 +2 层）" },
+    { id: "aug_o_rich_p", tier: "prism", arch: "ops", name: "特需津贴", icon: "coin", desc: "金币收入 +50%（升级 +75%）" },
+    { id: "aug_o_hint_p", tier: "prism", arch: "ops", name: "主任指点", icon: "star", desc: "每场第 1 题标出推荐星标（升级前 2 题）" }
   ];
 
+  /* 阶梯定价策略树：6 / 10 / 15 / 20 / 26 / 35（杜绝单局全毕业） */
   const SKILL_TREE = [
-    { id: "sk_gold", name: "启动资金", cost: 8, icon: "coin", desc: "开局初始金币 +20" },
+    { id: "sk_gold", name: "启动资金", cost: 6, icon: "coin", desc: "开局初始金币 +20" },
     { id: "sk_hp", name: "心理韧性", cost: 10, icon: "heart", desc: "最大血量（心态上限）永久 +20" },
-    { id: "sk_reroll", name: "星光刷新", cost: 12, icon: "zap", desc: "每局能力强化免费刷新 +1 次" },
-    { id: "sk_coffee", name: "随身冰美式", cost: 14, icon: "coffee", desc: "开局主动槽自带 1 杯冰美式" },
-    { id: "sk_hint", name: "星眸锦囊", cost: 16, icon: "star", desc: "每局「问哈基米」提示次数 +1" },
-    { id: "sk_stars", name: "荣誉绩效", cost: 20, icon: "boss", desc: "通关结算星币 ✦ 奖励 +50%" }
+    { id: "sk_reroll", name: "星光刷新", cost: 15, icon: "zap", desc: "每局能力强化免费刷新 +1 次" },
+    { id: "sk_coffee", name: "随身冰美式", cost: 20, icon: "coffee", desc: "开局主动槽自带 1 杯冰美式" },
+    { id: "sk_hint", name: "星眸锦囊", cost: 26, icon: "star", desc: "每局「问哈基米」提示次数 +1" },
+    { id: "sk_stars", name: "荣誉绩效", cost: 35, icon: "boss", desc: "通关保底星币额外 +3" }
   ];
 
   const BOSSES = [
     {
       id: "boss_sepsis",
       name: "复合急诊重症王",
-      sub: "多重急症叠加 · 连续康复至满分出院"
+      sub: "深夜抢救厅 · 连续康复至满分出院",
+      sprite: "sepsis",
+      accent: "#c93b2b",
+      bgTop: "#28181b",
+      bgBot: "#3d2226"
     },
     {
       id: "boss_media",
       name: "热搜投诉大风暴",
-      sub: "法理沟通连环关 · 稳住心态救治过关"
+      sub: "舆情夜审厅 · 稳住心态拆解危机",
+      sprite: "media",
+      accent: "#6c76d9",
+      bgTop: "#1a1f36",
+      bgBot: "#2b2f52"
     }
   ];
 
   const SHOP_ITEMS = [
-    /* 主动道具（最多持 2 个） */
+    /* 主动道具（最多持 2 个，已去剧透！） */
     { id: "act_coffee", type: "active", name: "冰美式", price: 26, short: "回复 +30 心态值", icon: "coffee" },
-    { id: "act_chief", type: "active", name: "主任代班", price: 40, short: "按「最佳」强力治疗 +60", icon: "chief" },
-    { id: "act_skip", type: "active", name: "甩锅总住院", price: 24, short: "推进 +50 康复（Boss 有彩蛋）", icon: "skip" },
+    { id: "act_chief", type: "active", name: "主任代班", price: 40, short: "强力治疗 +60 康复进度", icon: "chief" },
+    { id: "act_skip", type: "active", name: "甩锅总住院", price: 24, short: "推进 +50 康复进度", icon: "skip" },
     { id: "act_rec", type: "active", name: "冷静录音笔", price: 28, short: "获得 1 层免伤护盾", icon: "rec" },
     /* 被动与即时补给 */
     { id: "pas_med", type: "passive", name: "急诊速效包", price: 22, short: "立刻回复 +25 心态值", icon: "drop" },
@@ -523,7 +782,7 @@
   const HAKIMI_LINES = [
     "联合值班的哈基米递来星屑拿铁！",
     "慢慢选，没有催命倒计时~",
-    "治得漂亮！康复条一路变绿啦！",
+    "护士打针好准，康复条一路变绿！",
     "商店偶尔会刷出免费星屑拿铁哦！",
     "心态偏低啦，快去喝杯冰美式歇歇！"
   ];
@@ -536,10 +795,10 @@
   };
 
   const ENDINGS = [
-    { id: "director_happy", glyph: "★", short: "主任医师", name: "主任医师·幸福人生", badge: "完美", rar: "perfect", note: "通关且 0 失误、未跳过 Boss，全科起立鼓掌！", hint: "通关且 0 失误、未跳过 Boss" },
+    { id: "director_happy", glyph: "★", short: "主任医师", name: "主任医师·幸福人生", badge: "完美", rar: "perfect", note: "通关且 0 失误、未用跳过道具，全科起立鼓掌！", hint: "通关且 0 失误" },
     { id: "vice_director", glyph: "◆", short: "副主任", name: "副主任医师", badge: "优秀", rar: "good", note: "通关且失误 ≤ 2 次，稳住全场堪称科室脊梁。", hint: "通关且失误 ≤ 2 次" },
-    { id: "buck_passer", glyph: "⇄", short: "甩锅大师", name: "甩锅艺术大师", badge: "彩蛋", rar: "easter", note: "对 Boss 使用甩锅道具并通关，职场太极宗师！", hint: "隐藏：对 Boss 用甩锅道具通关" },
-    { id: "best_partner", glyph: "✦", short: "最佳搭档", name: "最佳搭档·联合值班", badge: "隐藏", rar: "partner", note: "遇到像素哈基米收下星屑拿铁并成功通关！", hint: "隐藏：商店领星屑拿铁并通关" },
+    { id: "buck_passer", glyph: "⇄", short: "甩锅大师", name: "甩锅艺术大师", badge: "彩蛋", rar: "easter", note: "用神秘职场技巧通关 Boss，太极宗师！", hint: "隐藏：神秘道具通关" },
+    { id: "best_partner", glyph: "✦", short: "最佳搭档", name: "最佳搭档·联合值班", badge: "隐藏", rar: "partner", note: "遇到像素哈基米收下星屑拿铁并成功通关！", hint: "隐藏：商店遇拿铁通关" },
     { id: "barely_off", glyph: "○", short: "打卡下班", name: "带伤打卡下班", badge: "普通", rar: "normal", note: "虽然桌裂了几道缝，但好歹活着打完下班卡！", hint: "通关但失误 ≥ 3 次" },
     { id: "license_revoked", glyph: "×", short: "重考规培", name: "执业证暂扣·重考规培", badge: "重开", rar: "fail", note: "心态归零，用星币点亮策略树再来挑战。", hint: "心态值归零阵亡" }
   ];
@@ -548,13 +807,14 @@
     normalTarget: 100,
     bestRange: [44, 52],
     okRange: [20, 28],
-    badDelta: -12
+    badDelta: -18
   };
 
   window.CRAZY_ER_PIXEL_DATA = {
     CARDS,
     DIFFICULTIES,
     NODE_TYPES,
+    ARCHETYPES,
     AUGMENTS,
     SKILL_TREE,
     BOSSES,

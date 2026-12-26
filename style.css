@@ -581,7 +581,7 @@ body.modal-open { overflow: hidden; }
 .changelog-box summary::-webkit-details-marker { display: none; }
 .changelog-badge { font-size: 10.5px; font-weight: 700; color: var(--mint-dark); background: var(--mint-soft); padding: 1px 7px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
 .changelog-head-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--text); }
-.changelog-list { margin: 9px 0 0; padding: 9px 0 0; border-top: 1px dashed var(--line); list-style: none; display: flex; flex-direction: column; gap: 9px; }
+.changelog-list { margin: 9px 0 0; padding: 9px 4px 0 0; border-top: 1px dashed var(--line); list-style: none; display: flex; flex-direction: column; gap: 9px; max-height: 210px; overflow-y: auto; }
 .changelog-ver { font-weight: 700; color: var(--ink); font-size: 12px; }
 .changelog-date { color: var(--muted); font-size: 11px; margin-left: 6px; font-weight: 500; }
 .changelog-items { margin: 3px 0 0; padding-left: 16px; color: var(--muted); line-height: 1.55; font-size: 12px; }
