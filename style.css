@@ -224,16 +224,64 @@ mark.hl-red { background: #fde2de; color: #8c261b; padding: 1px 5px; border-radi
 .menu-arrow { font-size: 18px; color: #9fb0b5; flex-shrink: 0; }
 .menu-sub-row {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-  padding-top: 14px; border-top: 1px solid var(--line);
+  padding-top: 12px; border-top: 1px dashed var(--line);
 }
+.menu-appendix-label { font-size: 11.5px; font-weight: 700; color: var(--muted); letter-spacing: 0.4px; margin: 14px 0 8px; display: flex; align-items: center; gap: 6px; }
+.menu-appendix-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+.menu-tool-btn {
+  background: rgba(255,255,255,0.78); border: 1px solid var(--line);
+  border-radius: 12px; padding: 10px 6px; min-height: 44px;
+  font-size: 12.5px; font-weight: 700; color: var(--text);
+  cursor: pointer; text-align: center; transition: background 0.15s ease, border-color 0.15s ease;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+}
+.menu-tool-btn:hover { background: #fff; border-color: #b7dbd3; }
+.menu-tool-sub { font-size: 10.5px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
 .menu-sub-btn {
   background: var(--surface); border: 1px solid var(--line);
-  border-radius: 12px; padding: 10px 8px; min-height: 42px;
+  border-radius: 12px; padding: 9px 6px; min-height: 38px;
   font-size: 12.5px; font-weight: 600; color: var(--text);
   cursor: pointer; text-align: center; transition: background 0.15s ease;
 }
 .menu-sub-btn:hover { background: #edf2f0; }
 .menu-relax-note { font-size: 11.5px; color: var(--muted); text-align: center; margin-top: 10px; }
+
+/* Endings Codex & Poster Modal */
+.ending-grid { display: flex; flex-direction: column; gap: 9px; margin: 10px 0 12px; }
+.ending-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  padding: 11px 12px; display: flex; align-items: flex-start; gap: 11px;
+}
+.ending-card.locked { opacity: 0.78; background: #f3f5f4; border-style: dashed; }
+.ending-icon {
+  width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 22px;
+  background: #fff; border: 1px solid var(--line);
+}
+.ending-card.locked .ending-icon { filter: grayscale(1); opacity: 0.45; font-size: 18px; }
+.ending-body { flex: 1; min-width: 0; }
+.ending-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 3px; }
+.ending-title { font-size: 14px; font-weight: 800; color: var(--ink); }
+.ending-rarity { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
+.ending-rarity.common { background: #eef2f1; color: #54666c; }
+.ending-rarity.rare { background: var(--blue-soft); color: #245cb5; }
+.ending-rarity.legend { background: var(--amber-soft); color: #8c560b; border: 1px solid #efd593; }
+.ending-desc { font-size: 12.2px; line-height: 1.5; color: var(--text); }
+.ending-card.locked .ending-desc { color: var(--muted); }
+.ending-meta { font-size: 11px; color: var(--muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
+.poster-qr-toggle {
+  display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--text);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: 8px 11px; margin-bottom: 10px; cursor: pointer;
+}
+.poster-qr-toggle input { width: 16px; height: 16px; accent-color: var(--mint); cursor: pointer; }
+.ugc-prompt-btn {
+  width: 100%; background: var(--paper); border: 1px dashed #d6c8a2; border-radius: 12px;
+  padding: 10px 12px; font-size: 12.5px; font-weight: 600; color: #755320;
+  cursor: pointer; text-align: center; line-height: 1.45; margin-top: 9px;
+  transition: background 0.15s ease;
+}
+.ugc-prompt-btn:hover { background: var(--amber-soft); }
 
 /* Buttons */
 .btn {
@@ -254,7 +302,7 @@ mark.hl-red { background: #fde2de; color: #8c261b; padding: 1px 5px; border-radi
 .btn-full { width: 100%; }
 
 /* Hub Grid (6 Main + 2 Special = 8 Balanced Tiles: 4x2 desktop / 2x4 mobile!) */
-.hub-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+.hub-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px 10px; margin-bottom: 12px; flex-wrap: wrap; }
 .hub-title { font-size: 20px; font-weight: 800; margin: 0; }
 .hub-sub { font-size: 12.5px; color: var(--muted); margin: 3px 0 0; line-height: 1.45; }
 

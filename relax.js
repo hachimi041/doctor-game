@@ -272,12 +272,12 @@
       };
     });
 
-    if (rState.tab === "fish") bindFishEvents(container, isSoundOn, onClickSound);
+    if (rState.tab === "fish") bindFishEvents(container, isSoundOn, onClickSound, ctx.onFishTap);
     else if (rState.tab === "bubble") bindBubbleEvents(container, ctx);
     else bindNaiwaEvents(container, isSoundOn);
   }
 
-  function bindFishEvents(container, isSoundOn, onClickSound) {
+  function bindFishEvents(container, isSoundOn, onClickSound, onFishTap) {
     container.querySelectorAll(".relax-chip").forEach(btn => {
       btn.onclick = () => {
         if (onClickSound) onClickSound();
@@ -301,6 +301,7 @@
       todayEl.textContent = rState.stats.fishToday;
       totalEl.textContent = rState.stats.fishTotal;
       playRelaxSound("fish", isSoundOn());
+      if (typeof onFishTap === "function") onFishTap(rState.stats.fishToday, rState.stats.fishTotal);
 
       if (bodyEl) {
         bodyEl.classList.remove("knock");

@@ -7,7 +7,7 @@
   <link rel="preload" as="image" href="hakimi-yay.jpg" />
   <link rel="preload" as="image" href="hakimi-panic.jpg" />
   <link rel="preload" as="image" href="hakimi-phew.jpg" />
-  <link rel="stylesheet" href="style.css?v=1.2.1" />
+  <link rel="stylesheet" href="style.css?v=2.0.0" />
 </head>
 <body>
   <div class="toast" id="toast"></div>
@@ -41,7 +41,9 @@
   <script src="starter-decks.js?v=1.1.0"></script>
   <script src="prompts.js?v=1.2.1"></script>
   <script src="srs.js?v=1.2.1"></script>
-  <script src="relax.js?v=1.2.0"></script>
+  <script src="relax.js?v=2.0.0"></script>
+  <script src="endings.js?v=2.0.0"></script>
+  <script src="poster.js?v=2.0.0"></script>
   <script>
     /* ========= 0. PRELOAD & PIN DECODED STICKERS (Zero flash, never GC'd!) ========= */
     const STICKERS = ["hakimi-yay.jpg", "hakimi-panic.jpg", "hakimi-phew.jpg"];
@@ -108,13 +110,32 @@
           const p = JSON.parse(r);
           p.stageRecords = p.stageRecords || {};
           p.qHistory = p.qHistory || {};
+          p.endings = p.endings && typeof p.endings === "object" ? p.endings : {};
+          p.achievements = p.achievements && typeof p.achievements === "object" ? p.achievements : {};
           p.xp = Number(p.xp) || 0;
           p.deaths = Number(p.deaths) || 0;
           p.nightBest = Number(p.nightBest) || 0;
-          return p;
+          return window.ENDINGS_SYSTEM ? window.ENDINGS_SYSTEM.ensureProfileFields(p) : p;
         }
       } catch {}
-      return { xp: 0, deaths: 0, stageRecords: {}, qHistory: {}, nightBest: 0 };
+      return { xp: 0, deaths: 0, stageRecords: {}, qHistory: {}, endings: {}, achievements: {}, nightBest: 0 };
+    }
+    function unlockEnding(id) {
+      const sys = window.ENDINGS_SYSTEM;
+      if (!sys) return null;
+      const res = sys.unlock(state.profile, id);
+      saveProfile(state.profile);
+      if (res.unlockedNow && res.ending) {
+        const tag = sys.RARITY_LABEL[res.ending.rarity] || "";
+        showToast(`🏆 解锁${tag}结局：【${res.ending.title}】`);
+      }
+      return res;
+    }
+    function getEndingBadgeText() {
+      const sys = window.ENDINGS_SYSTEM;
+      if (!sys) return "图鉴";
+      const st = sys.getStats(state.profile);
+      return `图鉴 ${st.unlocked}/${st.total}`;
     }
     function saveProfile(p) { try { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); } catch {} }
     function loadSoundPref() { try { const v = localStorage.getItem(SOUND_KEY); return v === null ? true : v === "1"; } catch { return true; } }
@@ -465,6 +486,17 @@
     // 更新公告记录（每次发版只需在数组最前面加一条）
     const SITE_CHANGELOG = [
       {
+        version: "V2.0.0",
+        date: "2026-12-26",
+        title: "医学风味轻度搞笑生存游戏 + 结局图鉴与诊断书",
+        items: [
+          "重新聚焦核心定位：写医院生态的轻度搞笑生存游戏，学习/摸鱼工具收进附录",
+          "新增 10 个多结局/成就图鉴（含普通/稀有/传说与隐藏彩蛋结局），平滑兼容老存档",
+          "升级通用「值班精神状态诊断书」Canvas 分享卡，翻车/单关/结业均可生成，支持带码/无码切换",
+          "翻车与结业页新增「投稿名场面」直达 4 格投稿表单"
+        ]
+      },
+      {
         version: "V1.2.1",
         date: "2026-12-26",
         title: "发车前收口：三档记忆复习与反馈投票钩子",
@@ -590,12 +622,12 @@
         <div class="splash-wrap">
           <div class="mascot-frame"><img src="${stickerSrcMap["hakimi-yay.jpg"]}" alt="哈基米" onerror="this.parentElement.textContent='医'" /></div>
           <div class="hero-tag">香草哈基米 × 哈基米（Gemini）联合制作</div>
-          <h1 class="splash-title">医学生临床避坑与值班互助站</h1>
-          <p class="splash-sub">无广告 · 零卖课 · 低焦虑沟通练习与场景速记</p>
+          <h1 class="splash-title">当医生的一天，你能忍住不发疯吗？</h1>
+          <p class="splash-sub">医院生态轻度搞笑生存游戏 · 看看你能撑几小时不发疯</p>
           ${pkHtml}
           <div class="splash-hook-slot"><div class="hook-pill" id="splash-hook">&nbsp;</div></div>
           <button class="btn btn-primary btn-full" id="enter-menu" type="button" style="font-size:16px;padding:14px;">
-            进入
+            开始值班
           </button>
           <div class="legal-inline">
             点击进入即视为同意 <a href="javascript:void(0)" id="open-legal">《免责与版权说明》</a> · 公益免费 · 无广告
@@ -707,62 +739,54 @@
       $screen.innerHTML = `
         <div class="hub-header">
           <div>
-            <h2 class="hub-title">功能菜单</h2>
+            <h2 class="hub-title">值班大厅</h2>
             <p class="hub-sub">游客模式 · 进度仅存本机${liveVisitCount ? ` · <span style="white-space:nowrap;">已接诊 ${liveVisitCount} 次</span>` : ""}</p>
           </div>
           <div style="display:flex;gap:6px;align-items:center;">
+            <button class="btn-icon" id="menu-open-endings" type="button">${escapeHtml(getEndingBadgeText())}</button>
             <button class="btn-icon" id="menu-open-profile" type="button">档案</button>
             <button class="btn-icon" id="menu-back-splash" type="button">‹ 首页</button>
           </div>
         </div>
 
-        ${buildDailyCardHtml()}
-
-        <div class="menu-list">
-          <button class="menu-card" id="menu-go-game" type="button">
-            <span class="menu-idx">01</span>
+        <div class="menu-list" style="margin-bottom:4px;">
+          <button class="menu-card" id="menu-go-game" type="button" style="border-left:4px solid var(--mint);">
+            <span class="menu-idx">主线</span>
             <div class="menu-body">
               <div class="menu-title-row">
-                <span class="menu-title">医患沟通小游戏</span>
+                <span class="menu-title">医院生存闯关</span>
                 ${gameBadge}
               </div>
-              <div class="menu-desc">《当医生的一天，你能忍住不发疯吗？》<br>共 ${QUESTIONS.length} 道临床两难陷阱</div>
+              <div class="menu-desc">6 大科室名场面 · 共 ${QUESTIONS.length} 道“好心办坏事”陷阱<br>含「夜班地狱」一命挑战与多结局收集</div>
             </div>
             <span class="menu-arrow">›</span>
           </button>
+        </div>
 
-          <button class="menu-card" id="menu-go-cards" type="button">
-            <span class="menu-idx alt">02</span>
-            <div class="menu-body">
-              <div class="menu-title-row">
-                <span class="menu-title">记忆卡</span>
-                ${cardBadge}
-              </div>
-              <div class="menu-desc">临床避坑与场景速记，支持间隔复习与链接分享。</div>
-            </div>
-            <span class="menu-arrow">›</span>
+        ${buildDailyCardHtml()}
+
+        <div class="menu-appendix-label"><span>附录 / 摸鱼小工具</span></div>
+        <div class="menu-appendix-grid">
+          <button class="menu-tool-btn" id="menu-go-cards" type="button">
+            <span>记忆卡</span>
+            <span class="menu-tool-sub">${totalDue > 0 ? `待复习 ${totalDue}` : "已完成"}</span>
           </button>
-
-          <button class="menu-card" id="menu-go-scripts" type="button">
-            <span class="menu-idx warm">03</span>
-            <div class="menu-body">
-              <div class="menu-title-row">
-                <span class="menu-title">嘴替话术口袋本</span>
-                <span class="studio-pill">${QUESTIONS.length} 条速查</span>
-              </div>
-              <div class="menu-desc">可直接照着说的高频医患话术，一键复制并附法条依据。</div>
-            </div>
-            <span class="menu-arrow">›</span>
+          <button class="menu-tool-btn" id="menu-go-scripts" type="button">
+            <span>嘴替话术</span>
+            <span class="menu-tool-sub">${QUESTIONS.length} 条速查</span>
+          </button>
+          <button class="menu-tool-btn" id="menu-go-relax" type="button">
+            <span>歇 2 分钟</span>
+            <span class="menu-tool-sub">木鱼·奶蛙</span>
           </button>
         </div>
 
         <div class="menu-sub-row">
           <button class="menu-sub-btn" id="menu-go-comments" type="button">吐槽聊天室</button>
-          <button class="menu-sub-btn" id="menu-go-feedback" type="button">反馈与投稿</button>
-          <button class="menu-sub-btn" id="menu-go-relax" type="button">歇 2 分钟</button>
+          <button class="menu-sub-btn" id="menu-go-submit" type="button">投稿名场面</button>
+          <button class="menu-sub-btn" id="menu-go-feedback" type="button">反馈建议</button>
         </div>
-        <div class="menu-relax-note">学累了点「歇 2 分钟」：电子木鱼 · 捏泡泡纸 · 奶蛙（当前职称：${escapeHtml(ri.cur.name)}）</div>
-        <div class="poll-hint">下一期最想加什么？① 更多科室两难 ② 嘴替话术 ③ 文献高频熟词僻义词表 — 欢迎点「反馈与投稿」留言投票。</div>`;
+        <div class="menu-relax-note">当前职称：${escapeHtml(ri.cur.name)} · 免费无广告 · 医学知识仅作彩蛋吐槽</div>`;
       animatePanel();
 
       const dailyQ = getDailyQuestion();
@@ -772,6 +796,7 @@
           const idx = Number(btn.dataset.didx);
           const isRight = Boolean(dailyQ.choices[idx]?.correct);
           saveDailyState({ date: getTodayLocalYmd(), qId: dailyQ.id, chosenIdx: idx, isRight });
+          unlockEnding("first_daily");
           playSound(isRight ? "tongren" : "fail");
           recordGlobalAnswer(dailyQ.id, isRight).then(s => {
             const box = document.getElementById("daily-stat-box");
@@ -785,12 +810,14 @@
       const dgComment = document.getElementById("daily-go-comment");
       if (dgComment && dailyQ) dgComment.onclick = () => { playSound("click"); state.commentsReturn = "menu"; state.selectedTag = `#第${dailyQ.stage}关`; renderCommentsPage(`第 ${dailyQ.stage} 关`); };
 
+      document.getElementById("menu-open-endings").onclick = () => openEndingsModal();
       document.getElementById("menu-open-profile").onclick = () => openProfileModal();
       document.getElementById("menu-back-splash").onclick = () => { playSound("click"); renderSplash(); };
       document.getElementById("menu-go-game").onclick = () => { playSound("click"); renderHub(); };
       document.getElementById("menu-go-cards").onclick = () => { playSound("click"); studioState.tab = "decks"; studioState.activeDeckId = null; renderCardsStudio(); };
       document.getElementById("menu-go-scripts").onclick = () => { playSound("click"); state.scriptFilter = 0; renderScriptsPage(); };
       document.getElementById("menu-go-comments").onclick = () => { playSound("click"); state.commentsReturn = "menu"; renderCommentsPage("总评区"); };
+      document.getElementById("menu-go-submit").onclick = () => { state.selectedFbTag = "#新关卡投稿"; openFeedbackModal(true); };
       document.getElementById("menu-go-feedback").onclick = () => openFeedbackModal(false);
       document.getElementById("menu-go-relax").onclick = () => { playSound("click"); renderRelax(); };
     }
@@ -934,6 +961,7 @@
             <p class="hub-sub">已通关 ${clearedCount} / ${STAGES.length} · 已通关关卡可点入复习</p>
           </div>
           <div style="display:flex;gap:6px;align-items:center;">
+            <button class="btn-icon" id="hub-open-endings" type="button">${escapeHtml(getEndingBadgeText())}</button>
             <button class="btn-icon" id="hub-open-profile" type="button">档案</button>
             <button class="btn-icon" id="hub-back-menu" type="button">‹ 功能</button>
           </div>
@@ -968,6 +996,7 @@
       document.getElementById("tile-submit").onclick = () => { state.selectedFbTag = "#新关卡投稿"; openFeedbackModal(true); };
       const of = document.getElementById("open-finale"); if (of) of.onclick = () => renderFinale();
       document.getElementById("hub-xp-btn").onclick = () => openProfileModal();
+      document.getElementById("hub-open-endings").onclick = () => openEndingsModal();
       document.getElementById("hub-open-profile").onclick = () => openProfileModal();
       document.getElementById("hub-back-menu").onclick = () => { playSound("click"); renderMainMenu(); };
       document.getElementById("open-comments").onclick = () => { playSound("click"); state.commentsReturn = "hub"; renderCommentsPage("总评区"); };
@@ -1097,6 +1126,8 @@
         state.profile.deaths = (state.profile.deaths || 0) + 1;
         state.hp = Math.max(0, state.hp - (choice.hpLoss || 35));
         saveProfile(state.profile);
+        if (q.id === 1) unlockEnding("yellow_robe");
+        if ([6, 10, 11].includes(q.id)) unlockEnding("medical_dept_tea");
         recordGlobalAnswer(q.id, false).then(s => {
           const box = document.getElementById("live-q-stat");
           if (box && s && (state.screen === "outcome" || state.screen === "gameover")) box.innerHTML = buildStatBarHtml(s, false);
@@ -1106,6 +1137,46 @@
       }
     }
 
+    function openDiagnosisPoster(scene, opts = {}) {
+      const pg = window.POSTER_GENERATOR;
+      const sys = window.ENDINGS_SYSTEM;
+      if (!pg || !sys) { showToast("海报模块未加载，请刷新页面"); return; }
+      const ri = getRankInfo(state.profile.xp);
+      const diag = sys.pickDiagnosis({ scene, ...opts });
+      const today = getTodayLocalYmd();
+      let metrics = [];
+      let tone = "pass";
+      if (scene === "gameover") {
+        tone = "risk";
+        metrics = opts.isHell
+          ? [[`0`, "剩余理智"], [`${opts.streak || 0}`, "夜班连胜"], [`${state.profile.deaths}`, "累计挨锤"]]
+          : [[`0`, "剩余理智"], [`${state.runDeaths}`, "本局挨锤"], [`第${state.currentStageId}关`, "阵亡科室"]];
+      } else if (scene === "reward") {
+        tone = opts.isPerfect ? "pass" : "neutral";
+        metrics = [[`${state.hp}`, "剩余理智"], [`${state.stageFails}`, "本关挨锤"], [opts.isPerfect ? "满分" : "通关", "本关评价"]];
+      } else {
+        tone = "pass";
+        metrics = [[`${opts.cleared}/${STAGES.length}`, "通关关卡"], [`${opts.perfects}/${STAGES.length}`, "满分关卡"], [`${state.profile.deaths}`, "累计挨锤"]];
+      }
+      pg.openPosterModal({
+        modalRoot: $modalRoot,
+        escapeHtml,
+        onToast: showToast,
+        onOpenSubmit: () => { state.selectedFbTag = "#新关卡投稿"; openFeedbackModal(true); },
+        data: {
+          docTitle: diag.docTitle,
+          stamp: diag.stamp,
+          verdict: diag.verdict,
+          advice: diag.advice,
+          dateStr: today,
+          rankName: ri.cur.name,
+          tone,
+          accentColor: tone === "risk" ? "#d95243" : "#169887",
+          metrics
+        }
+      });
+    }
+
     function renderGameOver(q, choice) {
       state.screen = "gameover"; updateChrome();
       const isHell = state.mode === "nightshift";
@@ -1113,24 +1184,32 @@
         state.profile.nightBest = state.nightIdx; saveProfile(state.profile);
         addXP(Math.min(120, state.nightIdx * 15), "刷新夜班纪录！");
       }
+      unlockEnding("runaway_midnight");
+      if (isHell && state.nightIdx >= 5) unlockEnding("night_survivor");
+      const endingId = q.id === 1 ? "yellow_robe" : [6, 10, 11].includes(q.id) ? "medical_dept_tea" : "runaway_midnight";
+
       $screen.innerHTML = `
         ${renderKangarooCard(isHell ? `“夜班止步于第 ${state.nightIdx + 1} 题！<br>已连闯 ${state.nightIdx} 题，天亮了快回去补觉～”` : `“理智值归零，触发【连夜跑路】结局！<br>请假调休一天再战吧～”`)}
-        ${renderHakimiStrip("hakimi-panic.jpg", isHell ? `最高纪录已刷新为连闯 ${state.profile.nightBest || 0} 题！` : "情绪彻底崩溃啦！看看复盘卡回回血～")}
+        ${renderHakimiStrip("hakimi-panic.jpg", isHell ? `最高纪录已刷新为连闯 ${state.profile.nightBest || 0} 题！` : "情绪彻底崩溃啦！先领张诊断书留念～")}
         <div class="outcome-box fail">
           <div class="stamp">${isHell ? "夜班结束 · 连夜跑路" : "GAME OVER · 理智归零"}</div>
           <h2 class="outcome-title"><span>${choice.endEmoji}</span><span>${choice.endTitle}</span></h2>
           <p class="outcome-desc">${choice.endDesc}</p>
         </div>
         <div id="live-q-stat">${buildStatBarHtml(liveQStats[q.id], false)}</div>
+        <button class="btn btn-primary btn-full" id="go-poster" type="button" style="margin-bottom:9px;">生成「值班精神状态诊断书」分享卡</button>
         <details class="summary-item" style="margin-bottom:12px;"><summary><span>👀 查看本题【复盘小卡片】</span><span>▾</span></summary><div style="margin-top:10px;">${renderRxCard(q.card)}</div></details>
         <div class="action-row" style="margin-bottom:9px;">
-          <button class="btn btn-primary" id="go-retry" type="button">🔄 ${isHell ? "再战夜班" : "满血重开本关"}</button>
+          <button class="btn btn-amber" id="go-retry" type="button">🔄 ${isHell ? "再战夜班" : "满血重开本关"}</button>
           <button class="btn btn-secondary" id="go-hub" type="button">🏠 返回选关</button>
         </div>
-        ${isHell ? `<button class="btn btn-amber btn-full" id="hell-pk" type="button">⚔️ 生成好友 PK 挑战链接</button>` : ""}`;
+        ${isHell ? `<button class="btn btn-secondary btn-full" id="hell-pk" type="button">⚔️ 生成好友 PK 挑战链接</button>` : ""}
+        <button class="ugc-prompt-btn" id="go-ugc-submit" type="button">遇过更离谱的医院名场面？投稿变下期特别关（署名你的 ID）</button>`;
       animatePanel(true);
+      document.getElementById("go-poster").onclick = () => openDiagnosisPoster("gameover", { isHell, streak: state.nightIdx, endingId });
       document.getElementById("go-retry").onclick = () => isHell ? startNightShift() : startStage(state.currentStageId);
       document.getElementById("go-hub").onclick = () => { playSound("click"); renderHub(); };
+      document.getElementById("go-ugc-submit").onclick = () => { state.selectedFbTag = "#新关卡投稿"; openFeedbackModal(true); };
       const pkBtn = document.getElementById("hell-pk");
       if (pkBtn) pkBtn.onclick = () => copyPKLink(state.nightIdx, 0);
     }
@@ -1166,8 +1245,10 @@
         playSound("click");
         if (isHell) {
           state.nightIdx++;
+          if (state.nightIdx >= 5) unlockEnding("night_survivor");
           if (state.nightIdx >= state.nightQueue.length) {
             state.profile.nightBest = state.nightQueue.length; saveProfile(state.profile);
+            unlockEnding("clinic_saint");
             addXP(150, `夜班 ${state.nightQueue.length} 题全制霸！`); renderFinale();
           } else renderQuestion();
         } else {
@@ -1188,6 +1269,7 @@
 
       state.profile.stageRecords[st.id] = { cleared: true, perfect: Boolean(prev.perfect || isPerfect), title: (prev.perfect || isPerfect) ? st.perfectTitle : st.rewardTitle };
       saveProfile(state.profile);
+      unlockEnding("stage_clear_first");
       playSound("tongren"); launchConfetti();
       if (bonusXP > 0) addXP(bonusXP, bonusNote);
       updateChrome();
@@ -1195,6 +1277,12 @@
       const ri = getRankInfo(state.profile.xp);
       const nextSt = STAGES.find(s => s.id === st.id + 1);
       const allDone = STAGES.every(s => state.profile.stageRecords[s.id]?.cleared);
+      if (allDone) {
+        const perfectsAll = STAGES.filter(s => state.profile.stageRecords[s.id]?.perfect).length;
+        if (perfectsAll >= STAGES.length) unlockEnding("on_time_legend");
+        if ((state.profile.deaths || 0) === 0) unlockEnding("clinic_saint");
+        else if ((state.profile.deaths || 0) >= 5) unlockEnding("retake_king");
+      }
 
       $screen.innerHTML = `
         ${renderHakimiStrip("hakimi-phew.jpg", `呼～第 ${st.id} 关平安下班！`)}
@@ -1206,12 +1294,14 @@
           <div class="reward-xp">${bonusXP > 0 ? `+${bonusXP} EXP` : bonusNote} · ${ri.cur.icon} ${ri.cur.name}</div>
         </div>
         ${getHotCommentForStage(st.id) || ""}
+        <button class="btn btn-amber btn-full" id="reward-poster" type="button" style="margin-bottom:9px;">生成本关诊断书分享卡</button>
         <div class="action-row" style="margin-bottom:9px;">
           <button class="btn btn-secondary" id="reward-hub" type="button">🏠 返回选关</button>
           ${allDone ? `<button class="btn btn-primary" id="reward-finale" type="button">📜 结业诊断书</button>` : nextSt ? `<button class="btn btn-primary" id="reward-next" type="button">➡️ 第 ${nextSt.id} 关</button>` : ""}
         </div>
-        <button class="btn btn-amber btn-full" id="reward-stage-comment" type="button">💬 吐槽第 ${st.id} 关 / 看看大家留言</button>`;
+        <button class="btn btn-secondary btn-full" id="reward-stage-comment" type="button">💬 吐槽第 ${st.id} 关 / 看看大家留言</button>`;
       animatePanel();
+      document.getElementById("reward-poster").onclick = () => openDiagnosisPoster("reward", { isPerfect, stageName: st.name });
       document.getElementById("reward-hub").onclick = () => { playSound("click"); renderHub(); };
       const rn = document.getElementById("reward-next"); if (rn) rn.onclick = () => startStage(nextSt.id);
       const rf = document.getElementById("reward-finale"); if (rf) rf.onclick = () => renderFinale();
@@ -1253,8 +1343,7 @@
           <div style="font-size:13px;color:var(--muted);margin:6px 0 0;">当前职称：<strong>${ri.cur.icon} ${ri.cur.name}</strong>（${state.profile.xp} EXP） · <span style="white-space:nowrap;">夜班最佳 ${state.profile.nightBest || 0} 题</span></div>
         </div>
 
-        <button class="btn btn-primary btn-full" id="make-poster" type="button" style="margin-bottom:9px;">🖼️ 生成我的竖版战报海报（长按发朋友圈）</button>
-        <div id="poster-slot" style="text-align:center;margin-bottom:10px;"></div>
+        <button class="btn btn-primary btn-full" id="make-poster" type="button" style="margin-bottom:9px;">生成「值班精神状态诊断书」分享卡</button>
         <div class="action-row" style="margin-bottom:9px;">
           <button class="btn btn-amber" id="copy-pk" type="button">⚔️ 复制 PK 链接</button>
           <button class="btn btn-dark" id="finale-night" type="button">🔥 挑战夜班一命</button>
@@ -1262,15 +1351,17 @@
         <div class="action-row">
           <button class="btn btn-secondary" id="finale-hub" type="button">🏠 返回选关</button>
           <button class="btn btn-secondary" id="finale-chat" type="button">💬 去聊天室</button>
-        </div>`;
+        </div>
+        <button class="ugc-prompt-btn" id="finale-ugc-submit" type="button">遇过更离谱的医院名场面？投稿变下期特别关（署名你的 ID）</button>`;
       animatePanel();
       launchConfetti();
 
-      document.getElementById("make-poster").onclick = () => generatePoster(titleVerdict, cleared, perfects, ri);
+      document.getElementById("make-poster").onclick = () => openDiagnosisPoster("finale", { cleared, perfects, totalStages: STAGES.length, deaths });
       document.getElementById("copy-pk").onclick = () => copyPKLink(QUESTIONS.length, Math.max(0, 100 - state.profile.deaths * 5));
       document.getElementById("finale-night").onclick = () => startNightShift();
       document.getElementById("finale-hub").onclick = () => { playSound("click"); renderHub(); };
       document.getElementById("finale-chat").onclick = () => { playSound("click"); state.commentsReturn = "hub"; renderCommentsPage("总评区"); };
+      document.getElementById("finale-ugc-submit").onclick = () => { state.selectedFbTag = "#新关卡投稿"; openFeedbackModal(true); };
     }
 
     function copyPKLink(score, hp) {
@@ -1282,90 +1373,39 @@
       navigator.clipboard?.writeText(txt).then(() => showToast("✅ PK 挑战文案已复制！")).catch(() => prompt("复制发给朋友：", txt));
     }
 
-    async function generatePoster(verdict, cleared, perfects, ri) {
-      const c = document.createElement("canvas");
-      c.width = 720; c.height = 1080;
-      const ctx = c.getContext("2d");
-
-      const bg = ctx.createLinearGradient(0, 0, 0, 1080);
-      bg.addColorStop(0, "#eef8f5"); bg.addColorStop(1, "#fffaf0");
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, 720, 1080);
-
-      ctx.fillStyle = "#ffffff";
-      roundRect(ctx, 48, 48, 624, 984, 36); ctx.fill();
-      ctx.strokeStyle = "#d9e6e2"; ctx.lineWidth = 3; ctx.stroke();
-
-      ctx.fillStyle = "#f3effd"; roundRect(ctx, 195, 96, 330, 44, 22); ctx.fill();
-      ctx.fillStyle = "#5b439e"; ctx.font = "bold 21px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("✨ 香草哈基米 × Gemini", 360, 126);
-
-      ctx.fillStyle = "#1d2b2f"; ctx.font = "bold 46px sans-serif";
-      ctx.fillText("规培结业诊断书", 360, 214);
-      ctx.fillStyle = "#6c7d84"; ctx.font = "23px sans-serif";
-      ctx.fillText("《当医生的一天，你能忍住不发疯吗？》", 360, 260);
-
-      ctx.fillStyle = "#fff3d1"; roundRect(ctx, 130, 306, 460, 94, 26); ctx.fill();
-      ctx.strokeStyle = "#f0d484"; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = "#7a4f00"; ctx.font = "bold 21px sans-serif"; ctx.fillText("综合评定", 360, 342);
-      ctx.fillStyle = "#1d2b2f"; ctx.font = "bold 40px sans-serif"; ctx.fillText(verdict, 360, 386);
-
-      const stats = [
-        [`${cleared}/${STAGES.length}`, "通关关卡"],
-        [`${perfects}/${STAGES.length}`, "满分关卡"],
-        [`${state.profile.deaths}`, "累计踩雷"]
-      ];
-      stats.forEach((st, i) => {
-        const x = 92 + i * 184;
-        ctx.fillStyle = "#f7faf9"; roundRect(ctx, x, 440, 168, 122, 22); ctx.fill();
-        ctx.fillStyle = "#169887"; ctx.font = "bold 40px sans-serif"; ctx.fillText(st[0], x + 84, 496);
-        ctx.fillStyle = "#6c7d84"; ctx.font = "21px sans-serif"; ctx.fillText(st[1], x + 84, 538);
-      });
-
-      ctx.fillStyle = "#e8f6f3"; roundRect(ctx, 92, 594, 536, 108, 24); ctx.fill();
-      ctx.fillStyle = "#0e5248"; ctx.font = "bold 30px sans-serif"; ctx.fillText(`当前职称：${ri.cur.name}`, 360, 642);
-      ctx.fillStyle = "#3a6b63"; ctx.font = "22px sans-serif"; ctx.fillText(`${state.profile.xp} EXP · 夜班最佳连胜 ${state.profile.nightBest || 0} 题`, 360, 682);
-
-      // QR code area (local 425-byte qr-code.png first -> zero external dependency!)
-      const shareUrl = `${location.origin}${location.pathname}`;
-      let qrLoaded = false;
-      const loadQr = (src, useCors) => new Promise((resolve, reject) => {
-        const im = new Image();
-        if (useCors) im.crossOrigin = "anonymous";
-        im.onload = () => resolve(im);
-        im.onerror = reject;
-        im.src = src;
-        setTimeout(reject, 2200);
-      });
-      try {
-        let qrImg;
-        try { qrImg = await loadQr("qr-code.png", false); }
-        catch { qrImg = await loadQr(`https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=6&data=${encodeURIComponent(shareUrl)}`, true); }
-        ctx.fillStyle = "#fff"; roundRect(ctx, 278, 738, 164, 164, 16); ctx.fill();
-        ctx.strokeStyle = "#e4ebe8"; ctx.lineWidth = 2; ctx.stroke();
-        ctx.drawImage(qrImg, 286, 746, 148, 148);
-        qrLoaded = true;
-      } catch {}
-
-      ctx.fillStyle = "#1d2b2f"; ctx.font = "bold 26px sans-serif";
-      ctx.fillText(qrLoaded ? "长按识别二维码，测测你能活几关" : "来测测你在门诊能活过几分钟", 360, qrLoaded ? 948 : 828);
-      ctx.fillStyle = "#169887"; ctx.font = "bold 24px sans-serif";
-      ctx.fillText("doctor-game.pages.dev", 360, qrLoaded ? 988 : 876);
-      ctx.fillStyle = "#9aa7ad"; ctx.font = "17px sans-serif";
-      ctx.fillText("免费无广告 · 医患沟通趣味体验", 360, qrLoaded ? 1018 : 920);
-
-      const url = c.toDataURL("image/png");
-      document.getElementById("poster-slot").innerHTML = `
-        <img class="poster-preview" src="${url}" alt="战报海报" />
-        <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;align-items:center;">
-          <a class="btn btn-secondary" href="${url}" download="规培结业诊断书.png" style="padding:8px 18px;min-height:38px;font-size:13.5px;">⬇️ 电脑端下载海报 PNG</a>
-          <div style="font-size:12px;color:var(--muted);">📱 手机端直接长按上方图片保存发朋友圈</div>
-        </div>`;
-      showToast("✅ 战报海报已生成！");
-    }
-
-    function roundRect(ctx, x, y, w, h, r) {
-      ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    function openEndingsModal() {
+      playSound("click");
+      const sys = window.ENDINGS_SYSTEM;
+      if (!sys) return;
+      const st = sys.getStats(state.profile);
+      const listHtml = sys.ENDINGS.map(e => {
+        const rec = state.profile.endings?.[e.id];
+        const unlocked = Boolean(rec);
+        const rarityText = sys.RARITY_LABEL[e.rarity] || "普通";
+        return `
+          <div class="ending-card ${unlocked ? "" : "locked"}">
+            <div class="ending-icon">${unlocked ? escapeHtml(e.emoji) : "🔒"}</div>
+            <div class="ending-body">
+              <div class="ending-head">
+                <span class="ending-title">${unlocked ? escapeHtml(e.title) : "未解锁结局"}</span>
+                <span class="ending-rarity ${escapeHtml(e.rarity)}">${escapeHtml(rarityText)}</span>
+              </div>
+              <div class="ending-desc">${unlocked ? escapeHtml(e.roast) : escapeHtml(e.clue)}</div>
+              ${unlocked ? `<div class="ending-meta">已达成 ${Number(rec.count) || 1} 次 · 诊断：${escapeHtml(e.diagnosis)}</div>` : ""}
+            </div>
+          </div>`;
+      }).join("");
+      $modalRoot.innerHTML = `
+        <div class="modal-mask" id="modal-mask"><div class="modal-card">
+          <div class="modal-head"><h3 class="modal-title">🏆 结局图鉴（${st.unlocked} / ${st.total}）</h3><button class="btn-icon" id="close-modal" type="button">关闭</button></div>
+          <p style="font-size:12px;color:var(--muted);margin:0 0 8px;line-height:1.5;">触发各种翻车名场面、彩蛋与满分路线即可点亮图鉴，数据仅存本机。</p>
+          <div class="ending-grid">${listHtml}</div>
+          <button class="btn btn-primary btn-full" id="ok-endings" type="button">返回</button>
+        </div></div>`;
+      const close = () => { $modalRoot.innerHTML = ""; };
+      document.getElementById("close-modal").onclick = close;
+      document.getElementById("ok-endings").onclick = close;
+      document.getElementById("modal-mask").onclick = e => { if (e.target.id === "modal-mask") close(); };
     }
 
     /* ========= 8. PROFILE & FEEDBACK MODALS ========= */
@@ -1394,16 +1434,18 @@
           <div style="font-size:12.5px;font-weight:700;margin-top:8px;">📈 9 阶晋升阶梯</div>
           <div class="ladder">${ladderHtml}</div>
           <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">🏅 关卡勋章</div>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px;">${badgesHtml}</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px;">${badgesHtml}</div>
+          <button class="btn btn-amber btn-full" id="profile-open-endings" type="button" style="margin-bottom:9px;min-height:40px;padding:9px;font-size:13.5px;">🏆 查看结局图鉴（${escapeHtml(getEndingBadgeText().replace(/^图鉴\s*/, ""))}）</button>
           <button class="btn btn-secondary btn-full" id="reset-progress" type="button" style="padding:9px;min-height:38px;font-size:12.5px;color:#b92c1b;">🧹 重置本地进度（从 0 开始演示）</button>
         </div></div>`;
       document.getElementById("close-modal").onclick = () => { $modalRoot.innerHTML = ""; };
       document.getElementById("modal-mask").onclick = e => { if (e.target.id === "modal-mask") $modalRoot.innerHTML = ""; };
+      document.getElementById("profile-open-endings").onclick = () => openEndingsModal();
       document.getElementById("reset-progress").onclick = () => {
-        if (!confirm("确定清空本机经验、职称和通关记录，重新从 0 开始吗？（不影响云端聊天室）")) return;
+        if (!confirm("确定清空本机经验、职称、通关与结局图鉴记录，重新从 0 开始吗？（不影响云端聊天室）")) return;
         localStorage.removeItem(PROFILE_KEY);
         localStorage.removeItem("doctor_game_profile_v6");
-        state.profile = { xp: 0, deaths: 0, stageRecords: {}, qHistory: {}, nightBest: 0 };
+        state.profile = { xp: 0, deaths: 0, stageRecords: {}, qHistory: {}, endings: {}, achievements: {}, nightBest: 0 };
         $modalRoot.innerHTML = "";
         showToast("✅ 已重置进度，从医学生重新出发！");
         renderHub();
@@ -2318,7 +2360,10 @@
       mod.renderView($screen, {
         isSoundOn: () => state.soundOn,
         onBack: () => renderMainMenu(),
-        onClickSound: () => playSound("click")
+        onClickSound: () => playSound("click"),
+        onFishTap: (todayCount, totalCount) => {
+          if (totalCount >= 10) unlockEnding("woodfish_savior");
+        }
       });
       animatePanel();
     }
