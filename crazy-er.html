@@ -326,6 +326,14 @@
       letter-spacing: 0.2px; font-variant-numeric: tabular-nums; z-index: 3;
     }
     .er-event-badge span { color: #f2f4f3; font-weight: 700; font-size: 10.5px; }
+    .er-coffee-ico {
+      width: 22px; height: 22px; border-radius: 4px; object-fit: cover;
+      border: 1px solid var(--gold); background: var(--bg); flex-shrink: 0;
+    }
+    .er-buff-coffee {
+      width: 30px; height: 30px; border-radius: 6px; object-fit: cover;
+      border: 1.5px solid var(--ink); background: var(--bg); flex-shrink: 0;
+    }
     .er-wave-banner {
       position: absolute; top: 150px; left: 50%; transform: translateX(-50%) translateY(-10px);
       opacity: 0; pointer-events: none; z-index: 80;
@@ -494,6 +502,7 @@
   <div id="modal"></div>
 
   <script src="crazy-er-data.js?v=1.1.0"></script>
+  <script src="er-poster.js?v=1.0.0"></script>
   <script>
     (function () {
       const DATA = window.CRAZY_ER_DATA;
@@ -626,14 +635,17 @@
       const HERO_IMG = `assets/er/er-hero-poster.webp?v=${ASSET_VER}`;
       const REACT_OK_IMG = `assets/er/er-react-ok.webp?v=${ASSET_VER}`;
       const REACT_PANIC_IMG = `assets/er/er-react-panic.webp?v=${ASSET_VER}`;
+      const CHIEF_IMG = `assets/er/er-fever-chief.webp?v=${ASSET_VER}`;
+      const COFFEE_IMG = `assets/er/er-stamp-coffee.webp?v=${ASSET_VER}`;
       window.__erReactFallback = function (imgEl, state) {
         if (!imgEl || !imgEl.parentElement) return;
         imgEl.parentElement.innerHTML = getReactSvg(state || "idle");
       };
       function getReactHtml(state) {
         const isPanic = state === "bad";
-        const src = isPanic ? REACT_PANIC_IMG : REACT_OK_IMG;
-        const alt = isPanic ? "慌张" : "加油";
+        const isFever = state === "fever";
+        const src = isFever ? CHIEF_IMG : isPanic ? REACT_PANIC_IMG : REACT_OK_IMG;
+        const alt = isFever ? "主任附体" : isPanic ? "慌张" : "加油";
         const safeState = ["idle", "good", "ok", "bad", "fever"].includes(state) ? state : "idle";
         return `<img class="er-react-img" src="${src}" alt="${alt}" decoding="async" onerror="window.__erReactFallback(this,'${safeState}')" />`;
       }
@@ -642,9 +654,8 @@
         if (!el) return;
         const st = kind || "idle";
         el.className = "er-react-slot" + (st !== "idle" ? " " + st : "");
-        const wantPanic = st === "bad";
+        const wantSrc = st === "fever" ? CHIEF_IMG : st === "bad" ? REACT_PANIC_IMG : REACT_OK_IMG;
         const curImg = el.querySelector("img.er-react-img");
-        const wantSrc = wantPanic ? REACT_PANIC_IMG : REACT_OK_IMG;
         if (curImg && curImg.getAttribute("src") === wantSrc) return;
         el.innerHTML = getReactHtml(st);
       }
@@ -943,7 +954,7 @@
         const c = run.card;
         const w = getCurrentWave(run.timeLeft, run.totalSec);
         const evHtml = run.event
-          ? `<div class="er-event-badge">${esc(run.event.badge)} <span>${esc(run.event.hint)}</span></div>`
+          ? `<div class="er-event-badge">${run.event.id === "coffee_drop" ? `<img class="er-coffee-ico" src="${COFFEE_IMG}" alt="" onerror="this.style.display='none'" />` : ""}${esc(run.event.badge)} <span>${esc(run.event.hint)}</span></div>`
           : "";
         const btnsHtml = run.shuffledOpts.map((o, i) =>
           `<button class="er-action-btn" data-oi="${i}" type="button"><span class="er-btn-idx">${i + 1}</span>${esc(o.label)}</button>`
@@ -1174,7 +1185,7 @@
         const listHtml = choices.map(b =>
           `<button class="er-buff-btn" data-bid="${esc(b.id)}" type="button">
             <span class="er-buff-left">
-              <span class="er-buff-name">${esc(b.name)} <span class="er-arch-pill ${archCls(b.archetype)}">${esc(b.archetype || "增益")}</span></span>
+              <span class="er-buff-name">${b.id === "coffee" ? `<img class="er-buff-coffee" src="${COFFEE_IMG}" alt="" onerror="this.style.display='none'" />` : ""}${esc(b.name)} <span class="er-arch-pill ${archCls(b.archetype)}">${esc(b.archetype || "增益")}</span></span>
             </span>
             <span class="er-buff-eff">${esc(b.effect)}</span>
           </button>`
@@ -1239,26 +1250,38 @@
         updateTopChrome();
         playSfx("win");
 
-        const statsSnapshot = { saved: run.saved, maxCombo: run.maxCombo };
+        const statsSnapshot = {
+          saved: run.saved,
+          maxCombo: run.maxCombo,
+          modeLabel: modeSec === 120 ? "2 分钟爆肝" : "3 分钟速通",
+          level: newLv,
+          bannerTitle: dropRes.banner.title,
+          bannerRarity: dropRes.banner.rarity,
+          bannerDesc: dropRes.banner.desc,
+          isNew: dropRes.isNew
+        };
+        const dNow = new Date();
+        const dateStr = `${dNow.getFullYear()}-${String(dNow.getMonth() + 1).padStart(2, "0")}-${String(dNow.getDate()).padStart(2, "0")}`;
         run = null;
 
         $view.innerHTML = `
           <section class="er-panel" style="text-align:center;">
             <div class="er-clip" aria-hidden="true"></div>
             <div class="er-punch-row" aria-hidden="true"><span class="er-punch"></span><span class="er-punch"></span></div>
-            <div style="font-size:12px;font-weight:800;color:var(--red);letter-spacing:1px;">${newLv > oldLv ? `LEVEL UP! Lv.${oldLv} → Lv.${newLv}` : (isBest ? "NEW RECORD · 刷新纪录" : "本局结算")}</div>
-            <div class="er-title" style="font-size:44px;margin:6px 0;" id="end-score">0</div>
+            <div style="font-size:12px;font-weight:800;color:var(--red);letter-spacing:1px;margin-top:6px;">${newLv > oldLv ? `LEVEL UP! Lv.${oldLv} → Lv.${newLv}` : (isBest ? "NEW RECORD · 刷新纪录" : "本局结算")}</div>
+            <div class="er-title" style="font-size:44px;margin:4px 0 8px;" id="end-score">0</div>
             <div class="er-kpi-row">
               <div class="er-kpi"><div class="er-kpi-val">${statsSnapshot.saved}</div><div class="er-kpi-lbl">接诊人数</div></div>
               <div class="er-kpi"><div class="er-kpi-val">×${statsSnapshot.maxCombo}</div><div class="er-kpi-lbl">最高连击</div></div>
               <div class="er-kpi"><div class="er-kpi-val" id="end-rep">+0</div><div class="er-kpi-lbl">声望经验</div></div>
             </div>
-            <div class="er-kpi" style="background:var(--red-soft);border-color:#e7b8b0;margin-bottom:14px;">
+            <div class="er-kpi" style="background:var(--red-soft);border-color:var(--gold);margin-bottom:12px;box-shadow:inset 0 0 0 1px rgba(201,59,43,0.28);">
               <div class="er-kpi-val" style="color:var(--red);font-size:22px;">${esc(dropRes.banner.title)}</div>
               <div class="er-kpi-lbl">${esc(dropRes.banner.rarity)}锦旗 · ${dropRes.isNew ? "新收录!" : "已拥有"}</div>
             </div>
-            <button class="er-btn-primary" id="btn-again" type="button">再来一把</button>
-            <button class="er-btn-sec" id="btn-home" type="button">查看锦旗墙</button>
+            <button class="er-btn-primary" id="btn-poster" type="button" style="background:var(--red);box-shadow:0 4px 0 var(--red-dark);font-size:15.5px;padding:12px;">生成锦旗战报分享图</button>
+            <button class="er-btn-primary" id="btn-again" type="button" style="padding:12px;font-size:15.5px;">再来一把</button>
+            <button class="er-btn-sec" id="btn-home" type="button" style="padding:10px;">查看锦旗墙</button>
           </section>`;
 
         // Dopamine number roll-up animation
@@ -1274,6 +1297,25 @@
           if (k >= steps) clearInterval(roll);
         }, 28);
 
+        document.getElementById("btn-poster").onclick = () => {
+          if (!window.ER_POSTER) { toast("战报模块未加载，请刷新重试"); return; }
+          window.ER_POSTER.openModal({
+            modalRoot: $modal,
+            onToast: toast,
+            data: {
+              score: finalScore,
+              saved: statsSnapshot.saved,
+              maxCombo: statsSnapshot.maxCombo,
+              level: statsSnapshot.level,
+              modeLabel: statsSnapshot.modeLabel,
+              bannerTitle: statsSnapshot.bannerTitle,
+              bannerRarity: statsSnapshot.bannerRarity,
+              bannerDesc: statsSnapshot.bannerDesc,
+              isNew: statsSnapshot.isNew,
+              dateStr
+            }
+          });
+        };
         document.getElementById("btn-again").onclick = () => startGame();
         document.getElementById("btn-home").onclick = () => renderHome();
       }
