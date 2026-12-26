@@ -197,18 +197,39 @@ mark.hl-red { background: #fde2de; color: #8c261b; padding: 1px 5px; border-radi
 .daily-bar-left { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 800; color: var(--coral); min-width: 0; }
 .daily-bar.done .daily-bar-left { color: var(--mint-dark); }
 .daily-bar-right { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; flex-shrink: 0; }
-.er-entry-bar {
-  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  background: var(--amber-soft); border: 1.5px solid #dec182; border-left: 4px solid var(--amber);
-  border-radius: 10px; padding: 11px 13px; margin: 0 0 12px;
-  color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 800;
-  transition: background 0.14s ease, transform 0.08s ease;
+/* Hero Main Game Card on #menu (Crazy ER promoted to C-spot!) */
+.er-hero-card {
+  width: 100%; display: block; text-decoration: none;
+  background: var(--paper); border: 2px solid var(--ink);
+  border-top: 5px solid var(--mint); border-radius: 12px;
+  padding: 13px 14px; margin: 0 0 12px;
+  box-shadow: 0 4px 0 rgba(24, 33, 31, 0.16);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
 }
-.er-entry-bar:hover { background: #f5e6c5; }
-.er-entry-bar:active { transform: scale(0.99); }
-.er-entry-left { display: inline-flex; align-items: center; gap: 8px; color: #7a460b; }
-.er-entry-tag { font-size: 11px; font-weight: 800; color: #fff; background: var(--coral); padding: 1px 6px; border-radius: 4px; letter-spacing: 0.4px; }
-.er-entry-right { font-size: 12px; font-weight: 700; color: #7a460b; white-space: nowrap; }
+.er-hero-card:hover { transform: translateY(-1px); }
+.er-hero-card:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(24, 33, 31, 0.16); }
+.er-hero-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.er-hero-title { display: inline-flex; align-items: center; gap: 7px; font-size: 17px; font-weight: 900; color: var(--mint); letter-spacing: -0.2px; }
+.er-entry-tag { font-size: 10.5px; font-weight: 800; color: #fff; background: var(--coral); padding: 1px 6px; border-radius: 4px; letter-spacing: 0.4px; }
+.er-hero-stats { display: flex; gap: 12px; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+.er-hero-stats strong { color: var(--ink); }
+.er-hero-cta {
+  width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px;
+  background: var(--mint); color: #fff; border: 2px solid var(--ink);
+  border-radius: 9px; padding: 10px 14px; font-size: 14.5px; font-weight: 900;
+  box-shadow: 0 3px 0 var(--mint-dark);
+}
+.splash-sec-link {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  width: 100%; margin-top: 9px; padding: 10px 14px; min-height: 40px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  font-size: 13.5px; font-weight: 700; color: var(--ink); cursor: pointer;
+  transition: background 0.14s ease;
+}
+.splash-sec-link:hover { background: #e8e5dc; }
+.clean-tile.secondary-main { background: var(--mint-soft); border-color: #bfd4ce; color: var(--mint-dark); }
+.clean-tile.secondary-main .clean-tile-top { color: var(--mint); }
+.clean-tile.secondary-main .clean-tile-num { color: var(--mint-dark); }
 
 /* Ultra-clean 2x2 Primary Hub Grid (#menu) */
 .clean-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }

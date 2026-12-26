@@ -234,6 +234,24 @@
     .er-stage[data-kind="沟通"],
     .er-stage[data-kind="协作"] { --kc: #23538c; --kc-soft: #ebf1f8; }
     .er-stage[data-kind="生态"] { --kc: #0f4c43; --kc-soft: #e5efec; }
+    .er-stage[data-kind="事件"] { --kc: #18211f; --kc-soft: #fdf3d4; border-left-color: #f2c14e; }
+    .er-stage[data-kind="事件"] .er-stage-meta {
+      background: repeating-linear-gradient(-45deg, #18211f 0 10px, #f2c14e 10px 18px);
+      border-bottom: 2px solid #18211f;
+      color: #fff;
+    }
+    .er-stage[data-kind="事件"] .er-stage-meta > span:last-child {
+      background: #18211f; color: #f2c14e; padding: 1px 6px; border-radius: 3px;
+    }
+    .er-stage[data-kind="事件"] .er-ecg {
+      background: rgba(251, 250, 244, 0.92); border-radius: 4px; padding: 0 3px; color: #c93b2b;
+    }
+    .er-stage[data-kind="事件"] .er-card-kind {
+      background: #18211f; color: #f2c14e; border-color: #18211f;
+    }
+    .er-stage[data-kind="事件"] .er-card-sub {
+      border-left-color: #b86a1f; background: #fdf3d4;
+    }
 
     /* Archival clip & binder holes */
     .er-stage-clip {
@@ -417,9 +435,42 @@
     .er-action-btn.hit-good { background: var(--er); border-color: var(--ink); color: #fff; box-shadow: 0 4px 0 var(--er-dark); }
     .er-action-btn.hit-ok { background: var(--amber); border-color: var(--ink); color: #fff; box-shadow: 0 4px 0 var(--amber-dark); }
     .er-action-btn.hit-bad { background: var(--red); border-color: var(--ink); color: #fff; box-shadow: 0 4px 0 var(--red-dark); }
+    .er-action-btn.reveal-best {
+      background: var(--er-soft); border-color: var(--er); color: var(--er);
+      box-shadow: 0 0 0 2.5px var(--er), 0 4px 0 var(--er-dark);
+    }
+    .er-action-btn.reveal-best::after {
+      content: "正解";
+      position: absolute; top: 4px; right: 6px;
+      font-size: 9.5px; font-weight: 900; line-height: 1.2;
+      background: var(--er); color: #fff; padding: 1px 5px; border-radius: 3px;
+    }
     .er-action-btn.hit-good .er-btn-idx,
     .er-action-btn.hit-ok .er-btn-idx,
     .er-action-btn.hit-bad .er-btn-idx { color: rgba(255,255,255,0.75); }
+    .er-wrong-fold {
+      margin-top: 10px; text-align: left;
+      background: var(--bg); border: 1.5px solid var(--ink); border-radius: 8px; padding: 8px 10px;
+    }
+    .er-wrong-fold summary {
+      list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+      font-size: 12.5px; font-weight: 900; color: var(--ink);
+    }
+    .er-wrong-fold summary::-webkit-details-marker { display: none; }
+    .er-wrong-fold summary::after { content: "▾"; font-size: 12px; color: var(--muted); }
+    .er-wrong-fold[open] summary::after { content: "▴"; }
+    .er-wrong-list { margin-top: 8px; display: flex; flex-direction: column; gap: 7px; max-height: 180px; overflow-y: auto; }
+    .er-wrong-item {
+      background: var(--paper); border: 1.5px solid var(--line); border-left: 4px solid var(--red);
+      border-radius: 6px; padding: 7px 9px; font-size: 12px; line-height: 1.45;
+    }
+    .er-wrong-item strong { color: var(--ink); }
+    .er-wrong-ans { color: var(--er); font-weight: 800; }
+    .er-wrong-bad { color: var(--red); font-weight: 700; }
+    .er-wrong-link {
+      display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 800;
+      color: var(--er); text-decoration: none; border-bottom: 1.5px dashed var(--er);
+    }
 
     .er-foot-note { text-align: center; font-size: 10.5px; color: var(--muted); margin-top: 8px; }
 
@@ -501,7 +552,7 @@
   </main>
   <div id="modal"></div>
 
-  <script src="crazy-er-data.js?v=1.1.0"></script>
+  <script src="crazy-er-data.js?v=1.2.0"></script>
   <script src="er-poster.js?v=1.0.0"></script>
   <script>
     (function () {
@@ -603,7 +654,7 @@
         if (ratio > 0.33) return DATA.WAVES[1];
         return DATA.WAVES[2];
       }
-      /* ---- 7 unified 24x24 linear SVG icons (stroke-width: 2, zero native Emoji) ---- */
+      /* ---- 8 unified 24x24 linear SVG icons (stroke-width: 2, zero native Emoji) ---- */
       const KIND_META = {
         "急诊": { stamp: "危重 / 红线", svg: '<path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/>' },
         "红线": { stamp: "危重 / 红线", svg: '<path d="M12 2 2 20h20L12 2Z"/><path d="M12 9v4M12 17h.01"/>' },
@@ -611,7 +662,8 @@
         "法规": { stamp: "病历留痕", svg: '<path d="M12 3v18M5 21h14M4 7h16"/><path d="m6 7-3 7a3 3 0 0 0 6 0l-3-7Z"/><path d="m18 7-3 7a3 3 0 0 0 6 0l-3-7Z"/>' },
         "沟通": { stamp: "病历留痕", svg: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/><path d="M8 9h8M8 13h5"/>' },
         "协作": { stamp: "病历留痕", svg: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14a4.5 4.5 0 0 1 4 4.5"/>' },
-        "生态": { stamp: "规培日常", svg: '<path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v3M10 2v3M14 2v3"/>' }
+        "生态": { stamp: "规培日常", svg: '<path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v3M10 2v3M14 2v3"/>' },
+        "事件": { stamp: "突发事件", svg: '<path d="M7 18h10a1 1 0 0 0 1-1v-4a6 6 0 0 0-12 0v4a1 1 0 0 0 1 1Z"/><path d="M4 21h16M12 2v3M4.9 5.9l2.1 2.1M19.1 5.9l-2.1 2.1"/>' }
       };
       function getKindIconSvg(kind) {
         const inner = KIND_META[kind]?.svg || KIND_META["急诊"].svg;
@@ -685,7 +737,7 @@
         $modal.innerHTML = `
           <div class="er-mask" id="m-mask"><div class="er-modal">
             <h3>急诊值班速查规则</h3>
-            <p style="margin-bottom:10px;">40 张卡池 · 无需长教程，看懂这 6 个数就行</p>
+            <p style="margin-bottom:10px;">${DATA.CARDS.length} 张均衡卡池 · 无需长教程，看懂这 6 个数就行</p>
             <div class="er-rule-grid">
               <div class="er-rule-cell"><div class="er-rule-k">理智值</div><div class="er-rule-v">初始 100 · 归零下班</div></div>
               <div class="er-rule-cell"><div class="er-rule-k">单卡限时</div><div class="er-rule-v">7.2 / 6.0 / 4.8s</div></div>
@@ -844,12 +896,49 @@
         document.getElementById("btn-start").onclick = () => startGame();
       }
 
+      function shuffleArray(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+      function refillBag(recentTail) {
+        const tailSet = new Set(recentTail || []);
+        const bag = shuffleArray(DATA.CARDS);
+        // Ensure first 2 cards of the new bag don't match the last 2 of the previous bag
+        if (bag.length >= 4 && tailSet.size > 0) {
+          for (let pos = 0; pos < 2; pos++) {
+            if (tailSet.has(bag[pos].id)) {
+              const swapIdx = bag.findIndex((c, idx) => idx >= 2 && !tailSet.has(c.id));
+              if (swapIdx >= 2) [bag[pos], bag[swapIdx]] = [bag[swapIdx], bag[pos]];
+            }
+          }
+        }
+        return bag;
+      }
+      function drawFromBag() {
+        if (!run.bag || !run.bag.length) {
+          run.bag = refillBag(run.recentTail);
+        }
+        const card = run.bag.shift();
+        run.recentTail = [...(run.recentTail || []), card.id].slice(-2);
+        return card;
+      }
+      function highlightBestOption() {
+        const bestIdx = run.shuffledOpts.findIndex(o => o.tier === "best");
+        if (bestIdx >= 0) {
+          const b = $view.querySelector(`.er-action-btn[data-oi="${bestIdx}"]`);
+          if (b) b.classList.add("reveal-best");
+        }
+      }
+
       function nextCard() {
-        const pool = DATA.CARDS.filter(c => c.id !== run.lastCardId);
-        const card = pick(pool.length ? pool : DATA.CARDS);
+        const card = drawFromBag();
         run.lastCardId = card.id;
         run.card = card;
-        run.shuffledOpts = [...card.opts].sort(() => Math.random() - 0.5);
+        run.shuffledOpts = shuffleArray(card.opts);
         run.cardsUntilEvent--;
         if (run.cardsUntilEvent <= 0) {
           run.event = pick(DATA.EVENTS);
@@ -878,6 +967,9 @@
           paused: false,
           locked: false,
           lastCardId: null,
+          bag: [],
+          recentTail: [],
+          wrongLog: [],
           card: null,
           event: null,
           cardsUntilEvent: 4 + Math.floor(Math.random() * 2),
@@ -1033,7 +1125,7 @@
         if (!run.locked) {
           setReactBadge(run.feverLeft > 0 ? "fever" : (run.hp <= 30 ? "bad" : "idle"));
         }
-        if (rs && run.feverLeft > 0) rs.innerHTML = `<span class="er-roast-fever">主任附体 ×2（${run.feverLeft.toFixed(1)}s）</span>`;
+        if (rs && run.feverLeft > 0 && !run.locked) rs.innerHTML = `<span class="er-roast-fever">主任附体 ×2（${run.feverLeft.toFixed(1)}s）</span>`;
       }
 
       function spawnFloat(text, cls) {
@@ -1043,7 +1135,7 @@
         el.className = `er-float ${cls}`;
         el.textContent = text;
         el.style.left = "50%";
-        el.style.top = "44%";
+        el.style.top = "30%";
         stage.appendChild(el);
         setTimeout(() => el.remove(), 660);
       }
@@ -1067,19 +1159,31 @@
       }
 
       function handleTimeout() {
+        if (!run || run.locked) return;
+        run.locked = true;
         run.combo = 0;
         run.mistakes++;
         run.hp = Math.max(0, run.hp - 20);
-        run.roastText = "犹豫太久，患者急哭了！";
+        const bestOpt = run.card?.opts.find(o => o.tier === "best");
+        const bestLbl = bestOpt ? bestOpt.label : "";
+        run.roastText = bestLbl ? `超时！→ ${bestLbl}` : "犹豫太久，患者急哭了！";
         run.roastKind = "bad";
+        run.wrongLog.push({
+          tag: run.card?.tag || "急诊卡",
+          kind: run.card?.kind || "急诊",
+          chosen: "超时未选",
+          best: bestLbl,
+          roast: "犹豫太久，错过处置窗口"
+        });
+        const rs = document.getElementById("roast-slot");
+        if (rs) rs.innerHTML = `<span class="er-roast-bad">${esc(run.roastText)}</span>`;
+        highlightBestOption();
+        spawnFloat("-20", "bad");
         playSfx("bad");
         setReactBadge("bad");
         triggerVignette();
         $app.classList.remove("shake"); void $app.offsetWidth; $app.classList.add("shake");
-        if (run.hp > 0 && run.timeLeft > 0) {
-          nextCard();
-          renderPlay(true);
-        }
+        setTimeout(() => afterAnswer(false), 580);
       }
 
       function chooseOption(idx, btnEl) {
@@ -1154,14 +1258,27 @@
             const tLoss = 4 + run.badTimeExtra;
             run.hp = Math.max(0, run.hp - hpLoss);
             run.timeLeft = Math.max(0, run.timeLeft - tLoss);
-            run.roastText = opt.roast || "踩雷了！";
+            const bestOpt = run.card?.opts.find(o => o.tier === "best");
+            const bestLbl = bestOpt ? bestOpt.label : "";
+            const shortRoast = opt.roast || "踩雷了！";
+            run.roastText = bestLbl ? `${shortRoast} → ${bestLbl}` : shortRoast;
             run.roastKind = "bad";
+            run.wrongLog.push({
+              tag: run.card?.tag || "急诊卡",
+              kind: run.card?.kind || "急诊",
+              chosen: opt.label,
+              best: bestLbl,
+              roast: shortRoast
+            });
+            const rs = document.getElementById("roast-slot");
+            if (rs) rs.innerHTML = `<span class="er-roast-bad">${esc(run.roastText)}</span>`;
+            highlightBestOption();
             spawnFloat(`-${hpLoss}`, "bad");
             setReactBadge("bad");
             playSfx("bad");
             triggerVignette();
             $app.classList.remove("shake"); void $app.offsetWidth; $app.classList.add("shake");
-            setTimeout(() => afterAnswer(false), 340);
+            setTimeout(() => afterAnswer(false), 620);
           }
         }
       }
@@ -1253,6 +1370,7 @@
         const statsSnapshot = {
           saved: run.saved,
           maxCombo: run.maxCombo,
+          wrongLog: Array.isArray(run.wrongLog) ? [...run.wrongLog] : [],
           modeLabel: modeSec === 120 ? "2 分钟爆肝" : "3 分钟速通",
           level: newLv,
           bannerTitle: dropRes.banner.title,
@@ -1260,6 +1378,20 @@
           bannerDesc: dropRes.banner.desc,
           isNew: dropRes.isNew
         };
+        const wrongHtml = statsSnapshot.wrongLog.length
+          ? `<details class="er-wrong-fold">
+               <summary><span>本局翻车回放（${statsSnapshot.wrongLog.length} 题）</span></summary>
+               <div class="er-wrong-list">
+                 ${statsSnapshot.wrongLog.map(w => `
+                   <div class="er-wrong-item">
+                     <div><strong>${esc(w.tag)}</strong> <span style="color:var(--muted);font-size:11px;">[${esc(w.kind)}]</span></div>
+                     <div>你选：<span class="er-wrong-bad">${esc(w.chosen)}</span> · 正解：<span class="er-wrong-ans">${esc(w.best)}</span></div>
+                     <div style="color:var(--muted);font-size:11px;">${esc(w.roast)}</div>
+                   </div>`).join("")}
+               </div>
+               <a class="er-wrong-link" href="index.html#hub">去主站 14 题查看深度法条 ›</a>
+             </details>`
+          : `<div style="margin-top:10px;font-size:12px;font-weight:700;color:var(--er);">本局零翻车 · <a class="er-wrong-link" href="index.html#hub" style="margin:0;">去主站挑战深度 14 题 ›</a></div>`;
         const dNow = new Date();
         const dateStr = `${dNow.getFullYear()}-${String(dNow.getMonth() + 1).padStart(2, "0")}-${String(dNow.getDate()).padStart(2, "0")}`;
         run = null;
@@ -1282,6 +1414,7 @@
             <button class="er-btn-primary" id="btn-poster" type="button" style="background:var(--red);box-shadow:0 4px 0 var(--red-dark);font-size:15.5px;padding:12px;">生成锦旗战报分享图</button>
             <button class="er-btn-primary" id="btn-again" type="button" style="padding:12px;font-size:15.5px;">再来一把</button>
             <button class="er-btn-sec" id="btn-home" type="button" style="padding:10px;">查看锦旗墙</button>
+            ${wrongHtml}
           </section>`;
 
         // Dopamine number roll-up animation

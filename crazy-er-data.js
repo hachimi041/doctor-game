@@ -1,10 +1,11 @@
 /* =========================================================
- * 「疯狂急诊室」40张极简卡池、班次波次、突发事件、流派肉鸽与锦旗数据 (v1.1.0)
+ * 「疯狂急诊室」46张均衡卡池、班次波次、突发事件、流派肉鸽与锦旗数据 (v1.2.0)
+ * 配比：急诊/用药 13 (28.3%) · 伦理/法规/沟通/协作/红线 14 (30.4%) · 生态 11 (23.9%) · 事件 8 (17.4%)
  * 约束：娱乐简化机制，仅供参考，不构成正式医疗建议。
  * ========================================================= */
 (function () {
   const CARDS = [
-    /* ---------- 原有 16 张核心卡 ---------- */
+    /* ---------- 原有 16 张核心卡（完整保留） ---------- */
     {
       id: "vf",
       tag: "室颤",
@@ -198,7 +199,7 @@
       ]
     },
 
-    /* ---------- 新增 12 张急诊 / 用药 / 法规 / 红线卡 ---------- */
+    /* ---------- 新增 3 张急诊 / 用药红线 ---------- */
     {
       id: "sepsis",
       tag: "感染性休克",
@@ -224,54 +225,6 @@
       ]
     },
     {
-      id: "dka",
-      tag: "酮症酸中毒",
-      sub: "pH 7.1 糖28",
-      kind: "急诊",
-      opts: [
-        { label: "补液+胰岛", tier: "best" },
-        { label: "查电解质", tier: "ok", note: "快补液，盯紧血钾！" },
-        { label: "大量静推糖", tier: "bad", roast: "高糖还推糖：直接飙！" },
-        { label: "猛推碳酸氢", tier: "bad", roast: "盲目纠酸诱发低钾！" }
-      ]
-    },
-    {
-      id: "asthma_ex",
-      tag: "哮喘重发作",
-      sub: "三凹征发绀",
-      kind: "急诊",
-      opts: [
-        { label: "雾化支扩药", tier: "best" },
-        { label: "吸氧建通道", tier: "ok", note: "先通气，支扩要跟上！" },
-        { label: "给吗啡镇静", tier: "bad", roast: "抑制呼吸：当场窒息！" },
-        { label: "只拍胸片等", tier: "bad", roast: "憋成静音肺就晚了！" }
-      ]
-    },
-    {
-      id: "pe",
-      tag: "术后突发憋",
-      sub: "D二聚体飙升",
-      kind: "急诊",
-      opts: [
-        { label: "启动CTPA", tier: "best" },
-        { label: "抗凝评估", tier: "ok", note: "还要尽快明确诊断！" },
-        { label: "下床多走动", tier: "bad", roast: "栓子再脱落：要命！" },
-        { label: "按胃痛处理", tier: "bad", roast: "漏诊肺栓塞：大雷！" }
-      ]
-    },
-    {
-      id: "gi_bleed",
-      tag: "大量呕血",
-      sub: "HR 128 BP 78",
-      kind: "急诊",
-      opts: [
-        { label: "双通路补液", tier: "best" },
-        { label: "禁食查血型", tier: "ok", note: "快建通路稳住血压！" },
-        { label: "口服止痛药", tier: "bad", roast: "NSAIDs越吃越穿孔！" },
-        { label: "先做胃肠镜", tier: "bad", roast: "休克未稳做镜：危！" }
-      ]
-    },
-    {
       id: "metformin_ct",
       tag: "增强CT前",
       sub: "eGFR 28",
@@ -283,30 +236,8 @@
         { label: "加倍二甲胍", tier: "bad", roast: "肾差还加倍：危！" }
       ]
     },
-    {
-      id: "warfarin",
-      tag: "华法林过量",
-      sub: "INR 6.8 出血",
-      kind: "用药",
-      opts: [
-        { label: "停药+维K", tier: "best" },
-        { label: "急复查凝血", tier: "ok", note: "快停药并拮抗止血！" },
-        { label: "加量防血栓", tier: "bad", roast: "INR近7加量：飙血！" },
-        { label: "直接去拔牙", tier: "bad", roast: "凝血崩溃拔牙：危！" }
-      ]
-    },
-    {
-      id: "opioid_od",
-      tag: "阿片过量",
-      sub: "呼吸 5次/分",
-      kind: "用药",
-      opts: [
-        { label: "纳洛酮解救", tier: "best" },
-        { label: "气道支持", tier: "ok", note: "稳，快上特异拮抗剂！" },
-        { label: "再推安定", tier: "bad", roast: "呼吸抑制叠满：危！" },
-        { label: "让其睡会儿", tier: "bad", roast: "睡过去就醒不来了！" }
-      ]
-    },
+
+    /* ---------- 新增 8 张伦理 / 法规 / 沟通 / 协作快打 ---------- */
     {
       id: "minor_consent",
       tag: "未成年手术",
@@ -332,19 +263,79 @@
       ]
     },
     {
-      id: "antibiotic",
-      tag: "普通感冒",
-      sub: "家属索输液",
-      kind: "红线",
+      id: "blood_refuse",
+      tag: "清醒拒输血",
+      sub: "信仰拒血危重",
+      kind: "法规",
       opts: [
-        { label: "解释拒输液", tier: "best" },
-        { label: "对症多喝水", tier: "ok", note: "讲清病毒不用抗菌药！" },
-        { label: "上广谱头孢", tier: "bad", roast: "滥用抗菌药：扣绩效！" },
-        { label: "开昂贵中成", tier: "bad", roast: "无指征开药被抽查！" }
+        { label: "尊意留痕护", tier: "best" },
+        { label: "反复告知险", tier: "ok", note: "写清拒签并求替代！" },
+        { label: "偷输救命血", tier: "bad", roast: "违背清醒拒权：涉侵权！" },
+        { label: "直接签放弃", tier: "bad", roast: "还有替代稳妥方案！" }
+      ]
+    },
+    {
+      id: "teen_preg",
+      tag: "15岁早孕女",
+      sub: "爸在门外催",
+      kind: "法规",
+      opts: [
+        { label: "护隐评监护", tier: "best" },
+        { label: "独谈问风险", tier: "ok", note: "兼顾隐私与法定保护！" },
+        { label: "冲门喊早孕", tier: "bad", roast: "未成年也享隐私权！" },
+        { label: "私开打胎药", tier: "bad", roast: "超规范且极高风险！" }
+      ]
+    },
+    {
+      id: "er_no_sign",
+      tag: "濒危无家属",
+      sub: "心跳骤停",
+      kind: "法规",
+      opts: [
+        { label: "院领批急抢", tier: "best" },
+        { label: "同步警联家", tier: "ok", note: "生命优先，立即报批！" },
+        { label: "等签字干看", tier: "bad", roast: "延误黄金抢救期！" },
+        { label: "路人代签字", tier: "bad", roast: "非近亲属签字无效！" }
+      ]
+    },
+    {
+      id: "bad_news",
+      tag: "晚期癌告知",
+      sub: "家属禁告本人",
+      kind: "沟通",
+      opts: [
+        { label: "评本人意愿", tier: "best" },
+        { label: "温和分步讲", tier: "ok", note: "先稳情绪再讲治疗！" },
+        { label: "甩单直宣判", tier: "bad", roast: "生硬刺激崩心态！" },
+        { label: "永远骗没事", tier: "bad", roast: "剥夺本人医疗决定权！" }
+      ]
+    },
+    {
+      id: "refuse_leave",
+      tag: "病愈拒出院",
+      sub: "赖床占急诊",
+      kind: "沟通",
+      opts: [
+        { label: "讲标引社工", tier: "best" },
+        { label: "报医务协商", tier: "ok", note: "流程留痕避免硬冲突！" },
+        { label: "断水又拔电", tier: "bad", roast: "侵权激化大冲突！" },
+        { label: "保安抬出去", tier: "bad", roast: "秒上社会新闻热搜！" }
+      ]
+    },
+    {
+      id: "senior_blame",
+      tag: "带教甩黑锅",
+      sub: "群说你开错",
+      kind: "协作",
+      opts: [
+        { label: "核医嘱留证", tier: "best" },
+        { label: "私下找核对", tier: "ok", note: "用记录说话别情绪化！" },
+        { label: "群里爆粗骂", tier: "bad", roast: "职场形象瞬间炸裂！" },
+        { label: "含泪认全责", tier: "bad", roast: "背下医疗事故大锅！" }
       ]
     },
 
-    /* ---------- 新增 12 张医院生态 / 规培名场面卡 ---------- */
+    /* ---------- 新增 11 张医院生态 / 规培名场面 ---------- */
     {
       id: "shift_meal",
       tag: "刚拆外卖",
@@ -430,18 +421,6 @@
       ]
     },
     {
-      id: "tea_time",
-      tag: "连轴第12时",
-      sub: "眼神已发直",
-      kind: "生态",
-      opts: [
-        { label: "喝水换个班", tier: "best" },
-        { label: "冰美式续命", tier: "ok", note: "提神后记得双人核对！" },
-        { label: "硬扛不复核", tier: "bad", roast: "疲劳发错药：大雷！" },
-        { label: "连灌三罐饮", tier: "bad", roast: "心率飙150手直抖！" }
-      ]
-    },
-    {
       id: "badge_lost",
       tag: "冲进更衣室",
       sub: "工牌忘家里",
@@ -487,6 +466,104 @@
         { label: "提醒保隐私", tier: "ok", note: "切忌肢体争抢手机！" },
         { label: "上手夺手机", tier: "bad", roast: "冲突升级直接报警！" },
         { label: "任拍他床单", tier: "bad", roast: "他床隐私一并泄光！" }
+      ]
+    },
+
+    /* ---------- 新增 8 张突发事件（kind: "事件"） ---------- */
+    {
+      id: "ev_blackout",
+      tag: "急诊突停电",
+      sub: "监护仪黑屏",
+      kind: "事件",
+      opts: [
+        { label: "切备电手按", tier: "best" },
+        { label: "开应急查气", tier: "ok", note: "快确认呼吸机供电！" },
+        { label: "摸黑干发呆", tier: "bad", roast: "断电十秒都危及生命！" },
+        { label: "先拍朋友圈", tier: "bad", roast: "救命关头别玩手机！" }
+      ]
+    },
+    {
+      id: "ev_drunk",
+      tag: "酒醉男砸桌",
+      sub: "挥拳逼插队",
+      kind: "事件",
+      opts: [
+        { label: "拉铃撤患者", tier: "best" },
+        { label: "退步报安保", tier: "ok", note: "保持距离避免受伤！" },
+        { label: "拿架子对刚", tier: "bad", roast: "动手极易反吃大亏！" },
+        { label: "凑近劝醒酒", tier: "bad", roast: "酒后失控容易挨拳！" }
+      ]
+    },
+    {
+      id: "ev_his_down",
+      tag: "系统全崩溃",
+      sub: "开不出医嘱",
+      kind: "事件",
+      opts: [
+        { label: "启纸质应急", tier: "best" },
+        { label: "报信息科查", tier: "ok", note: "危重先手写补录执行！" },
+        { label: "停抢救等修", tier: "bad", roast: "人命岂能等重启！" },
+        { label: "怒踹电脑机", tier: "bad", roast: "踢坏主机更没法修！" }
+      ]
+    },
+    {
+      id: "ev_needlestick",
+      tag: "抽血针刺伤",
+      sub: "手套破渗血",
+      kind: "事件",
+      opts: [
+        { label: "挤冲消毒报", tier: "best" },
+        { label: "立刻碘伏消", tier: "ok", note: "务必上报评估阻断！" },
+        { label: "用嘴吸伤口", tier: "bad", roast: "口腔黏膜更易感染！" },
+        { label: "贴贴继续干", tier: "bad", roast: "漏报错过阻断窗口！" }
+      ]
+    },
+    {
+      id: "ev_elevator",
+      tag: "电梯卡半层",
+      sub: "带着危重客",
+      kind: "事件",
+      opts: [
+        { label: "按铃稳气道", tier: "best" },
+        { label: "致电求支援", tier: "ok", note: "安抚患者盯紧氧饱！" },
+        { label: "硬扒电梯门", tier: "bad", roast: "坠井风险瞬间拉满！" },
+        { label: "狂按开关灯", tier: "bad", roast: "乱按反而更难救援！" }
+      ]
+    },
+    {
+      id: "ev_cart_empty",
+      tag: "抢救车缺药",
+      sub: "正喊备除颤",
+      kind: "事件",
+      opts: [
+        { label: "调邻床补上", tier: "best" },
+        { label: "呼护士速拿", tier: "ok", note: "事后务必核查交接！" },
+        { label: "干坐等配送", tier: "bad", roast: "黄金四分钟直接耗光！" },
+        { label: "随手换别药", tier: "bad", roast: "给错药直接雪上加霜！" }
+      ]
+    },
+    {
+      id: "ev_fire_alarm",
+      tag: "深夜响火警",
+      sub: "走廊有烟味",
+      kind: "事件",
+      opts: [
+        { label: "核火情备转", tier: "best" },
+        { label: "断非必电源", tier: "ok", note: "走消防通道严守预案！" },
+        { label: "全坐电梯跑", tier: "bad", roast: "火警严禁乘电梯逃生！" },
+        { label: "关门接着睡", tier: "bad", roast: "真起火错过撤离时机！" }
+      ]
+    },
+    {
+      id: "ev_family_faint",
+      tag: "家属突晕厥",
+      sub: "站旁软倒地",
+      kind: "事件",
+      opts: [
+        { label: "平放评脉呼", tier: "best" },
+        { label: "疏散留通气", tier: "ok", note: "警惕误吸与跌倒头伤！" },
+        { label: "猛掐人中晃", tier: "bad", roast: "乱晃加重颈椎风险！" },
+        { label: "强灌大口水", tier: "bad", roast: "昏迷灌水极易呛窒！" }
       ]
     }
   ];
