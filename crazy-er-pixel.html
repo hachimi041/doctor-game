@@ -76,6 +76,7 @@
     }
     .px-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
     .px-chip.coin { background: var(--amber-soft); color: #7a4b00; }
+    .px-chip.star { background: var(--purple-soft); color: var(--purple-dark); border-color: var(--purple); }
 
     /* Shared panel & buttons */
     .px-panel {
@@ -111,7 +112,7 @@
     .px-stat-v { font-size: 13.5px; font-weight: 700; color: var(--ink); line-height: 1.25; }
     .px-stat-v.red { color: var(--red); }
 
-    /* 8-Layer Route Progress Bar */
+    /* Fully Transparent 8-Layer Route Preview Bar */
     .px-route {
       display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px;
       background: var(--paper); border: 2px solid var(--ink); border-radius: 0;
@@ -119,16 +120,20 @@
       font-variant-numeric: tabular-nums;
     }
     .px-lnode {
-      border: 2px solid #b7bfb9; background: var(--bg); color: var(--muted);
-      padding: 2px 1px; text-align: center; font-size: 9.5px; font-weight: 700;
-      line-height: 1.15; white-space: nowrap; overflow: hidden;
+      border: 2px solid #c3cac4; background: var(--bg); color: var(--muted);
+      padding: 2px 0; text-align: center; font-size: 9.5px; font-weight: 700;
+      line-height: 1.2; white-space: nowrap; overflow: hidden;
     }
     .px-lnode.done { border-color: var(--er); background: var(--er); color: #fff; }
     .px-lnode.now { border-color: var(--ink); background: var(--amber-soft); color: var(--ink); }
     .px-lnode.boss { border-color: var(--red); background: var(--red-soft); color: var(--red); }
     .px-lnode.boss.now { background: var(--red); color: #fff; }
+    .px-lnode.n-augment { border-color: var(--purple); color: var(--purple-dark); }
+    .px-lnode.n-shop { border-color: var(--amber-dark); color: #7a4b00; }
+    .px-lnode.n-lounge { border-color: var(--blue); color: var(--blue); }
+    .px-lnode.done.n-augment, .px-lnode.done.n-shop, .px-lnode.done.n-lounge { border-color: var(--er); color: #fff; }
 
-    /* Active Augments Mini Strip */
+    /* Active Augments Strip */
     .px-aug-strip {
       display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; overflow-x: auto;
       margin-bottom: 5px; flex-shrink: 0; min-height: 22px;
@@ -154,14 +159,14 @@
 
     /* Upper Pixel ER Micro-Theater */
     .px-stage-wrap {
-      flex: 0 0 auto; height: 196px;
+      flex: 0 0 auto; height: 204px;
       background: var(--wall); border: 3px solid var(--ink); border-radius: 0;
       box-shadow: 3px 3px 0 var(--ink);
       position: relative; overflow: hidden; margin-bottom: 6px;
       display: flex; flex-direction: column;
     }
     @media (max-height: 760px) {
-      .px-stage-wrap { height: 174px; }
+      .px-stage-wrap { height: 184px; }
     }
     .px-stage-wall {
       flex: 1; position: relative;
@@ -175,31 +180,30 @@
       box-shadow: 2px 2px 0 var(--ink);
     }
     .px-wall-sign.boss { background: var(--red); }
-    .px-wall-cross { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 20px; height: 20px; }
-    .px-wall-clock { position: absolute; top: 8px; right: 10px; width: 22px; height: 22px; }
+    .px-wall-cross { position: absolute; top: 8px; left: 49%; transform: translateX(-50%); width: 18px; height: 18px; }
+    .px-wall-clock { position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; }
 
-    /* Segmented Boss HP Bar (症状进度) */
-    .px-boss-hp {
-      position: absolute; top: 34px; right: 8px; width: 146px; z-index: 8;
-      background: var(--paper); border: 2px solid var(--ink); padding: 3px 5px;
-      box-shadow: 2px 2px 0 rgba(29,36,34,0.2);
+    /* Continuous Rehab Progress Bar (both normal & Boss!) */
+    .px-rehab-box {
+      position: absolute; top: 34px; right: 8px; width: 158px; z-index: 8;
+      background: var(--paper); border: 2px solid var(--ink); padding: 3px 6px;
+      box-shadow: 2px 2px 0 rgba(29,36,34,0.18);
     }
-    .px-boss-hp-lbl {
-      display: flex; justify-content: space-between;
-      font-size: 9.5px; font-weight: 700; letter-spacing: 0.3px; color: var(--red);
-      margin-bottom: 2px; font-variant-numeric: tabular-nums;
+    .px-rehab-track {
+      height: 10px; background: #e8e3d8; border: 2px solid var(--ink); overflow: hidden;
     }
-    .px-boss-segs { display: flex; gap: 3px; }
-    .px-boss-seg { flex: 1; height: 8px; border: 2px solid var(--ink); background: var(--red); }
-    .px-boss-seg.gone { background: #e3ded4; }
-
-    /* Turn-based Calm Pill (no timer!) */
-    .px-turn-pill {
-      position: absolute; top: 36px; right: 10px; z-index: 8;
-      background: var(--paper); border: 2px solid var(--ink);
-      padding: 2px 7px; font-size: 10px; font-weight: 700; letter-spacing: 0.3px; color: var(--er);
-      box-shadow: 2px 2px 0 rgba(29,36,34,0.16);
+    .px-rehab-fill {
+      height: 100%; background: var(--red);
+      transition: width 0.28s steps(6), background-color 0.24s ease;
     }
+    .px-rehab-fill.mid { background: var(--amber); }
+    .px-rehab-fill.high { background: var(--er); }
+    .px-rehab-lbl {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 2px; font-size: 10px; font-weight: 700; letter-spacing: 0.3px;
+      color: var(--ink); font-variant-numeric: tabular-nums;
+    }
+    .px-rehab-lbl .tag-boss { color: var(--red); }
 
     /* Checkerboard pixel floor */
     .px-floor {
@@ -235,7 +239,7 @@
     @keyframes pxStarBlink { from { opacity: 1; } to { opacity: 0.3; } }
 
     .px-hakimi-slot {
-      position: absolute; left: 96px; bottom: 56px; width: 42px; height: 48px; z-index: 5;
+      position: absolute; left: 96px; bottom: 56px; width: 42px; height: 48px; z-index: 6;
       cursor: pointer;
     }
     .px-hakimi-slot.idle { animation: pxHakimiIdle 2.2s steps(2) infinite alternate; }
@@ -244,6 +248,16 @@
     @keyframes pxHakimiIdle { from { transform: translateY(0); } to { transform: translateY(-2px); } }
     @keyframes pxHakimiHop { from { transform: translateY(0); } to { transform: translateY(-4px); } }
     @keyframes pxHakimiShiver { 0%,100% { transform: translateX(0); } 50% { transform: translateX(2px); } }
+
+    /* Hakimi speech bubble */
+    .px-hk-bubble {
+      position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
+      background: var(--purple-soft); color: var(--purple-dark);
+      border: 2px solid var(--purple); border-radius: 0;
+      padding: 1px 5px; font-size: 9.5px; font-weight: 700; white-space: nowrap;
+      pointer-events: none; z-index: 12;
+      box-shadow: 2px 2px 0 rgba(63,70,148,0.2);
+    }
 
     .px-desk-slot {
       position: absolute; left: 54px; bottom: 6px; width: 86px; height: 54px; z-index: 6;
@@ -264,61 +278,54 @@
 
     /* Patient Queue (strict integer widths/heights, zero scale!) */
     .px-queue {
-      position: absolute; left: 150px; right: 4px; bottom: 10px; height: 88px;
+      position: absolute; left: 156px; right: 6px; bottom: 10px; height: 92px;
       display: flex; align-items: flex-end; gap: 6px; z-index: 7;
     }
     .px-patient {
-      position: relative; width: 46px; height: 52px; flex-shrink: 0;
+      position: relative; width: 54px; height: 62px; flex-shrink: 0;
       transition: transform 0.24s steps(4), opacity 0.22s ease;
     }
-    .px-patient.active { width: 54px; height: 62px; z-index: 8; }
-    .px-patient.boss { width: 66px; height: 76px; }
-    .px-patient.waiting { width: 44px; height: 50px; opacity: 0.92; }
-    .px-patient.waiting:nth-child(3) { width: 40px; height: 46px; opacity: 0.82; }
-    .px-patient.waiting:nth-child(4) { width: 36px; height: 42px; opacity: 0.7; }
+    .px-patient.active { width: 58px; height: 66px; z-index: 8; }
+    .px-patient.boss { width: 70px; height: 80px; }
 
-    /* Mood Bubble */
-    .px-bubble {
+    /* Floating Pixel Number Bubble (+48! / 次优 +24 / 恶化 -12) */
+    .px-float-num {
       position: absolute; top: -24px; left: 50%; transform: translateX(-50%);
       background: var(--paper); border: 2px solid var(--ink); border-radius: 0;
-      padding: 1px 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.3px; white-space: nowrap;
-      box-shadow: 2px 2px 0 rgba(29,36,34,0.2); z-index: 10;
+      padding: 1px 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.3px;
+      white-space: nowrap; z-index: 14; pointer-events: none;
+      animation: pxFloatUp 0.85s steps(6) forwards;
     }
-    .px-bubble.best { background: var(--er-soft); color: var(--er); border-color: var(--er); }
-    .px-bubble.ok { background: var(--amber-soft); color: #7a4b00; border-color: var(--amber-dark); }
-    .px-bubble.bad { background: var(--red); color: #fff; border-color: var(--ink); }
+    .px-float-num.best { background: var(--er); color: #fff; border-color: var(--ink); }
+    .px-float-num.ok { background: var(--amber-soft); color: #7a4b00; border-color: var(--amber-dark); }
+    .px-float-num.bad { background: var(--red); color: #fff; border-color: var(--ink); }
+    @keyframes pxFloatUp {
+      0% { opacity: 1; transform: translate(-50%, 4px); }
+      75% { opacity: 1; transform: translate(-50%, -16px); }
+      100% { opacity: 0; transform: translate(-50%, -22px); }
+    }
 
-    /* Animations (integer translate only) */
-    .px-patient.anim-best { animation: pxJumpOut 0.42s steps(6) forwards; }
+    /* Patient Reaction Animations (integer translate only) */
+    .px-patient.anim-discharge { animation: pxJumpOut 0.56s steps(6) forwards; }
     @keyframes pxJumpOut {
       0% { transform: translate(0, 0); }
-      20% { transform: translate(0, -16px); }
-      40% { transform: translate(0, 0); }
-      60% { transform: translate(0, -14px); }
-      80% { transform: translate(14px, 0); opacity: 1; }
-      100% { transform: translate(56px, -6px); opacity: 0; }
+      22% { transform: translate(0, -18px); }
+      44% { transform: translate(0, 0); }
+      66% { transform: translate(0, -16px); }
+      84% { transform: translate(18px, 0); opacity: 1; }
+      100% { transform: translate(62px, -6px); opacity: 0; }
     }
-    .px-patient.anim-ok { animation: pxSlowWalk 0.44s steps(6) forwards; }
-    @keyframes pxSlowWalk {
-      0% { transform: translate(0, 0); opacity: 1; }
-      40% { transform: translate(14px, 2px); }
-      75% { transform: translate(30px, 4px); opacity: 0.7; }
-      100% { transform: translate(52px, 6px); opacity: 0; }
+    .px-patient.anim-heal { animation: pxHealBounce 0.34s steps(4); }
+    @keyframes pxHealBounce {
+      0%,100% { transform: translateY(0); }
+      45% { transform: translateY(-10px); }
     }
-    .px-patient.anim-bad { animation: pxStormSlam 0.48s steps(6) forwards; }
+    .px-patient.anim-bad { animation: pxStormSlam 0.42s steps(6); }
     @keyframes pxStormSlam {
       0% { transform: translate(0, 0); }
-      25% { transform: translate(-24px, -4px); }
-      50% { transform: translate(-30px, 4px); }
-      75% { transform: translate(-16px, 0); }
+      25% { transform: translate(-20px, -2px); }
+      55% { transform: translate(-26px, 2px); }
       100% { transform: translate(0, 0); }
-    }
-    .px-patient.boss-hit { animation: pxBossFlash 0.34s steps(3); }
-    @keyframes pxBossFlash {
-      0% { filter: brightness(3); transform: translateX(0); }
-      40% { filter: brightness(1); transform: translateX(8px); }
-      70% { filter: brightness(2.5); transform: translateX(-4px); }
-      100% { filter: brightness(1); transform: translateX(0); }
     }
 
     .px-roast-bar {
@@ -327,8 +334,8 @@
     }
     .px-roast-pill {
       display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.3px;
-      padding: 2px 9px; border: 2px solid var(--ink); border-radius: 0;
-      background: var(--ink); color: #ffe08a; box-shadow: 2px 2px 0 rgba(0,0,0,0.22);
+      padding: 2px 8px; border: 2px solid var(--ink); border-radius: 0;
+      background: var(--ink); color: #ffe08a; box-shadow: 2px 2px 0 rgba(0,0,0,0.2);
     }
     .px-roast-pill.bad { background: var(--red); color: #fff; }
     .px-roast-pill.good { background: var(--er); color: #fff; }
@@ -340,7 +347,7 @@
       border-left: 6px solid var(--er); border-radius: 0;
       padding: 10px 12px; box-shadow: 3px 3px 0 var(--ink);
       display: flex; flex-direction: column; justify-content: center;
-      flex: 1; min-height: 92px;
+      flex: 1; min-height: 88px;
     }
     .px-card[data-kind="急诊红线"] { border-left-color: var(--red); }
     .px-card[data-kind="用药避坑"] { border-left-color: var(--amber); }
@@ -360,7 +367,10 @@
     .px-card[data-kind="急诊红线"] .px-kind-tag { background: var(--red-soft); color: var(--red); }
     .px-card[data-kind="用药避坑"] .px-kind-tag { background: var(--amber-soft); color: #7a4b00; }
     .px-card[data-kind="伦理法规"] .px-kind-tag { background: var(--blue-soft); color: var(--blue); }
-    .px-boss-pill { background: var(--red); color: #fff; padding: 1px 6px; font-size: 10px; font-weight: 700; border: 2px solid var(--ink); }
+    .px-tier-pill {
+      display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 5px;
+      border: 2px solid var(--red); background: var(--red-soft); color: var(--red); margin-left: 4px;
+    }
     .px-card-tag { font-size: 24px; font-weight: 700; letter-spacing: 0.3px; line-height: 1.2; color: var(--ink); margin: 0 0 4px; }
     .px-card-sub {
       display: inline-block; align-self: flex-start;
@@ -371,7 +381,7 @@
     /* 3 Option Buttons */
     .px-opts { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
     .px-opt-btn {
-      width: 100%; min-height: 50px; padding: 9px 12px;
+      width: 100%; min-height: 49px; padding: 8px 12px;
       background: var(--paper); color: var(--ink);
       border: 2px solid var(--ink); border-radius: 0;
       box-shadow: 0 4px 0 var(--ink);
@@ -388,7 +398,7 @@
     }
     .px-opt-hint {
       margin-left: auto; font-size: 10px; font-weight: 700;
-      background: var(--amber-soft); color: #7a4b00; border: 2px solid var(--amber-dark);
+      background: var(--purple-soft); color: var(--purple-dark); border: 2px solid var(--purple);
       padding: 1px 5px; white-space: nowrap;
     }
     .px-opt-btn.hit-best { background: var(--er); color: #fff; border-color: var(--ink); box-shadow: 0 4px 0 var(--er-dark); }
@@ -405,49 +415,58 @@
       box-shadow: none; text-decoration: line-through; cursor: not-allowed;
     }
 
-    /* 2 Active Item Quick Slots */
-    .px-items-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex-shrink: 0; }
+    /* Action Bar: 2 Active Item Slots + Ask Hakimi Hint Button */
+    .px-items-row { display: grid; grid-template-columns: 1fr 1fr 0.92fr; gap: 5px; flex-shrink: 0; }
     .px-item-slot {
-      min-height: 40px; padding: 5px 8px;
+      min-height: 40px; padding: 4px 6px;
       border: 2px dashed #aab3ae; background: #e9e7df; color: var(--muted);
-      border-radius: 0; font-size: 11.5px; font-weight: 700; letter-spacing: 0.3px;
-      display: flex; align-items: center; justify-content: center; gap: 5px;
-      cursor: default;
+      border-radius: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.2px;
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      cursor: default; white-space: nowrap;
     }
     .px-item-slot.filled {
       border: 2px solid var(--ink); background: var(--amber-soft); color: var(--ink);
       box-shadow: 0 3px 0 var(--amber-dark); cursor: pointer;
     }
     .px-item-slot.filled:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--amber-dark); }
-    .px-item-slot svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .px-item-slot.ask-hk {
+      border: 2px solid var(--purple); background: var(--purple-soft); color: var(--purple-dark);
+      box-shadow: 0 3px 0 var(--purple-dark); cursor: pointer;
+    }
+    .px-item-slot.ask-hk:disabled {
+      border: 2px dashed #b9b6cb; background: #efedf4; color: #8e8aa0; box-shadow: none; cursor: not-allowed;
+    }
 
-    /* Dual-Choice Route Signboards */
-    .px-route-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 12px 0; }
-    .px-node-card {
-      background: var(--bg); border: 2px solid var(--ink); border-top: 6px solid var(--er); border-radius: 0;
-      padding: 12px 9px; text-align: center; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    /* Route / Augment / Shop / Lounge compact filled cards */
+    .px-route-list { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+    .px-node-banner {
+      width: 100%; text-align: left; cursor: pointer;
+      background: var(--bg); border: 2px solid var(--ink); border-left: 6px solid var(--er); border-radius: 0;
+      padding: 12px 12px; display: flex; align-items: center; gap: 11px;
       box-shadow: 3px 3px 0 var(--ink);
     }
-    .px-node-card:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
-    .px-node-card[data-node="emergency"] { border-top-color: var(--red); background: var(--red-soft); }
-    .px-node-card[data-node="augment"] { border-top-color: var(--purple); background: var(--purple-soft); }
-    .px-node-card[data-node="shop"] { border-top-color: var(--amber); background: var(--amber-soft); }
-    .px-node-card[data-node="lounge"] { border-top-color: var(--blue); background: var(--blue-soft); }
-    .px-node-card[data-node="boss"] { border-top-color: var(--red); background: #fff0eb; grid-column: 1 / -1; }
+    .px-node-banner:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .px-node-banner[data-node="emergency"] { border-left-color: var(--red); background: var(--red-soft); }
+    .px-node-banner[data-node="augment"] { border-left-color: var(--purple); background: var(--purple-soft); }
+    .px-node-banner[data-node="shop"] { border-left-color: var(--amber); background: var(--amber-soft); }
+    .px-node-banner[data-node="lounge"] { border-left-color: var(--blue); background: var(--blue-soft); }
+    .px-node-banner[data-node="boss"] { border-left-color: var(--red); background: #fff0eb; }
     .px-node-ico {
-      width: 38px; height: 38px; border: 2px solid var(--ink); background: var(--paper);
-      display: flex; align-items: center; justify-content: center;
+      width: 40px; height: 40px; border: 2px solid var(--ink); background: var(--paper);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .px-node-name { font-size: 15px; font-weight: 700; letter-spacing: 0.3px; }
-    .px-node-desc { font-size: 11px; color: var(--muted); font-weight: 700; line-height: 1.35; }
     .px-node-tag {
-      font-size: 10px; font-weight: 700; padding: 1px 6px;
-      border: 2px solid var(--ink); background: var(--paper); color: var(--ink);
+      font-size: 10px; font-weight: 700; padding: 1px 5px;
+      border: 2px solid var(--ink); background: var(--paper); color: var(--ink); margin-left: 5px;
     }
 
-    /* Augment Selection Cards (Silver / Gold / Prism) */
-    .px-aug-list { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+    .px-panel-foot {
+      margin-top: auto; padding-top: 8px; border-top: 2px dashed #c8cdc7;
+      font-size: 11px; font-weight: 700; color: var(--muted);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+
+    .px-aug-list { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 10px; }
     .px-aug-card {
       width: 100%; text-align: left; cursor: pointer;
       border: 2px solid var(--ink); border-left: 6px solid var(--silver); border-radius: 0;
@@ -463,7 +482,6 @@
       border: 2px solid var(--ink); background: var(--paper); margin-left: 4px;
     }
 
-    /* Shop & Lounge */
     .px-shop-grid { display: flex; flex-direction: column; gap: 7px; margin: 8px 0 10px; }
     .px-shop-card {
       background: var(--bg); border: 2px solid var(--ink); border-radius: 0;
@@ -477,9 +495,9 @@
       width: 34px; height: 34px; border: 2px solid var(--ink); border-radius: 0; background: var(--paper);
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .px-shop-name { font-size: 14px; font-weight: 700; letter-spacing: 0.3px; display: flex; align-items: center; gap: 5px; }
+    .px-shop-name { font-size: 13.5px; font-weight: 700; letter-spacing: 0.3px; display: flex; align-items: center; gap: 4px; }
     .px-shop-type {
-      font-size: 9.5px; font-weight: 700; padding: 1px 5px; border: 2px solid var(--ink); border-radius: 0;
+      font-size: 9.5px; font-weight: 700; padding: 1px 4px; border: 2px solid var(--ink); border-radius: 0;
       background: var(--amber-soft); color: #7a4b00;
     }
     .px-shop-type.passive { background: var(--er-soft); color: var(--er); }
@@ -495,14 +513,14 @@
     .px-buy-btn:disabled { background: #c9cfcb; color: #5b6360; box-shadow: none; cursor: not-allowed; }
     .px-shop-actions { display: grid; grid-template-columns: 1fr 1.5fr; gap: 8px; margin-top: auto; }
 
-    /* Home: Difficulty Selector + Hero + 6-Ending Collector */
+    /* Home: Difficulty + Hero + Skill Tree button + 6-Ending Collector */
     .px-home-hero {
       border: 2px solid var(--ink); border-radius: 0; background: var(--wall);
       padding: 6px 8px; margin: 4px 0 8px; position: relative;
-      display: flex; align-items: flex-end; justify-content: center; gap: 6px; height: 86px;
+      display: flex; align-items: flex-end; justify-content: center; gap: 6px; height: 82px;
       background-image: linear-gradient(to bottom, #e6ece8 0 68%, #c0d2ca 68% 74%, #e6e3d9 74% 100%);
     }
-    .px-diff-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 6px; }
+    .px-diff-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 5px; }
     .px-diff-btn {
       border: 2px solid var(--ink); border-radius: 0; background: var(--bg); color: var(--ink);
       padding: 6px 4px; text-align: center; cursor: pointer;
@@ -511,28 +529,28 @@
     .px-diff-btn.active { background: var(--er); color: #fff; box-shadow: 2px 2px 0 var(--ink); }
     .px-diff-btn.locked { background: #eae7de; color: #8c9491; border-style: dashed; border-color: #adb4b0; }
     .px-diff-desc {
-      font-size: 11px; font-weight: 700; color: var(--muted); text-align: center;
-      background: var(--bg); border: 2px solid var(--ink); padding: 4px 6px; margin-bottom: 8px;
+      font-size: 10.5px; font-weight: 700; color: var(--muted); text-align: center;
+      background: var(--bg); border: 2px solid var(--ink); padding: 4px 6px; margin-bottom: 7px;
     }
-    .px-summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 0 0 8px; font-variant-numeric: tabular-nums; }
-    .px-sum-box { background: var(--bg); border: 2px solid var(--ink); border-radius: 0; padding: 6px 4px; text-align: center; }
-    .px-sum-v { font-size: 17px; font-weight: 700; }
+    .px-summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 0 0 7px; font-variant-numeric: tabular-nums; }
+    .px-sum-box { background: var(--bg); border: 2px solid var(--ink); border-radius: 0; padding: 5px 4px; text-align: center; }
+    .px-sum-v { font-size: 16px; font-weight: 700; }
     .px-sum-k { font-size: 10px; font-weight: 700; letter-spacing: 0.3px; color: var(--muted); }
     .px-ending-strip {
       background: var(--bg); border: 2px solid var(--ink); border-radius: 0;
-      padding: 7px 8px; margin-bottom: 8px;
+      padding: 6px 7px; margin-bottom: 7px;
     }
     .px-ending-head {
       display: flex; justify-content: space-between; align-items: center;
-      font-size: 11px; font-weight: 700; letter-spacing: 0.3px; margin-bottom: 6px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.3px; margin-bottom: 5px;
       font-variant-numeric: tabular-nums;
     }
-    .px-ending-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .px-ending-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
     .px-ending-badge {
       border: 2px solid #aab3ae; border-radius: 0; background: #edeae1; color: var(--muted);
-      padding: 4px 4px; text-align: center; cursor: pointer;
+      padding: 4px 3px; text-align: center; cursor: pointer;
       display: flex; align-items: center; justify-content: center; gap: 3px;
-      font-size: 10.5px; font-weight: 700; letter-spacing: 0.3px; line-height: 1.2;
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.2px; line-height: 1.2;
       white-space: nowrap;
     }
     .px-ending-badge.unlocked {
@@ -543,6 +561,13 @@
     .px-ending-badge.unlocked.rar-easter { background: var(--blue-soft); color: var(--blue); border-color: var(--blue); }
     .px-ending-badge.unlocked.rar-partner { background: var(--purple-soft); color: var(--purple-dark); border-color: var(--purple); }
     .px-ending-badge.unlocked.rar-fail { background: var(--red-soft); color: var(--red); border-color: var(--red); }
+
+    /* Star Coin Settlement Box */
+    .px-star-box {
+      background: var(--purple-soft); border: 2px solid var(--purple);
+      padding: 7px 10px; margin-bottom: 8px; font-size: 12px; font-weight: 700;
+      color: var(--purple-dark); font-variant-numeric: tabular-nums;
+    }
 
     /* Replay fold */
     .px-replay {
@@ -562,7 +587,7 @@
       padding: 6px 8px; font-size: 11px; line-height: 1.4;
     }
 
-    /* Non-occluding toast in top bar gap */
+    /* Toast */
     .px-toast {
       position: absolute; top: 8px; left: 50%; transform: translateX(-50%) translateY(-6px);
       max-width: calc(100% - 176px); overflow: hidden; text-overflow: ellipsis;
@@ -573,14 +598,15 @@
     }
     .px-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* Shared crisp modal classes for er-poster.js (solid dark mask) */
+    /* Modals (solid dark mask) */
     .px-mask, .er-mask {
-      position: fixed; inset: 0; background: rgba(16, 26, 24, 0.68);
+      position: fixed; inset: 0; background: rgba(16, 26, 24, 0.7);
       display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 120;
     }
     .er-modal {
-      width: 100%; background: var(--paper); border: 3px solid var(--ink); border-radius: 0;
-      padding: 14px; box-shadow: 4px 4px 0 var(--ink);
+      width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto;
+      background: var(--paper); border: 3px solid var(--ink); border-radius: 0;
+      padding: 13px; box-shadow: 4px 4px 0 var(--ink);
     }
     .er-chip-btn {
       border: 2px solid var(--ink); border-radius: 0; background: var(--bg); color: var(--ink);
@@ -591,6 +617,12 @@
       background: var(--er); color: #fff; font-weight: 700; letter-spacing: 0.3px;
       box-shadow: 0 3px 0 var(--er-dark); cursor: pointer;
     }
+    .px-skill-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 10px 0; }
+    .px-skill-card {
+      background: var(--bg); border: 2px solid var(--ink); padding: 8px;
+      display: flex; flex-direction: column; gap: 4px; text-align: left;
+    }
+    .px-skill-card.owned { background: var(--purple-soft); border-color: var(--purple); }
     .px-foot { text-align: center; font-size: 10px; color: var(--muted); margin-top: 5px; flex-shrink: 0; line-height: 1.35; }
   </style>
 </head>
@@ -600,9 +632,10 @@
     <div class="px-top">
       <div class="px-top-left">
         <a class="px-chip" href="index.html#menu">‹ 主站</a>
+        <span class="px-chip star" id="top-star">✦ 0</span>
       </div>
       <div class="px-top-right">
-        <span class="px-chip coin" id="top-coin">金币 ¥0</span>
+        <span class="px-chip coin" id="top-coin">¥0</span>
         <button class="px-chip" id="btn-mute" type="button">音开</button>
       </div>
     </div>
@@ -612,7 +645,7 @@
 
   <div id="modal-root"></div>
 
-  <script src="crazy-er-pixel-data.js?v=2.0.0"></script>
+  <script src="crazy-er-pixel-data.js?v=2.4.0"></script>
   <script src="er-poster.js?v=1.2.0"></script>
   <script>
     (function () {
@@ -623,13 +656,15 @@
       const ENDING_MAP = Object.fromEntries(ENDINGS.map(e => [e.id, e]));
       const DIFF_MAP = Object.fromEntries(DATA.DIFFICULTIES.map(d => [d.id, d]));
       const AUG_MAP = Object.fromEntries(DATA.AUGMENTS.map(a => [a.id, a]));
-      const CARD_MAP = Object.fromEntries(DATA.CARDS.map(c => [c.id, c]));
       const TIER_LABEL = { silver: "银", gold: "金", prism: "彩" };
 
       function esc(s) {
         return String(s ?? "").replace(/[&<>"']/g, m => ({
           "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
         }[m]));
+      }
+      function randInt(min, max) {
+        return min + Math.floor(Math.random() * (max - min + 1));
       }
       function shuffle(arr) {
         const a = [...arr];
@@ -646,14 +681,16 @@
             bestScore: Number(r.bestScore) || 0,
             bestCombo: Number(r.bestCombo) || 0,
             clears: Number(r.clears) || 0,
+            stars: Number(r.stars) || 0,
             soundOn: r.soundOn === undefined ? true : Boolean(r.soundOn),
             endings: (r.endings && typeof r.endings === "object") ? { ...r.endings } : {},
             clearedDiffs: (r.clearedDiffs && typeof r.clearedDiffs === "object") ? { ...r.clearedDiffs } : {},
+            skills: (r.skills && typeof r.skills === "object") ? { ...r.skills } : {},
             tutorialDone: Boolean(r.tutorialDone),
             tipsSeen: (r.tipsSeen && typeof r.tipsSeen === "object") ? { ...r.tipsSeen } : {}
           };
         } catch {
-          return { bestScore: 0, bestCombo: 0, clears: 0, soundOn: true, endings: {}, clearedDiffs: {}, tutorialDone: false, tipsSeen: {} };
+          return { bestScore: 0, bestCombo: 0, clears: 0, stars: 0, soundOn: true, endings: {}, clearedDiffs: {}, skills: {}, tutorialDone: false, tipsSeen: {} };
         }
       }
       function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {} }
@@ -672,17 +709,17 @@
         if (!el) return;
         el.textContent = msg; el.classList.add("show");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove("show"), 1900);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 1850);
       }
 
-      /* ---- Original 8-bit Retro Web Audio SFX ---- */
+      /* ---- Punchy Layered 8-bit Web Audio SFX (0.16–0.24 peak) ---- */
       function sfx(type, combo = 1) {
         if (!save.soundOn) return;
         try {
           if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
           if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
           const ctx = audioCtx, now = ctx.currentTime;
-          const beep = (freq, dur, wave, vol, tOff = 0, freqEnd = null) => {
+          const tone = (freq, dur, wave, vol, tOff = 0, freqEnd = null) => {
             const o = ctx.createOscillator(), g = ctx.createGain();
             o.type = wave;
             o.frequency.setValueAtTime(freq, now + tOff);
@@ -692,25 +729,41 @@
             o.connect(g); g.connect(ctx.destination);
             o.start(now + tOff); o.stop(now + tOff + dur + 0.02);
           };
-          if (type === "tap") beep(420, 0.04, "square", 0.04);
-          else if (type === "best") {
+          const noiseHit = (dur, vol) => {
+            const len = Math.floor(ctx.sampleRate * dur);
+            const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+            const src = ctx.createBufferSource(); src.buffer = buf;
+            const filt = ctx.createBiquadFilter(); filt.type = "lowpass"; filt.frequency.value = 340;
+            const g = ctx.createGain(); g.gain.setValueAtTime(vol, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+            src.connect(filt); filt.connect(g); g.connect(ctx.destination);
+            src.start(now);
+          };
+          if (type === "tap") {
+            tone(460, 0.05, "square", 0.12);
+          } else if (type === "heal") {
             const f = PENTA[Math.min(combo - 1, PENTA.length - 1)] || 523.25;
-            beep(f, 0.08, "square", 0.06, 0);
-            beep(f * 1.5, 0.14, "square", 0.05, 0.06);
-          } else if (type === "coin") {
-            beep(988, 0.06, "square", 0.04, 0);
-            beep(1319, 0.1, "square", 0.04, 0.055);
-          } else if (type === "ok") beep(360, 0.08, "triangle", 0.07, 0, 290);
-          else if (type === "slam") {
-            beep(150, 0.15, "sawtooth", 0.12, 0, 44);
-            beep(92, 0.16, "square", 0.1, 0.02, 34);
+            tone(f, 0.1, "triangle", 0.2, 0, f * 1.12);
+            tone(f * 1.5, 0.16, "square", 0.14, 0.055);
+          } else if (type === "discharge") {
+            tone(659.25, 0.09, "square", 0.17, 0);
+            tone(880, 0.1, "triangle", 0.2, 0.07);
+            tone(1046.5, 0.2, "square", 0.18, 0.14);
+          } else if (type === "ok") {
+            tone(392, 0.1, "triangle", 0.18, 0, 330);
+          } else if (type === "slam") {
+            noiseHit(0.18, 0.24);
+            tone(140, 0.18, "sawtooth", 0.22, 0, 44);
+            tone(86, 0.2, "square", 0.18, 0.02, 34);
           } else if (type === "buy") {
-            beep(260, 0.05, "square", 0.07, 0);
-            beep(784, 0.09, "square", 0.05, 0.05);
-          } else if (type === "active") {
-            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => beep(f, 0.1, "square", 0.045, i * 0.045));
+            tone(330, 0.06, "square", 0.16, 0);
+            tone(988, 0.12, "triangle", 0.2, 0.055);
+          } else if (type === "star") {
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.14, "triangle", 0.19, i * 0.045));
           } else if (type === "clear") {
-            [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => beep(f, 0.15, "square", 0.055, i * 0.07));
+            [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, 0.2, "square", 0.18, i * 0.07));
           }
         } catch {}
       }
@@ -754,51 +807,29 @@
             : `<rect x="14" y="1" width="1" height="1" fill="#f2c14e"/>`;
         return `<svg class="px" viewBox="0 0 16 18" width="100%" height="100%" aria-hidden="true">
           ${extraFx}
-          <!-- Cat ears (purple-blue outer + pink inner) -->
-          <rect x="2" y="0" width="2" height="3" fill="#6c76d9"/>
-          <rect x="3" y="1" width="1" height="2" fill="#f2b8d8"/>
-          <rect x="12" y="0" width="2" height="3" fill="#6c76d9"/>
-          <rect x="12" y="1" width="1" height="2" fill="#f2b8d8"/>
-          <!-- Twin side buns + gradient purple-blue hair -->
-          <rect x="1" y="4" width="2" height="2" fill="#a37ae8"/>
-          <rect x="13" y="4" width="2" height="2" fill="#a37ae8"/>
-          <rect x="3" y="2" width="10" height="3" fill="#6c76d9"/>
-          <rect x="2" y="4" width="2" height="5" fill="#6c76d9"/>
-          <rect x="12" y="4" width="2" height="5" fill="#a37ae8"/>
-          <rect x="2" y="9" width="2" height="4" fill="#a37ae8"/>
-          <rect x="12" y="9" width="2" height="4" fill="#c882e8"/>
-          <rect x="1" y="12" width="2" height="2" fill="#c882e8"/>
-          <!-- Four-point star hair accessory -->
-          <rect x="11" y="2" width="1" height="3" fill="#f2c14e"/>
-          <rect x="10" y="3" width="3" height="1" fill="#67c7e8"/>
+          <rect x="2" y="0" width="2" height="3" fill="#6c76d9"/><rect x="3" y="1" width="1" height="2" fill="#f2b8d8"/>
+          <rect x="12" y="0" width="2" height="3" fill="#6c76d9"/><rect x="12" y="1" width="1" height="2" fill="#f2b8d8"/>
+          <rect x="1" y="4" width="2" height="2" fill="#a37ae8"/><rect x="13" y="4" width="2" height="2" fill="#a37ae8"/>
+          <rect x="3" y="2" width="10" height="3" fill="#6c76d9"/><rect x="2" y="4" width="2" height="5" fill="#6c76d9"/>
+          <rect x="12" y="4" width="2" height="5" fill="#a37ae8"/><rect x="2" y="9" width="2" height="4" fill="#a37ae8"/>
+          <rect x="12" y="9" width="2" height="4" fill="#c882e8"/><rect x="1" y="12" width="2" height="2" fill="#c882e8"/>
+          <rect x="11" y="2" width="1" height="3" fill="#f2c14e"/><rect x="10" y="3" width="3" height="1" fill="#67c7e8"/>
           <rect x="11" y="3" width="1" height="1" fill="#ffffff"/>
-          <!-- Face + heterochromia eyes (rose #e0487a / amber #f2c14e) -->
-          <rect x="4" y="4" width="8" height="5" fill="#f7e7cf"/>
-          <rect x="4" y="4" width="8" height="1" fill="#a37ae8"/>
-          <rect x="5" y="5" width="1" height="1" fill="#1d2422"/>
-          <rect x="10" y="5" width="1" height="1" fill="#1d2422"/>
-          <rect x="5" y="6" width="1" height="1" fill="#e0487a"/>
-          <rect x="10" y="6" width="1" height="1" fill="#f2c14e"/>
+          <rect x="4" y="4" width="8" height="5" fill="#f7e7cf"/><rect x="4" y="4" width="8" height="1" fill="#a37ae8"/>
+          <rect x="5" y="5" width="1" height="1" fill="#1d2422"/><rect x="10" y="5" width="1" height="1" fill="#1d2422"/>
+          <rect x="5" y="6" width="1" height="1" fill="#e0487a"/><rect x="10" y="6" width="1" height="1" fill="#f2c14e"/>
           ${isCheer
             ? '<rect x="7" y="7" width="2" height="1" fill="#e0487a"/>'
             : isPanic
               ? '<rect x="7" y="7" width="2" height="1" fill="#1d2422"/><rect x="7" y="8" width="1" height="1" fill="#1d2422"/>'
               : '<rect x="7" y="7" width="2" height="1" fill="#b86b77"/>'}
-          <!-- Navy white-trim outfit + chest star -->
-          <rect x="4" y="9" width="8" height="6" fill="#28305a"/>
-          <rect x="4" y="9" width="8" height="1" fill="#fbfaf4"/>
-          <rect x="5" y="13" width="6" height="1" fill="#fbfaf4"/>
-          <rect x="7" y="10" width="2" height="2" fill="#a37ae8"/>
-          <rect x="7" y="11" width="1" height="1" fill="#67c7e8"/>
-          <rect x="3" y="10" width="1" height="3" fill="#fbfaf4"/>
+          <rect x="4" y="9" width="8" height="6" fill="#28305a"/><rect x="4" y="9" width="8" height="1" fill="#fbfaf4"/>
+          <rect x="5" y="13" width="6" height="1" fill="#fbfaf4"/><rect x="7" y="10" width="2" height="2" fill="#a37ae8"/>
+          <rect x="7" y="11" width="1" height="1" fill="#67c7e8"/><rect x="3" y="10" width="1" height="3" fill="#fbfaf4"/>
           <rect x="12" y="10" width="1" height="3" fill="#fbfaf4"/>
-          <!-- Boots & fluffy tail -->
-          <rect x="5" y="15" width="2" height="3" fill="#28305a"/>
-          <rect x="9" y="15" width="2" height="3" fill="#28305a"/>
-          <rect x="5" y="15" width="2" height="1" fill="#fbfaf4"/>
-          <rect x="9" y="15" width="2" height="1" fill="#fbfaf4"/>
-          <rect x="13" y="12" width="2" height="2" fill="#6c76d9"/>
-          <rect x="14" y="10" width="2" height="3" fill="#a37ae8"/>
+          <rect x="5" y="15" width="2" height="3" fill="#28305a"/><rect x="9" y="15" width="2" height="3" fill="#28305a"/>
+          <rect x="5" y="15" width="2" height="1" fill="#fbfaf4"/><rect x="9" y="15" width="2" height="1" fill="#fbfaf4"/>
+          <rect x="13" y="12" width="2" height="2" fill="#6c76d9"/><rect x="14" y="10" width="2" height="3" fill="#a37ae8"/>
           <rect x="14" y="9" width="1" height="2" fill="#c882e8"/>
         </svg>`;
       }
@@ -807,21 +838,15 @@
         return `<svg class="px" viewBox="0 0 26 16" width="100%" height="100%" aria-hidden="true">
           <rect x="3" y="0" width="9" height="7" fill="#1d2422"/>
           <rect x="4" y="1" width="7" height="5" fill="#0f4c43"/>
-          <rect x="5" y="3" width="1" height="1" fill="#6fe3c6"/>
-          <rect x="6" y="2" width="1" height="2" fill="#6fe3c6"/>
-          <rect x="7" y="4" width="1" height="1" fill="#6fe3c6"/>
-          <rect x="8" y="3" width="2" height="1" fill="#6fe3c6"/>
+          <rect x="5" y="3" width="1" height="1" fill="#6fe3c6"/><rect x="6" y="2" width="1" height="2" fill="#6fe3c6"/>
+          <rect x="7" y="4" width="1" height="1" fill="#6fe3c6"/><rect x="8" y="3" width="2" height="1" fill="#6fe3c6"/>
           <rect x="6" y="7" width="3" height="1" fill="#1d2422"/>
           <rect x="15" y="4" width="7" height="4" fill="#1d2422"/>
-          <rect x="16" y="5" width="5" height="2" fill="#fbfaf4"/>
-          <rect x="16" y="3" width="5" height="2" fill="#fbfaf4"/>
+          <rect x="16" y="5" width="5" height="2" fill="#fbfaf4"/><rect x="16" y="3" width="5" height="2" fill="#fbfaf4"/>
           <rect x="17" y="3" width="2" height="1" fill="#c93b2b"/>
-          <rect x="0" y="8" width="26" height="3" fill="#1d2422"/>
-          <rect x="1" y="9" width="24" height="1" fill="#d99518"/>
-          <rect x="2" y="11" width="22" height="5" fill="#1d2422"/>
-          <rect x="3" y="11" width="20" height="4" fill="#9c6a2d"/>
-          <rect x="5" y="12" width="16" height="2" fill="#b8833e"/>
-          <rect x="11" y="12" width="4" height="2" fill="#fbfaf4"/>
+          <rect x="0" y="8" width="26" height="3" fill="#1d2422"/><rect x="1" y="9" width="24" height="1" fill="#d99518"/>
+          <rect x="2" y="11" width="22" height="5" fill="#1d2422"/><rect x="3" y="11" width="20" height="4" fill="#9c6a2d"/>
+          <rect x="5" y="12" width="16" height="2" fill="#b8833e"/><rect x="11" y="12" width="4" height="2" fill="#fbfaf4"/>
         </svg>`;
       }
 
@@ -848,11 +873,9 @@
             : `<rect x="5" y="5" width="1" height="1" fill="#1d2422"/><rect x="10" y="5" width="1" height="1" fill="#1d2422"/>`}
           ${angry ? `<rect x="5" y="4" width="2" height="1" fill="#1d2422"/><rect x="9" y="4" width="2" height="1" fill="#1d2422"/><rect x="6" y="7" width="4" height="1" fill="#1d2422"/>` : `<rect x="7" y="7" width="2" height="1" fill="#1d2422"/>`}
           <rect x="3" y="8" width="10" height="7" fill="${shirt}"/>
-          <rect x="3" y="8" width="1" height="7" fill="#1d2422"/>
-          <rect x="12" y="8" width="1" height="7" fill="#1d2422"/>
+          <rect x="3" y="8" width="1" height="7" fill="#1d2422"/><rect x="12" y="8" width="1" height="7" fill="#1d2422"/>
           ${style === "boss" ? `<rect x="3" y="8" width="10" height="1" fill="#f2c14e"/>` : ""}
-          <rect x="4" y="15" width="3" height="3" fill="#1d2422"/>
-          <rect x="9" y="15" width="3" height="3" fill="#1d2422"/>
+          <rect x="4" y="15" width="3" height="3" fill="#1d2422"/><rect x="9" y="15" width="3" height="3" fill="#1d2422"/>
         </svg>`;
       }
 
@@ -880,13 +903,15 @@
       const $view = document.getElementById("view");
       const $app = document.getElementById("app");
       const $coin = document.getElementById("top-coin");
+      const $star = document.getElementById("top-star");
       const $mute = document.getElementById("btn-mute");
 
       let run = null;
 
       function updateTopChrome() {
         $mute.textContent = save.soundOn ? "音开" : "静音";
-        $coin.textContent = `金币 ¥${run ? run.coins : 0}`;
+        $coin.textContent = `¥${run ? run.coins : 0}`;
+        $star.textContent = `✦ ${save.stars}`;
       }
 
       /* ---- Augment & Rule Helpers ---- */
@@ -896,17 +921,12 @@
       }
       function getCoinMult() {
         let m = run ? run.diff.coinMult : 1;
-        const lvB = getAugLevel("aug_budget");
-        if (lvB === 1) m += 0.35; else if (lvB >= 2) m += 0.60;
-        const lvD = getAugLevel("aug_double_budget");
-        if (lvD === 1) m += 0.50; else if (lvD >= 2) m += 0.85;
-        const lvL = getAugLevel("aug_lucky_shop");
-        if (lvL === 1) m += 0.60; else if (lvL >= 2) m += 0.90;
+        const lvB = getAugLevel("aug_budget"); if (lvB === 1) m += 0.35; else if (lvB >= 2) m += 0.60;
+        const lvD = getAugLevel("aug_double_budget"); if (lvD === 1) m += 0.50; else if (lvD >= 2) m += 0.85;
+        const lvL = getAugLevel("aug_lucky_shop"); if (lvL === 1) m += 0.60; else if (lvL >= 2) m += 0.90;
         return m;
       }
-      function calcCoinGain(base) {
-        return Math.max(1, Math.round(base * getCoinMult()));
-      }
+      function calcCoinGain(base) { return Math.max(1, Math.round(base * getCoinMult())); }
       function calcMissDmg() {
         let d = run.diff.missDmg;
         const lvIron = getAugLevel("aug_iron_mind");
@@ -914,30 +934,37 @@
         else if (lvIron >= 2) d = Math.round(d * 0.35);
         return Math.max(5, d);
       }
+      function calcBestHeal() {
+        let val = randInt(DATA.REHAB.bestRange[0], DATA.REHAB.bestRange[1]);
+        const lvR = getAugLevel("aug_rapid_heal");
+        if (lvR === 1) val = Math.round(val * 1.2);
+        else if (lvR >= 2) val = Math.round(val * 1.35);
+        return val;
+      }
+      function calcOkHeal() {
+        let val = randInt(DATA.REHAB.okRange[0], DATA.REHAB.okRange[1]);
+        const lvS = getAugLevel("aug_steady_hands");
+        if (lvS === 1) val += 10;
+        else if (lvS >= 2) val += 18;
+        return val;
+      }
       function getBestTipBonus() {
         let b = run.coinBonusFlat || 0;
-        const lvT = getAugLevel("aug_tip");
-        if (lvT === 1) b += 8; else if (lvT >= 2) b += 14;
+        const lvT = getAugLevel("aug_tip"); if (lvT === 1) b += 8; else if (lvT >= 2) b += 14;
         return b;
       }
       function getLoungeBonusHeal() {
         const lvL = getAugLevel("aug_lucky_shop");
-        if (lvL === 1) return 15;
-        if (lvL >= 2) return 25;
-        return 0;
+        return lvL === 1 ? 15 : (lvL >= 2 ? 25 : 0);
       }
       function applyAugmentImmediate(id, level) {
         if (id === "aug_tea") {
           const add = level === 1 ? 20 : 15;
-          run.maxHp += add;
-          run.hp = Math.min(run.maxHp, run.hp + add);
+          run.maxHp += add; run.hp = Math.min(run.maxHp, run.hp + add);
         } else if (id === "aug_calm_shield") {
           run.shields += 2;
         } else if (id === "aug_iron_mind" && level === 1) {
           run.hp = Math.min(run.maxHp, run.hp + 25);
-        } else if (id === "aug_first_strike" && level >= 2) {
-          const bonus = 20;
-          run.coins += bonus; run.earnedCoins += bonus;
         }
       }
       function maybeEliminateOneWrong(card, opts) {
@@ -948,10 +975,9 @@
         const badIdx = opts.findIndex(o => o.tier === "bad");
         return badIdx >= 0 ? { [badIdx]: true } : {};
       }
-      function shouldShowChiefHint(stageQuestionIdx) {
+      function shouldShowChiefHint(idxInNode) {
         const lv = getAugLevel("aug_chief_hint");
-        if (lv >= 2) return stageQuestionIdx < 2;
-        return lv === 1 && stageQuestionIdx === 0;
+        return (lv >= 2 && idxInNode < 2) || (lv === 1 && idxInNode === 0);
       }
       function showTipOnce(key, text) {
         if (save.tutorialDone || save.tipsSeen[key]) return "";
@@ -967,14 +993,51 @@
           tip.remove();
         };
       }
-      function clearRoast() {
-        if (!run) return;
-        run.roast = "";
-        run.roastKind = "";
-      }
-      function getEffectivePatientStyle(card, isBossNode) {
-        if (isBossNode) return "boss";
-        return (!card || card.patientStyle === "boss") ? "urgent" : (card.patientStyle || "normal");
+      function clearRoast() { if (run) { run.roast = ""; run.roastKind = ""; } }
+
+      /* ---- Skill Tree Modal (✦ Permanent Progression) ---- */
+      function openSkillTreeModal() {
+        const root = document.getElementById("modal-root");
+        const render = () => {
+          updateTopChrome();
+          const cardsHtml = DATA.SKILL_TREE.map(sk => {
+            const owned = Boolean(save.skills[sk.id]);
+            const canBuy = !owned && save.stars >= sk.cost;
+            return `<div class="px-skill-card ${owned ? "owned" : ""}">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <div class="px-shop-ico" style="width:28px;height:28px;">${itemSvg(sk.icon, 16)}</div>
+                <strong style="font-size:12.5px;">${esc(sk.name)}</strong>
+              </div>
+              <div style="font-size:10.5px;color:var(--muted);line-height:1.35;min-height:28px;">${esc(sk.desc)}</div>
+              <button class="px-buy-btn ${owned ? "" : "free"}" data-sk="${esc(sk.id)}" type="button" ${owned || !canBuy ? "disabled" : ""} style="width:100%;padding:5px;font-size:11px;">${owned ? "已点亮" : `✦ ${sk.cost} 点亮`}</button>
+            </div>`;
+          }).join("");
+
+          root.innerHTML = `<div class="er-mask" id="sk-mask"><div class="er-modal">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <h3 style="margin:0;font-size:16px;font-weight:700;">哈基米策略树</h3>
+              <button class="er-chip-btn" id="sk-close" type="button">关闭</button>
+            </div>
+            <div style="font-size:12px;font-weight:700;color:var(--purple-dark);background:var(--purple-soft);border:2px solid var(--purple);padding:5px 8px;">当前星币：✦ ${save.stars}（结算金币自动折算 + 通关奖励）</div>
+            <div class="px-skill-grid">${cardsHtml}</div>
+          </div></div>`;
+
+          document.getElementById("sk-close").onclick = () => { root.innerHTML = ""; renderHome(); };
+          document.getElementById("sk-mask").onclick = e => { if (e.target.id === "sk-mask") { root.innerHTML = ""; renderHome(); } };
+          root.querySelectorAll("[data-sk]").forEach(btn => {
+            btn.onclick = () => {
+              const sk = DATA.SKILL_TREE.find(x => x.id === btn.dataset.sk);
+              if (!sk || save.skills[sk.id] || save.stars < sk.cost) return;
+              save.stars -= sk.cost;
+              save.skills[sk.id] = true;
+              persist();
+              sfx("star");
+              toast(`已点亮：${sk.name}`);
+              render();
+            };
+          });
+        };
+        render();
       }
 
       /* ---- Home Screen ---- */
@@ -984,11 +1047,11 @@
         if (!isDiffUnlocked(DIFF_MAP[selectedDiffId] || DATA.DIFFICULTIES[0])) selectedDiffId = "intern";
         const selDiff = DIFF_MAP[selectedDiffId] || DATA.DIFFICULTIES[0];
         const unlockedCount = ENDINGS.filter(e => save.endings[e.id]).length;
+        const skillOwned = DATA.SKILL_TREE.filter(s => save.skills[s.id]).length;
 
         const diffHtml = DATA.DIFFICULTIES.map(d => {
           const ok = isDiffUnlocked(d);
-          const act = d.id === selDiff.id;
-          return `<button class="px-diff-btn ${act ? "active" : ""} ${ok ? "" : "locked"}" data-did="${esc(d.id)}" type="button">${ok ? esc(d.name) : `🔒 ${esc(d.name)}`}</button>`;
+          return `<button class="px-diff-btn ${d.id === selDiff.id ? "active" : ""} ${ok ? "" : "locked"}" data-did="${esc(d.id)}" type="button">${ok ? esc(d.name) : `🔒${esc(d.name)}`}</button>`;
         }).join("");
 
         const endingBadgesHtml = ENDINGS.map((e, i) => {
@@ -1001,13 +1064,13 @@
 
         $view.innerHTML = `
           <section class="px-panel">
-            <div style="font-size:11px;font-weight:700;color:var(--er);letter-spacing:0.6px;">回合制策略肉鸽 · 无倒计时</div>
-            <h1 style="margin:2px 0 2px;font-size:24px;font-weight:700;letter-spacing:0.3px;color:var(--ink);">疯狂急诊室</h1>
-            <p style="margin:0 0 6px;font-size:12px;color:var(--muted);font-weight:700;">8 层双选路线 · 银/金/彩能力强化 · 多阶段 Boss</p>
+            <div style="font-size:11px;font-weight:700;color:var(--er);letter-spacing:0.5px;">回合制策略肉鸽 · 连续康复治人</div>
+            <h1 style="margin:2px 0 2px;font-size:23px;font-weight:700;letter-spacing:0.3px;">疯狂急诊室</h1>
+            <p style="margin:0 0 5px;font-size:11.5px;color:var(--muted);font-weight:700;">8 层全透明路线 · 银/金/彩强化 · 策略树永久养成</p>
             <div class="px-home-hero">
               <div style="width:40px;height:46px;">${hakimiPixelSvg("idle")}</div>
               <div style="width:46px;height:52px;">${doctorSvg(false)}</div>
-              <div style="width:66px;height:42px;">${deskSvg()}</div>
+              <div style="width:64px;height:40px;">${deskSvg()}</div>
               <div style="width:40px;height:46px;">${patientSvg("urgent", 0)}</div>
               <div style="width:38px;height:44px;">${patientSvg("iv", 1)}</div>
             </div>
@@ -1025,7 +1088,10 @@
               </div>
               <div class="px-ending-grid">${endingBadgesHtml}</div>
             </div>
-            <button class="px-btn" id="btn-start" type="button" style="margin-top:auto;">开始值班（${esc(selDiff.name)}）</button>
+            <div style="display:grid;grid-template-columns:1fr 1.45fr;gap:7px;margin-top:auto;">
+              <button class="px-btn purple" id="btn-skill" type="button" style="font-size:13px;padding:11px 6px;">策略树 (✦${save.stars}·${skillOwned}/6)</button>
+              <button class="px-btn" id="btn-start" type="button" style="font-size:14.5px;padding:11px 8px;">开始值班 ›</button>
+            </div>
           </section>`;
 
         $view.querySelectorAll(".px-diff-btn").forEach(btn => {
@@ -1033,102 +1099,112 @@
             const d = DIFF_MAP[btn.dataset.did];
             if (!d) return;
             if (!isDiffUnlocked(d)) { sfx("tap"); toast(d.tag); return; }
-            sfx("tap");
-            selectedDiffId = d.id;
-            renderHome();
+            sfx("tap"); selectedDiffId = d.id; renderHome();
           };
         });
         $view.querySelectorAll(".px-ending-badge").forEach(btn => {
           btn.onclick = () => {
             const e = ENDING_MAP[btn.dataset.eid];
-            if (!e) return;
-            sfx("tap");
-            toast(save.endings[e.id] ? `${e.short}：${e.hint}` : `线索：${e.hint}`);
+            if (e) { sfx("tap"); toast(save.endings[e.id] ? `${e.short}：${e.hint}` : `线索：${e.hint}`); }
           };
         });
+        document.getElementById("btn-skill").onclick = () => { sfx("tap"); openSkillTreeModal(); };
         document.getElementById("btn-start").onclick = () => { sfx("tap"); startRun(selDiff); };
       }
 
-      /* ---- Start Run ---- */
+      /* ---- Pre-generate Full Transparent 8-Layer Route ---- */
+      function buildFullRoutePlan() {
+        const midPool = [
+          shuffle(["augment", "clinic"])[0],
+          shuffle(["emergency", "clinic"])[0],
+          "shop",
+          shuffle(["augment", "emergency"])[0],
+          "lounge",
+          shuffle(["emergency", "shop"])[0]
+        ];
+        return ["clinic", "augment", midPool[1], "shop", "augment", "lounge", "emergency", "boss"];
+      }
+
       function startRun(diff) {
         const boss = shuffle(DATA.BOSSES)[0];
-        const bossPhaseIds = boss.phaseIds.slice(0, diff.bossPhases);
-        const bossIdSet = new Set(bossPhaseIds);
-
-        // Warmup cards first for invisible onboarding!
-        const warmups = shuffle(DATA.CARDS.filter(c => c.isWarmup && !bossIdSet.has(c.id)));
-        const regularPool = shuffle(DATA.CARDS.filter(c => !bossIdSet.has(c.id) && !c.isWarmup));
-        const deck = !save.tutorialDone ? [...warmups, ...regularPool] : shuffle(DATA.CARDS.filter(c => !bossIdSet.has(c.id)));
+        const plan = buildFullRoutePlan();
+        const startMaxHp = 100 + (save.skills.sk_hp ? 20 : 0);
+        const startCoins = 18 + (save.skills.sk_gold ? 20 : 0);
+        const startActives = save.skills.sk_coffee ? ["act_coffee"] : [];
+        const startHints = 1 + (save.skills.sk_hint ? 1 : 0);
+        const freeAugRerolls = save.skills.sk_reroll ? 1 : 0;
 
         run = {
           diff,
           boss,
-          bossPhaseIds,
-          bossMaxBars: bossPhaseIds.length,
-          bossBarsLeft: bossPhaseIds.length,
-          bossPhaseIdx: 0,
-          deck,
-          deckCursor: 0,
-          layer: 1, // 1..8
-          layerHistory: ["clinic"],
-          currentNode: "clinic",
-          hp: 100,
-          maxHp: 100,
-          coins: 18,
-          earnedCoins: 18,
+          plan,
+          layer: 1,
+          currentNode: plan[0],
+          hp: startMaxHp,
+          maxHp: startMaxHp,
+          coins: startCoins,
+          earnedCoins: startCoins,
           score: 0,
           combo: 0,
           maxCombo: 0,
           solved: 0,
           shields: 0,
           coinBonusFlat: 0,
-          actives: [], // max 2
-          augments: [], // [{ id, level }]
-          mistakes: [], // 错题复盘
-          nodeCards: [],
-          nodePos: 0,
+          actives: startActives,
+          augments: [],
+          mistakes: [],
+          freeAugRerolls,
+          hintsLeft: startHints,
+          hintActiveNow: false,
+          rehab: 0,
+          rehabTarget: DATA.REHAB.normalTarget,
+          nodeQIdx: 0,
           nodeBonusCoins: 0,
+          poolT1: shuffle(DATA.CARDS.filter(c => c.tier === 1 && !c.isWarmup)),
+          poolT2: shuffle(DATA.CARDS.filter(c => c.tier === 2)),
+          warmupQueue: !save.tutorialDone ? shuffle(DATA.CARDS.filter(c => c.isWarmup)) : [],
           curCard: null,
           curOpts: [],
           disabledOpts: {},
           locked: false,
           roast: "",
           roastKind: "",
+          hakimiSay: "",
           shopItems: [],
           shopBought: {},
           shopHealBought: false,
           augChoices: [],
-          routeChoices: [],
           hakimiLatteOffered: false,
           metHakimi: false,
           bossSkipped: false,
-          hakimiLineIdx: 0,
-          shopVisited: false,
-          loungeVisited: false,
-          augVisited: 0
+          hakimiLineIdx: 0
         };
-        enterNode("clinic", true);
+        enterNode(plan[0], true);
       }
 
-      function drawNextCard() {
-        if (run.deckCursor >= run.deck.length) {
-          run.deck = shuffle(DATA.CARDS.filter(c => !run.bossPhaseIds.includes(c.id)));
-          run.deckCursor = 0;
+      function drawCard(tierFilter = "any") {
+        if (tierFilter === "any" && run.warmupQueue.length > 0) {
+          return run.warmupQueue.shift();
         }
-        return run.deck[run.deckCursor++];
+        if (tierFilter === 2) {
+          if (!run.poolT2.length) run.poolT2 = shuffle(DATA.CARDS.filter(c => c.tier === 2));
+          return run.poolT2.shift();
+        }
+        if (!run.poolT1.length) run.poolT1 = shuffle(DATA.CARDS.filter(c => c.tier === 1));
+        if (!run.poolT2.length) run.poolT2 = shuffle(DATA.CARDS.filter(c => c.tier === 2));
+        return Math.random() < 0.55 ? run.poolT1.shift() : run.poolT2.shift();
       }
 
       function renderRouteBar() {
-        const nodes = [];
-        for (let i = 1; i <= DATA.TOTAL_LAYERS; i++) {
-          const hist = run.layerHistory[i - 1];
-          const isBoss = i === DATA.TOTAL_LAYERS;
+        const nodes = run.plan.map((nid, idx) => {
+          const i = idx + 1;
+          const isBoss = nid === "boss";
           const isNow = i === run.layer;
           const isDone = i < run.layer;
-          const short = isBoss ? "Boss" : (hist ? DATA.NODE_TYPES[hist].short : String(i));
-          nodes.push(`<div class="px-lnode ${isDone ? "done" : ""} ${isNow ? "now" : ""} ${isBoss ? "boss" : ""}">${esc(short)}</div>`);
-        }
-        return `<div class="px-route" aria-label="8 层路线进度">${nodes.join("")}</div>`;
+          const short = DATA.NODE_TYPES[nid].short;
+          return `<div class="px-lnode n-${esc(nid)} ${isDone ? "done" : ""} ${isNow ? "now" : ""} ${isBoss ? "boss" : ""}">${esc(short)}</div>`;
+        });
+        return `<div class="px-route" aria-label="8 层完整路线">${nodes.join("")}</div>`;
       }
 
       function renderAugStrip() {
@@ -1152,40 +1228,39 @@
       function enterNode(nodeId, isFirst = false) {
         clearRoast();
         run.locked = false;
+        run.hintActiveNow = false;
+        run.hakimiSay = "";
         run.currentNode = nodeId;
-        if (!isFirst) {
-          run.layer++;
-          run.layerHistory.push(nodeId);
-        }
+        if (!isFirst) run.layer++;
         run.disabledOpts = {};
+        run.nodeQIdx = 0;
+
         if (nodeId === "clinic" || nodeId === "emergency") {
-          run.nodeCards = [drawNextCard(), drawNextCard()];
-          run.nodePos = 0;
-          run.nodeBonusCoins = nodeId === "emergency" ? 18 : 0;
-          prepareCard(run.nodeCards[0]);
+          run.rehab = 0;
+          run.rehabTarget = DATA.REHAB.normalTarget;
+          run.nodeBonusCoins = nodeId === "emergency" ? 20 : 0;
+          prepareCard(drawCard(nodeId === "emergency" ? 2 : "any"));
           renderEncounter();
         } else if (nodeId === "augment") {
-          run.augVisited++;
           rollAugments();
           renderAugmentPicker();
         } else if (nodeId === "shop") {
-          run.shopVisited = true;
           run.shopHealBought = false;
           rollShopItems();
           renderShop();
         } else if (nodeId === "lounge") {
-          run.loungeVisited = true;
           renderLounge();
         } else if (nodeId === "boss") {
+          run.rehab = 0;
+          run.rehabTarget = run.diff.bossTarget;
           const lvFS = getAugLevel("aug_first_strike");
-          const startCut = lvFS > 0 && run.bossMaxBars > 1 ? 1 : 0;
-          run.bossBarsLeft = run.bossMaxBars - startCut;
-          run.bossPhaseIdx = startCut;
-          if (startCut > 0) {
-            run.roast = "先发制人！Boss 开局少 1 格血条";
+          if (lvFS > 0) {
+            run.rehab = lvFS >= 2 ? 55 : 35;
+            run.shields += lvFS >= 2 ? 2 : 1;
+            run.roast = `先发制人！开局 +${run.rehab} 康复 · +${lvFS >= 2 ? 2 : 1} 护盾`;
             run.roastKind = "good";
           }
-          prepareCard(CARD_MAP[run.bossPhaseIds[run.bossPhaseIdx]]);
+          prepareCard(drawCard(2));
           renderEncounter();
         }
       }
@@ -1194,42 +1269,30 @@
         run.curCard = card;
         run.curOpts = shuffle(card.opts);
         run.disabledOpts = maybeEliminateOneWrong(card, run.curOpts);
+        run.hintActiveNow = false;
       }
 
-      /* ---- Battle / Boss Encounter (Zero Timers!) ---- */
+      function rehabColorClass(pct) {
+        if (pct >= 75) return "high";
+        if (pct >= 35) return "mid";
+        return "";
+      }
+
+      /* ---- Battle / Boss Encounter (Zero Timers! Continuous Rehab Bar!) ---- */
       function renderEncounter() {
         updateTopChrome();
         const isBoss = run.currentNode === "boss";
         const isFever = run.combo >= 4;
         const isLowHp = run.hp <= 35;
         const c = run.curCard;
-        const effStyle = getEffectivePatientStyle(c, isBoss);
-        const hintShown = shouldShowChiefHint(isBoss ? run.bossPhaseIdx : run.nodePos);
+        const effStyle = isBoss ? "boss" : (c.patientStyle === "boss" ? "urgent" : (c.patientStyle || "normal"));
+        const pct = Math.max(0, Math.min(100, Math.round((run.rehab / run.rehabTarget) * 100)));
         const bestIdx = run.curOpts.findIndex(o => o.tier === "best");
-
-        const queueItems = [];
-        if (isBoss) {
-          queueItems.push(`<div class="px-patient active boss" id="px-active-p"><div class="px-bubble" id="px-active-bubble" style="display:none;"></div>${patientSvg("boss", 0, false)}</div>`);
-        } else {
-          for (let i = run.nodePos; i < run.nodeCards.length; i++) {
-            const qc = run.nodeCards[i];
-            const first = i === run.nodePos;
-            const st = getEffectivePatientStyle(qc, false);
-            queueItems.push(`<div class="px-patient ${first ? "active" : "waiting"}" id="${first ? "px-active-p" : ""}">${first ? `<div class="px-bubble" id="px-active-bubble" style="display:none;"></div>` : ""}${patientSvg(st, (run.layer * 3 + i) % 5, false)}</div>`);
-          }
-        }
-
-        const bossSegs = isBoss ? Array.from({ length: run.bossMaxBars }, (_, i) =>
-          `<div class="px-boss-seg ${i < run.bossBarsLeft ? "" : "gone"}"></div>`
-        ).join("") : "";
-
-        const statusRight = isBoss
-          ? `<div class="px-boss-hp"><div class="px-boss-hp-lbl"><span>症状进度</span><span>${run.bossBarsLeft}/${run.bossMaxBars}</span></div><div class="px-boss-segs">${bossSegs}</div></div>`
-          : `<div class="px-turn-pill">回合制 · 不限时</div>`;
+        const showStar = (run.hintActiveNow || shouldShowChiefHint(run.nodeQIdx));
 
         const optsHtml = run.curOpts.map((o, i) => {
           const elim = Boolean(run.disabledOpts[i]);
-          const star = hintShown && i === bestIdx && !elim ? `<span class="px-opt-hint">★推荐</span>` : "";
+          const star = showStar && i === bestIdx && !elim ? `<span class="px-opt-hint">★推荐</span>` : "";
           return `<button class="px-opt-btn ${elim ? "eliminated" : ""}" data-oi="${i}" type="button" ${elim ? "disabled" : ""}>
             <span class="px-opt-key">${i + 1}</span>
             <span>${esc(o.label)}</span>${star}
@@ -1238,14 +1301,15 @@
 
         const slotsHtml = [0, 1].map(idx => {
           const aid = run.actives[idx];
-          if (!aid) return `<button class="px-item-slot" type="button" disabled>主动道具 ${idx + 1} · 空</button>`;
+          if (!aid) return `<button class="px-item-slot" type="button" disabled>道具 ${idx + 1}·空</button>`;
           const it = DATA.SHOP_ITEMS.find(x => x.id === aid);
-          return `<button class="px-item-slot filled" data-slot="${idx}" type="button">${itemSvg(it.icon, 18)}<span>${esc(it.name)}</span></button>`;
+          return `<button class="px-item-slot filled" data-slot="${idx}" type="button">${itemSvg(it.icon, 16)}<span>${esc(it.name)}</span></button>`;
         }).join("");
+        const askBtn = `<button class="px-item-slot ask-hk" id="btn-ask-hk" type="button" ${run.hintsLeft > 0 && !run.hintActiveNow ? "" : "disabled"}>✦问哈基米(${run.hintsLeft})</button>`;
 
         const tipHtml = isBoss
-          ? showTipOnce("boss", "Boss 战：每答对 1 阶段扣 1 格血条")
-          : (run.actives.length > 0 ? showTipOnce("active", "点击下方黄色主动道具可随时救场") : "");
+          ? showTipOnce("boss", "治满康复总长条即可救出 Boss 出院！")
+          : (run.actives.length > 0 ? showTipOnce("active", "点下方黄色主动道具可随时救场") : "");
 
         $view.innerHTML = `
           <div class="px-hud">
@@ -1260,7 +1324,7 @@
 
           <div class="px-stage-wrap ${isFever ? "fever" : ""}" id="px-stage">
             <div class="px-stage-wall">
-              <div class="px-wall-sign ${isBoss ? "boss" : ""}">${esc(isBoss ? run.boss.name : `${DATA.NODE_TYPES[run.currentNode].name} ${run.nodePos + 1}/${run.nodeCards.length}`)}</div>
+              <div class="px-wall-sign ${isBoss ? "boss" : ""}">${esc(isBoss ? run.boss.name : DATA.NODE_TYPES[run.currentNode].name)}</div>
               <svg class="px px-wall-cross" viewBox="0 0 11 11" aria-hidden="true">
                 <rect x="0" y="0" width="11" height="11" fill="#fbfaf4"/><rect x="0" y="0" width="11" height="1" fill="#1d2422"/>
                 <rect x="0" y="10" width="11" height="1" fill="#1d2422"/><rect x="0" y="0" width="1" height="11" fill="#1d2422"/>
@@ -1272,28 +1336,36 @@
                 <rect x="2" y="2" width="9" height="9" fill="#fbfaf4"/><rect x="6" y="3" width="1" height="4" fill="#1d2422"/>
                 <rect x="6" y="6" width="3" height="1" fill="#c93b2b"/>
               </svg>
-              ${statusRight}
+              <div class="px-rehab-box">
+                <div class="px-rehab-track"><div class="px-rehab-fill ${rehabColorClass(pct)}" id="px-rehab-fill" style="width:${pct}%"></div></div>
+                <div class="px-rehab-lbl"><span class="${isBoss ? "tag-boss" : ""}">${isBoss ? "危重康复" : "康复进度"}</span><span id="px-rehab-txt">${run.rehab} / ${run.rehabTarget}</span></div>
+              </div>
               ${run.shields > 0 ? `<div class="px-shield-flag">护盾×${run.shields}</div>` : ""}
             </div>
             <div class="px-floor"></div>
-            <div class="px-hakimi-slot ${isLowHp ? "panic" : (isFever ? "cheer" : "idle")}" id="px-hakimi" title="联合值班 · 哈基米">${hakimiPixelSvg(isLowHp ? "panic" : (isFever ? "cheer" : "idle"))}</div>
+            <div class="px-hakimi-slot ${isLowHp ? "panic" : (isFever ? "cheer" : "idle")}" id="px-hakimi" title="联合值班 · 哈基米">
+              ${run.hakimiSay ? `<div class="px-hk-bubble">${esc(run.hakimiSay)}</div>` : ""}
+              ${hakimiPixelSvg(isLowHp ? "panic" : (isFever ? "cheer" : "idle"))}
+            </div>
             <div class="px-doctor-slot ${isFever ? "fever" : ""}">${doctorSvg(isLowHp)}</div>
             <div class="px-desk-slot" id="px-desk">${deskSvg()}</div>
-            <div class="px-queue">${queueItems.join("")}</div>
+            <div class="px-queue">
+              <div class="px-patient active ${isBoss ? "boss" : ""}" id="px-active-p">${patientSvg(effStyle, run.layer % 5, false)}</div>
+            </div>
             <div class="px-roast-bar" id="px-roast-bar">${run.roast ? `<span class="px-roast-pill ${esc(run.roastKind)}">${esc(run.roast)}</span>` : ""}</div>
           </div>
 
           <div class="px-battle">
             <div class="px-card ${isBoss ? "is-boss" : ""}" data-kind="${esc(c.kind)}">
               <div class="px-card-meta">
-                <span><span class="px-kind-tag">${esc(c.kind)}</span>${isBoss ? ` <span class="px-boss-pill">阶段 ${run.bossPhaseIdx + 1}/${run.bossMaxBars}</span>` : ""}</span>
-                <span>${esc(run.diff.name)}</span>
+                <span><span class="px-kind-tag">${esc(c.kind)}</span>${c.tier === 2 ? `<span class="px-tier-pill">硬核</span>` : ""}</span>
+                <span>${esc(run.diff.name)} · 不限时</span>
               </div>
               <h2 class="px-card-tag">${esc(c.tag)}</h2>
               <div class="px-card-sub">${esc(c.sub)}</div>
             </div>
             <div class="px-opts">${optsHtml}</div>
-            <div class="px-items-row">${slotsHtml}</div>
+            <div class="px-items-row">${slotsHtml}${askBtn}</div>
           </div>`;
 
         bindAugStrip();
@@ -1304,46 +1376,79 @@
         $view.querySelectorAll(".px-item-slot.filled").forEach(btn => {
           btn.onclick = () => useActiveItem(Number(btn.dataset.slot));
         });
+        const askEl = document.getElementById("btn-ask-hk");
+        if (askEl) {
+          askEl.onclick = () => {
+            if (run.locked || run.hintsLeft <= 0 || run.hintActiveNow) return;
+            run.hintsLeft--;
+            run.hintActiveNow = true;
+            run.hakimiSay = "推荐★已标！";
+            sfx("star");
+            toast(DATA.HAKIMI_MOOD_LINES.hint[0]);
+            renderEncounter();
+          };
+        }
         const hk = document.getElementById("px-hakimi");
         if (hk) {
           hk.onclick = () => {
             sfx("tap");
-            const lines = DATA.HAKIMI_LINES || ["慢慢选哦~"];
-            toast(lines[run.hakimiLineIdx % lines.length]);
+            const pool = isLowHp ? DATA.HAKIMI_MOOD_LINES.lowHp : (isFever ? DATA.HAKIMI_MOOD_LINES.cheer : DATA.HAKIMI_MOOD_LINES.idle);
+            const msg = pool[run.hakimiLineIdx % pool.length];
             run.hakimiLineIdx++;
+            run.hakimiSay = msg.slice(0, 9);
+            const b = hk.querySelector(".px-hk-bubble");
+            if (b) b.textContent = run.hakimiSay;
+            else hk.insertAdjacentHTML("afterbegin", `<div class="px-hk-bubble">${esc(run.hakimiSay)}</div>`);
+            toast(msg);
           };
         }
       }
 
-      function playPatientAnim(tier, bubbleText, bossHit = false) {
+      function updateRehabBarUI() {
+        const fill = document.getElementById("px-rehab-fill");
+        const txt = document.getElementById("px-rehab-txt");
+        const pct = Math.max(0, Math.min(100, Math.round((run.rehab / run.rehabTarget) * 100)));
+        if (fill) {
+          fill.style.width = `${pct}%`;
+          fill.className = `px-rehab-fill ${rehabColorClass(pct)}`;
+        }
+        if (txt) txt.textContent = `${run.rehab} / ${run.rehabTarget}`;
+      }
+
+      function spawnFloat(cls, text) {
         const p = document.getElementById("px-active-p");
-        const b = document.getElementById("px-active-bubble");
+        if (!p) return;
+        const old = p.querySelector(".px-float-num"); if (old) old.remove();
+        p.insertAdjacentHTML("beforeend", `<div class="px-float-num ${esc(cls)}">${esc(text)}</div>`);
+      }
+
+      function playFeedback(kind, floatText, isDischarge = false) {
+        const p = document.getElementById("px-active-p");
         const d = document.getElementById("px-desk");
         const rb = document.getElementById("px-roast-bar");
         const isBoss = run.currentNode === "boss";
-        const effStyle = getEffectivePatientStyle(run.curCard, isBoss);
+        const effStyle = isBoss ? "boss" : (run.curCard.patientStyle === "boss" ? "urgent" : (run.curCard.patientStyle || "normal"));
         if (p) {
-          if (tier === "bad") {
-            p.innerHTML = `<div class="px-bubble bad" id="px-active-bubble">${esc(bubbleText)}</div>${patientSvg(effStyle, run.layer % 5, true)}`;
+          p.classList.remove("anim-heal", "anim-bad", "anim-discharge");
+          void p.offsetWidth;
+          if (kind === "bad") {
+            p.innerHTML = patientSvg(effStyle, run.layer % 5, true);
             p.classList.add("anim-bad");
-          } else if (bossHit) {
-            p.classList.add("boss-hit");
+          } else if (isDischarge) {
+            p.classList.add("anim-discharge");
           } else {
-            p.classList.add(`anim-${tier}`);
+            p.classList.add("anim-heal");
           }
+          spawnFloat(kind, floatText);
         }
-        if (b && tier !== "bad") {
-          b.style.display = "block";
-          b.className = `px-bubble ${tier}`;
-          b.textContent = bubbleText;
-        }
-        if (tier === "bad") {
+        if (kind === "bad") {
           if (d) { d.classList.remove("slam"); void d.offsetWidth; d.classList.add("slam"); }
           $app.classList.remove("shake"); void $app.offsetWidth; $app.classList.add("shake");
         }
         if (rb && run.roast) {
           rb.innerHTML = `<span class="px-roast-pill ${esc(run.roastKind)}">${esc(run.roast)}</span>`;
         }
+        updateRehabBarUI();
       }
 
       function useActiveItem(slotIdx) {
@@ -1351,44 +1456,45 @@
         const aid = run.actives[slotIdx];
         if (!aid) return;
         run.actives.splice(slotIdx, 1);
-        save.tipsSeen.active = true;
-        persist();
-        sfx("active");
+        save.tipsSeen.active = true; persist();
         const isBoss = run.currentNode === "boss";
 
         if (aid === "act_coffee") {
+          sfx("heal", 3);
           run.hp = Math.min(run.maxHp, run.hp + 30);
-          run.roast = "冰美式生效：心态值 +30";
-          run.roastKind = "good";
+          run.roast = "冰美式生效：心态值 +30"; run.roastKind = "good";
           toast("心态值 +30");
           renderEncounter();
         } else if (aid === "act_rec") {
+          sfx("star");
           run.shields += 1;
-          run.roast = "冷静录音笔：获得 1 层免伤护盾";
-          run.roastKind = "good";
+          run.roast = "冷静录音笔：护盾 +1"; run.roastKind = "good";
           toast("护盾 +1");
           renderEncounter();
         } else if (aid === "act_chief") {
           run.locked = true;
           run.combo++; if (run.combo > run.maxCombo) run.maxCombo = run.combo;
           run.solved++;
+          const gain = 60;
+          run.rehab = Math.min(run.rehabTarget, run.rehab + gain);
           const gainCoin = calcCoinGain(20) + getBestTipBonus();
-          run.coins += gainCoin; run.earnedCoins += gainCoin;
-          run.score += 140;
-          run.roast = `主任代班！最佳解决 +${gainCoin}¥`;
-          run.roastKind = "good";
-          playPatientAnim("best", "最佳!", isBoss);
-          toast(`主任代班 +${gainCoin}¥`);
-          setTimeout(() => afterCardResolved(), 460);
+          run.coins += gainCoin; run.earnedCoins += gainCoin; run.score += 140;
+          const discharged = run.rehab >= run.rehabTarget;
+          run.roast = `主任代班 +${gain} 康复 +${gainCoin}¥`; run.roastKind = "good";
+          sfx(discharged ? "discharge" : "heal", run.combo);
+          playFeedback("best", `主任 +${gain}!`, discharged);
+          setTimeout(() => afterTurn(discharged), discharged ? 620 : 480);
         } else if (aid === "act_skip") {
           run.locked = true;
           run.solved++;
           if (isBoss) run.bossSkipped = true;
-          run.roast = isBoss ? "已对 Boss 甩锅总住院！" : "已跳过当前患者";
-          run.roastKind = "good";
-          playPatientAnim("best", "已跳过", isBoss);
-          toast(isBoss ? "触发彩蛋：甩锅 Boss！" : "已跳过当前患者");
-          setTimeout(() => afterCardResolved(), 460);
+          const gain = 50;
+          run.rehab = Math.min(run.rehabTarget, run.rehab + gain);
+          const discharged = run.rehab >= run.rehabTarget;
+          run.roast = isBoss ? "甩锅总住院！Boss 推进 +50" : "甩锅总住院推进 +50"; run.roastKind = "good";
+          sfx(discharged ? "discharge" : "star");
+          playFeedback("best", `甩锅 +${gain}`, discharged);
+          setTimeout(() => afterTurn(discharged), discharged ? 620 : 480);
         }
       }
 
@@ -1400,38 +1506,50 @@
         const bestIdx = run.curOpts.findIndex(o => o.tier === "best");
         const bestOpt = run.curOpts[bestIdx];
         const btn = $view.querySelector(`.px-opt-btn[data-oi="${idx}"]`);
+        const elimBonus = getAugLevel("aug_elim_all") >= 2 ? 10 : 0;
 
         if (opt.tier === "best") {
           run.locked = true;
           if (btn) btn.classList.add("hit-best");
           run.combo++; if (run.combo > run.maxCombo) run.maxCombo = run.combo;
           run.solved++;
-          const elimBonus = getAugLevel("aug_elim_all") >= 2 ? 10 : 0;
+          const heal = calcBestHeal();
+          run.rehab = Math.min(run.rehabTarget, run.rehab + heal);
+          const discharged = run.rehab >= run.rehabTarget;
           const gainCoin = calcCoinGain(isBoss ? 22 : 16) + getBestTipBonus() + elimBonus;
-          const gainScore = (isBoss ? 180 : 120) + Math.min(60, (run.combo - 1) * 12);
-          run.coins += gainCoin; run.earnedCoins += gainCoin; run.score += gainScore;
-          run.roast = `最佳！${opt.roast} +${gainCoin}¥`;
+          run.coins += gainCoin; run.earnedCoins += gainCoin;
+          run.score += (isBoss ? 170 : 120) + Math.min(60, (run.combo - 1) * 12);
+          run.roast = discharged ? `满康复出院！${opt.roast}` : `${opt.roast} +${gainCoin}¥`;
           run.roastKind = "good";
-          sfx("best", run.combo); setTimeout(() => sfx("coin"), 80);
-          playPatientAnim("best", isBoss ? "症状-1!" : "最佳!", isBoss);
-          setTimeout(() => afterCardResolved(), 460);
+          sfx(discharged ? "discharge" : "heal", run.combo);
+          playFeedback("best", `+${heal}!`, discharged);
+          setTimeout(() => afterTurn(discharged), discharged ? 620 : 500);
         } else if (opt.tier === "ok") {
           run.locked = true;
           if (btn) btn.classList.add("hit-ok");
           run.solved++;
-          const elimBonus = getAugLevel("aug_elim_all") >= 2 ? 10 : 0;
+          const heal = calcOkHeal();
+          run.rehab = Math.min(run.rehabTarget, run.rehab + heal);
+          const discharged = run.rehab >= run.rehabTarget;
+          const okDmg = getAugLevel("aug_steady_hands") > 0 ? 0 : (run.diff.okDmg || 0);
+          if (okDmg > 0) {
+            run.combo = 0;
+            run.hp = Math.max(0, run.hp - okDmg);
+          }
           const gainCoin = calcCoinGain(8) + elimBonus;
           run.coins += gainCoin; run.earnedCoins += gainCoin; run.score += 50;
-          run.roast = `次优：${opt.roast} +${gainCoin}¥`;
+          run.roast = okDmg > 0 ? `次优 -${okDmg} 心态（断连）：${opt.roast}` : `次优：${opt.roast}`;
           run.roastKind = "";
-          sfx("ok");
-          playPatientAnim("ok", isBoss ? "症状-1" : "次优...", isBoss);
-          setTimeout(() => afterCardResolved(), 480);
+          sfx(discharged ? "discharge" : "ok");
+          playFeedback("ok", `次优 +${heal}`, discharged);
+          setTimeout(() => afterTurn(discharged), discharged ? 620 : 520);
         } else {
-          // Wrong answer (错误)
+          // Wrong answer (错误): worsen patient rehab -12 & reduce HP (or consume shield)
+          run.locked = true;
           if (btn) btn.classList.add("hit-bad");
           run.disabledOpts[idx] = true;
           run.combo = 0;
+          run.rehab = Math.max(0, run.rehab + DATA.REHAB.badDelta);
           run.mistakes.push({
             tag: run.curCard.tag,
             kind: run.curCard.kind,
@@ -1441,119 +1559,61 @@
           });
           if (run.shields > 0) {
             run.shields--;
-            run.roast = `护盾抵消扣血！${opt.roast}`;
+            run.roast = `护盾挡伤！患者恶化 ${DATA.REHAB.badDelta}`;
             run.roastKind = "good";
-            sfx("ok");
             toast("护盾抵消扣血");
           } else {
             const dmg = calcMissDmg();
             run.hp = Math.max(0, run.hp - dmg);
-            run.roast = `错误 -${dmg} 心态：${opt.roast}`;
+            run.roast = `恶化 -${dmg} 心态：${opt.roast}`;
             run.roastKind = "bad";
-            sfx("slam");
           }
-          playPatientAnim("bad", "错误!");
-          if (btn) btn.disabled = true;
-
-          if (run.hp <= 0) {
-            run.locked = true;
-            setTimeout(() => finishRun(false), 540);
-            return;
-          }
-          if (isBoss) {
-            // Stay on Boss phase so player solves the symptom and knocks off the bar!
-            const hpEl = document.getElementById("h-hp");
-            const shdEl = document.getElementById("h-shd");
-            const cbEl = document.getElementById("h-combo");
-            if (hpEl) { hpEl.textContent = `${run.hp}/${run.maxHp}`; hpEl.classList.toggle("red", run.hp <= 35); }
-            if (shdEl) shdEl.textContent = `${run.shields}层`;
-            if (cbEl) cbEl.textContent = `×${run.combo}`;
-            const bestBtn = $view.querySelector(`.px-opt-btn[data-oi="${bestIdx}"]`);
-            if (bestBtn) bestBtn.classList.add("reveal-best");
-          } else {
-            // Regular node: briefly show correct answer then advance calmly
-            run.locked = true;
-            const bestBtn = $view.querySelector(`.px-opt-btn[data-oi="${bestIdx}"]`);
-            if (bestBtn) bestBtn.classList.add("reveal-best");
-            setTimeout(() => afterCardResolved(), 640);
-          }
+          sfx("slam");
+          const bestBtn = $view.querySelector(`.px-opt-btn[data-oi="${bestIdx}"]`);
+          if (bestBtn) bestBtn.classList.add("reveal-best");
+          playFeedback("bad", `恶化 ${DATA.REHAB.badDelta}`, false);
+          setTimeout(() => afterTurn(false), 680);
         }
       }
 
-      function afterCardResolved() {
+      function afterTurn(discharged) {
         if (!run) return;
         run.locked = false;
         if (run.hp <= 0) { finishRun(false); return; }
 
-        if (run.currentNode === "boss") {
-          run.bossBarsLeft--;
-          run.bossPhaseIdx++;
-          if (run.bossBarsLeft <= 0) {
-            save.tipsSeen.boss = true;
-            persist();
+        if (discharged) {
+          if (run.currentNode === "boss") {
+            save.tipsSeen.boss = true; persist();
             finishRun(true);
             return;
           }
-          clearRoast();
-          prepareCard(CARD_MAP[run.bossPhaseIds[run.bossPhaseIdx]]);
-          renderEncounter();
-          return;
-        }
-
-        run.nodePos++;
-        if (run.nodePos < run.nodeCards.length) {
-          prepareCard(run.nodeCards[run.nodePos]);
-          renderEncounter();
-        } else {
           if (run.nodeBonusCoins > 0) {
             const b = calcCoinGain(run.nodeBonusCoins);
             run.coins += b; run.earnedCoins += b;
-            toast(`抢救赏金 +${b}¥`);
+            toast(`急诊赏金 +${b}¥`);
           }
-          onNodeComplete();
+          // Advance along transparent pre-generated route!
+          const lvDrip = getAugLevel("aug_coffee_drip");
+          if (lvDrip > 0 && run.hp < run.maxHp) {
+            run.hp = Math.min(run.maxHp, run.hp + (lvDrip >= 2 ? 10 : 6));
+          }
+          clearRoast();
+          renderNextStopPreview();
+          return;
         }
+
+        // Still treating current patient -> draw next card!
+        run.nodeQIdx++;
+        prepareCard(drawCard((run.currentNode === "emergency" || run.currentNode === "boss") ? 2 : "any"));
+        renderEncounter();
       }
 
-      function onNodeComplete() {
-        // Apply per-node augment heal (冰美式续杯)
-        const lvDrip = getAugLevel("aug_coffee_drip");
-        if (lvDrip > 0 && run.hp < run.maxHp) {
-          const heal = lvDrip >= 2 ? 10 : 6;
-          run.hp = Math.min(run.maxHp, run.hp + heal);
-        }
-        clearRoast();
-        if (run.layer >= DATA.TOTAL_LAYERS - 1) {
-          // Layer 8 is always the Boss finale!
-          run.routeChoices = ["boss"];
-        } else {
-          run.routeChoices = generateRouteChoices(run.layer + 1);
-        }
-        renderRoutePicker();
-      }
-
-      function generateRouteChoices(nextLayer) {
-        if (nextLayer === 2) return ["augment", "emergency"];
-        if (nextLayer === 4 && !run.shopVisited) return ["shop", "clinic"];
-        if (nextLayer === 5 && !run.shopVisited) return ["shop", "emergency"];
-        if (nextLayer === 6 && !run.loungeVisited) return ["lounge", run.augVisited < 2 ? "augment" : "emergency"];
-        if (nextLayer === 7) return ["lounge", "shop"];
-        const pool = shuffle(["clinic", "emergency", "augment", "shop", "lounge"]);
-        return [pool[0], pool[1]];
-      }
-
-      function renderRoutePicker() {
+      function renderNextStopPreview() {
         updateTopChrome();
-        const isFinalNext = run.routeChoices.length === 1 && run.routeChoices[0] === "boss";
-        const cardsHtml = run.routeChoices.map(nid => {
-          const n = DATA.NODE_TYPES[nid];
-          const desc = nid === "boss" ? `${run.boss.name} · ${run.bossMaxBars} 格症状血条` : n.desc;
-          return `<button class="px-node-card" data-node="${esc(nid)}" type="button">
-            <div class="px-node-ico">${itemSvg(n.icon, 24)}</div>
-            <div class="px-node-name">${esc(n.name)}</div>
-            <span class="px-node-tag">${esc(n.badge)}</span>
-            <div class="px-node-desc">${esc(desc)}</div>
-          </button>`;
-        }).join("");
+        const nextIdx = run.layer; // 0-based index of next layer = current 1-based layer
+        const nextNid = run.plan[nextIdx];
+        const nextNode = DATA.NODE_TYPES[nextNid];
+        const desc = nextNid === "boss" ? `${run.boss.name} · 危重康复 ${run.diff.bossTarget}` : nextNode.desc;
 
         $view.innerHTML = `
           <div class="px-hud">
@@ -1565,18 +1625,36 @@
           ${renderRouteBar()}
           ${renderAugStrip()}
           <section class="px-panel">
-            <div style="font-size:11px;font-weight:700;color:var(--er);letter-spacing:0.3px;">第 ${run.layer} 层完成 · 慢慢选下一步</div>
-            <h2 style="margin:4px 0 4px;font-size:21px;font-weight:700;letter-spacing:0.3px;">${isFinalNext ? "终点 Boss 战" : "选择下一站"}</h2>
-            <p style="margin:0 0 4px;font-size:12px;color:var(--muted);font-weight:700;">${isFinalNext ? "调整好心态，准备迎战复合症状大患者！" : "不同房间带来金币、能力强化或休整机会。"}</p>
-            <div class="px-route-grid">${cardsHtml}</div>
+            <div style="font-size:11px;font-weight:700;color:var(--er);">第 ${run.layer} 层康复出院 · 路线已预告</div>
+            <h2 style="margin:4px 0 6px;font-size:21px;font-weight:700;">下一站：${esc(nextNode.name)}</h2>
+            <div class="px-route-list">
+              <button class="px-node-banner" data-node="${esc(nextNid)}" type="button">
+                <div class="px-node-ico">${itemSvg(nextNode.icon, 24)}</div>
+                <div style="min-width:0;flex:1;">
+                  <div style="font-size:15px;font-weight:700;">${esc(nextNode.name)}<span class="px-node-tag">${esc(nextNode.badge)}</span></div>
+                  <div style="font-size:11.5px;color:var(--muted);font-weight:700;margin-top:3px;">${esc(desc)}</div>
+                </div>
+                <span style="font-weight:700;color:var(--ink);">›</span>
+              </button>
+            </div>
+            <div class="px-home-hero" style="margin-top:6px;height:86px;">
+              <div style="width:42px;height:48px;">${hakimiPixelSvg("cheer")}</div>
+              <div style="width:48px;height:54px;">${doctorSvg(false)}</div>
+              <div style="width:68px;height:42px;">${deskSvg()}</div>
+            </div>
+            <button class="px-btn" id="btn-next-node" type="button" style="margin-top:8px;">前往 ${esc(nextNode.name)} ›</button>
+            <div class="px-panel-foot">
+              <span>已获能力卡 ${run.augments.length} 张</span>
+              <span>已问哈基米提示剩 ${run.hintsLeft} 次</span>
+            </div>
           </section>`;
         bindAugStrip();
-        $view.querySelectorAll(".px-node-card").forEach(btn => {
-          btn.onclick = () => { sfx("tap"); enterNode(btn.dataset.node); };
-        });
+        const go = () => { sfx("tap"); enterNode(nextNid); };
+        $view.querySelector(".px-node-banner").onclick = go;
+        document.getElementById("btn-next-node").onclick = go;
       }
 
-      /* ---- Augment Picker (Silver / Gold / Prism) ---- */
+      /* ---- Augment Picker (with Free/Paid Refresh!) ---- */
       function rollAugments() {
         const ownedIds = new Set(run.augments.map(a => a.id));
         const avail = shuffle(DATA.AUGMENTS.filter(a => !ownedIds.has(a.id)));
@@ -1589,24 +1667,35 @@
 
       function renderAugmentPicker() {
         updateTopChrome();
+        const isFreeReroll = run.freeAugRerolls > 0;
+        const canReroll = isFreeReroll || run.coins >= DATA.AUG_REFRESH_COST;
+        const rerollTxt = isFreeReroll ? `免费刷新 (${run.freeAugRerolls})` : `刷新 ¥${DATA.AUG_REFRESH_COST}`;
+
         const cardsHtml = run.augChoices.map((a, i) => `
           <button class="px-aug-card ${esc(a.tier)}" data-ai="${i}" type="button">
             <div class="px-shop-ico">${itemSvg(a.icon, 22)}</div>
             <div style="min-width:0;">
-              <div style="font-size:14.5px;font-weight:700;letter-spacing:0.3px;">${esc(a.name)}<span class="px-aug-tier">${esc(TIER_LABEL[a.tier])}</span></div>
-              <div style="font-size:11.5px;color:var(--muted);font-weight:700;margin-top:2px;line-height:1.35;">${esc(a.desc)}</div>
+              <div style="font-size:14px;font-weight:700;letter-spacing:0.3px;">${esc(a.name)}<span class="px-aug-tier">${esc(TIER_LABEL[a.tier])}</span></div>
+              <div style="font-size:11px;color:var(--muted);font-weight:700;margin-top:2px;line-height:1.35;">${esc(a.desc)}</div>
             </div>
           </button>`).join("");
 
         $view.innerHTML = `
           ${renderRouteBar()}
-          ${showTipOnce("augment", "选 1 张能力卡，立刻永久改变本局规则")}
+          ${showTipOnce("augment", "选 1 张能力卡，永久增强本局治疗与收益")}
           <section class="px-panel">
-            <div style="font-size:11px;font-weight:700;color:var(--purple-dark);letter-spacing:0.3px;">第 ${run.layer} 层 · 能力强化（银/金/彩）</div>
-            <h2 style="margin:4px 0 4px;font-size:21px;font-weight:700;letter-spacing:0.3px;">选择 1 项强化</h2>
-            <p style="margin:0 0 6px;font-size:12px;color:var(--muted);font-weight:700;">构筑越成型，后面的急诊和 Boss 越轻松。</p>
-            <div class="px-aug-list">${cardsHtml || `<div style="font-size:13px;color:var(--muted);padding:20px;text-align:center;">已集齐全部能力卡！点击下方继续</div>`}</div>
-            ${!cardsHtml ? `<button class="px-btn" id="aug-skip" type="button" style="margin-top:auto;">继续前进 ›</button>` : ""}
+            <div style="font-size:11px;font-weight:700;color:var(--purple-dark);">第 ${run.layer} 层 · 能力强化（银/金/彩）</div>
+            <h2 style="margin:4px 0 3px;font-size:20px;font-weight:700;">选择 1 项强化</h2>
+            <p style="margin:0 0 6px;font-size:11.5px;color:var(--muted);font-weight:700;">当前心态 ${run.hp}/${run.maxHp} · 金币 ¥${run.coins} · 护盾 ${run.shields} 层</p>
+            <div class="px-aug-list">${cardsHtml}</div>
+            <div class="px-shop-actions">
+              <button class="px-btn sec" id="aug-refresh" type="button" ${canReroll ? "" : "disabled"}>${esc(rerollTxt)}</button>
+              <button class="px-btn amber" id="aug-skip" type="button">折现 +25¥</button>
+            </div>
+            <div class="px-panel-foot">
+              <span>已持有能力卡 ${run.augments.length} 张</span>
+              <span>点卡片直接生效</span>
+            </div>
           </section>`;
         bindTipDismiss();
         $view.querySelectorAll(".px-aug-card").forEach(btn => {
@@ -1615,18 +1704,31 @@
             if (!a) return;
             run.augments.push({ id: a.id, level: 1 });
             applyAugmentImmediate(a.id, 1);
-            save.tipsSeen.augment = true;
-            persist();
-            sfx("active");
+            save.tipsSeen.augment = true; persist();
+            sfx("star");
             toast(`已获得：${a.name}`);
-            onNodeComplete();
+            clearRoast();
+            renderNextStopPreview();
           };
         });
-        const sk = document.getElementById("aug-skip");
-        if (sk) sk.onclick = () => onNodeComplete();
+        document.getElementById("aug-refresh").onclick = () => {
+          if (run.freeAugRerolls > 0) run.freeAugRerolls--;
+          else if (run.coins >= DATA.AUG_REFRESH_COST) run.coins -= DATA.AUG_REFRESH_COST;
+          else return;
+          sfx("tap");
+          rollAugments();
+          renderAugmentPicker();
+        };
+        document.getElementById("aug-skip").onclick = () => {
+          const bonus = calcCoinGain(25);
+          run.coins += bonus; run.earnedCoins += bonus;
+          sfx("buy");
+          toast(`折现 +${bonus}¥`);
+          renderNextStopPreview();
+        };
       }
 
-      /* ---- Shop (with ¥0 Star Latte Easter Egg!) ---- */
+      /* ---- Shop ---- */
       function rollShopItems() {
         const actives = shuffle(DATA.SHOP_ITEMS.filter(x => x.type === "active"));
         const passives = shuffle(DATA.SHOP_ITEMS.filter(x => x.type === "passive"));
@@ -1665,9 +1767,9 @@
         $view.innerHTML = `
           ${renderRouteBar()}
           <section class="px-panel">
-            <div style="font-size:11px;font-weight:700;color:var(--er);letter-spacing:0.3px;">第 ${run.layer} 层 · 医院商店</div>
-            <h2 style="margin:4px 0 4px;font-size:21px;font-weight:700;letter-spacing:0.3px;">补给小卖部</h2>
-            <p style="margin:0 0 6px;font-size:12px;color:var(--muted);font-weight:700;">金币 <strong style="color:var(--ink);">¥${run.coins}</strong> · 心态值 <strong>${run.hp}/${run.maxHp}</strong> · 主动道具 <strong>${run.actives.length}/2</strong></p>
+            <div style="font-size:11px;font-weight:700;color:var(--er);">第 ${run.layer} 层 · 医院商店</div>
+            <h2 style="margin:4px 0 3px;font-size:20px;font-weight:700;">补给小卖部</h2>
+            <p style="margin:0 0 6px;font-size:11.5px;color:var(--muted);font-weight:700;">金币 <strong style="color:var(--ink);">¥${run.coins}</strong> · 心态值 <strong>${run.hp}/${run.maxHp}</strong> · 主动道具 <strong>${run.actives.length}/2</strong></p>
             <div class="px-shop-grid">
               ${cardsHtml}
               <div class="px-shop-card ${run.shopHealBought ? "bought" : ""}">
@@ -1685,6 +1787,10 @@
               <button class="px-btn sec" id="shop-refresh" type="button" ${run.coins < DATA.REFRESH_COST ? "disabled" : ""}>刷新 ¥${DATA.REFRESH_COST}</button>
               <button class="px-btn" id="shop-next" type="button">离开商店 ›</button>
             </div>
+            <div class="px-panel-foot">
+              <span>剩余金币结算可折算星币 ✦</span>
+              <span>提示剩 ${run.hintsLeft}</span>
+            </div>
           </section>`;
 
         $view.querySelectorAll(".px-buy-btn[data-si]").forEach(btn => {
@@ -1696,95 +1802,86 @@
               run.shopBought[idx] = true;
               run.hp = Math.min(run.maxHp, run.hp + 20);
               run.metHakimi = true;
-              sfx("active");
-              toast(DATA.HAKIMI_LINES[0]);
+              sfx("star");
+              toast(DATA.HAKIMI_MOOD_LINES.shop[0]);
               renderShop();
               return;
             }
             if (run.coins < it.price) return;
             if (it.type === "active" && run.actives.length >= 2) { toast("主动道具已满(上限2)"); return; }
-            run.coins -= it.price;
-            run.shopBought[idx] = true;
+            run.coins -= it.price; run.shopBought[idx] = true;
             if (it.type === "active") run.actives.push(it.id);
             else if (it.id === "pas_med") run.hp = Math.min(run.maxHp, run.hp + 25);
             else if (it.id === "pas_coin") run.coinBonusFlat += 6;
             else if (it.id === "pas_maxhp") { run.maxHp += 15; run.hp = Math.min(run.maxHp, run.hp + 15); }
-            sfx("buy");
-            toast(`已购：${it.name}`);
-            renderShop();
+            sfx("buy"); toast(`已购：${it.name}`); renderShop();
           };
         });
         document.getElementById("shop-heal").onclick = () => {
           if (run.shopHealBought || run.coins < healCost) return;
-          run.coins -= healCost;
-          run.shopHealBought = true;
+          run.coins -= healCost; run.shopHealBought = true;
           run.hp = Math.min(run.maxHp, run.hp + healAmt);
-          sfx("buy");
-          toast(`心态值 +${healAmt}`);
-          renderShop();
+          sfx("buy"); toast(`心态值 +${healAmt}`); renderShop();
         };
         document.getElementById("shop-refresh").onclick = () => {
           if (run.coins < DATA.REFRESH_COST) return;
-          run.coins -= DATA.REFRESH_COST;
-          sfx("tap");
-          rollShopItems();
-          renderShop();
+          run.coins -= DATA.REFRESH_COST; sfx("tap"); rollShopItems(); renderShop();
         };
         document.getElementById("shop-next").onclick = () => {
-          sfx("tap");
-          clearRoast();
-          onNodeComplete();
+          sfx("tap"); clearRoast(); renderNextStopPreview();
         };
       }
 
-      /* ---- Lounge (Tea Room: Free Heal +35 OR Upgrade 1 Augment) ---- */
+      /* ---- Lounge ---- */
       function renderLounge() {
         updateTopChrome();
-        const extraHeal = getLoungeBonusHeal();
-        const healAmt = 35 + extraHeal;
+        const healAmt = 35 + getLoungeBonusHeal();
         const upgradable = run.augments.filter(a => a.level < 2);
         const upgTarget = upgradable[0] ? AUG_MAP[upgradable[0].id] : null;
 
         $view.innerHTML = `
           ${renderRouteBar()}
           <section class="px-panel">
-            <div style="font-size:11px;font-weight:700;color:var(--blue);letter-spacing:0.3px;">第 ${run.layer} 层 · 休息休整</div>
-            <h2 style="margin:4px 0 4px;font-size:21px;font-weight:700;letter-spacing:0.3px;">茶水间</h2>
-            <p style="margin:0 0 10px;font-size:12px;color:var(--muted);font-weight:700;">挑 1 项免费休整，从容迎接接下来的接诊。</p>
+            <div style="font-size:11px;font-weight:700;color:var(--blue);">第 ${run.layer} 层 · 休息休整</div>
+            <h2 style="margin:4px 0 4px;font-size:20px;font-weight:700;">茶水间</h2>
+            <p style="margin:0 0 8px;font-size:11.5px;color:var(--muted);font-weight:700;">挑 1 项免费休整，稳住心态迎接硬核急诊与 Boss。</p>
             <div class="px-aug-list">
               <button class="px-aug-card" id="lounge-heal" type="button" style="border-left-color:var(--er);background:var(--er-soft);">
                 <div class="px-shop-ico">${itemSvg("drop", 22)}</div>
                 <div>
-                  <div style="font-size:15px;font-weight:700;">免费回血 +${healAmt} 心态</div>
-                  <div style="font-size:11.5px;color:var(--muted);font-weight:700;margin-top:2px;">当前心态值 ${run.hp}/${run.maxHp}</div>
+                  <div style="font-size:14.5px;font-weight:700;">免费回血 +${healAmt} 心态</div>
+                  <div style="font-size:11px;color:var(--muted);font-weight:700;margin-top:2px;">当前心态值 ${run.hp}/${run.maxHp}</div>
                 </div>
               </button>
               <button class="px-aug-card gold" id="lounge-upg" type="button" ${upgTarget ? "" : "disabled"} style="${upgTarget ? "" : "opacity:0.5;cursor:not-allowed;"}">
                 <div class="px-shop-ico">${itemSvg("star", 22)}</div>
                 <div>
-                  <div style="font-size:15px;font-weight:700;">${upgTarget ? `升级：${esc(upgTarget.name)}` : "暂无可升级能力卡"}</div>
-                  <div style="font-size:11.5px;color:var(--muted);font-weight:700;margin-top:2px;">${upgTarget ? "提升该能力卡数值与规则效果至 ★+" : "先经过「能力强化」获取能力卡后再来"}</div>
+                  <div style="font-size:14.5px;font-weight:700;">${upgTarget ? `升级：${esc(upgTarget.name)}` : "暂无可升级能力卡"}</div>
+                  <div style="font-size:11px;color:var(--muted);font-weight:700;margin-top:2px;">${upgTarget ? "提升数值与规则效果至 ★+" : "先经过「能力强化」获取能力卡后再来"}</div>
                 </div>
               </button>
+            </div>
+            <div class="px-home-hero" style="margin-top:6px;height:86px;">
+              <div style="width:42px;height:48px;">${hakimiPixelSvg("idle")}</div>
+              <div style="width:48px;height:54px;">${doctorSvg(false)}</div>
+            </div>
+            <div class="px-panel-foot">
+              <span>哈基米正在泡星屑拿铁</span>
+              <span>已持有 ${run.augments.length} 张能力卡</span>
             </div>
           </section>`;
         document.getElementById("lounge-heal").onclick = () => {
           run.hp = Math.min(run.maxHp, run.hp + healAmt);
-          sfx("active");
-          toast(`心态值 +${healAmt}`);
-          onNodeComplete();
+          sfx("heal", 4); toast(`心态值 +${healAmt}`); renderNextStopPreview();
         };
         document.getElementById("lounge-upg").onclick = () => {
           if (!upgradable[0]) return;
-          upgradable[0].level = 2;
-          applyAugmentImmediate(upgradable[0].id, 2);
-          sfx("active");
-          toast(`已升级：${AUG_MAP[upgradable[0].id].name}★+`);
-          onNodeComplete();
+          upgradable[0].level = 2; applyAugmentImmediate(upgradable[0].id, 2);
+          sfx("star"); toast(`已升级：${AUG_MAP[upgradable[0].id].name}★+`); renderNextStopPreview();
         };
       }
 
-      /* ---- Settlement & Poster ---- */
+      /* ---- Settlement & Star Coin Conversion ---- */
       function resolvePerfEnding(cleared, mistakesCount, bossSkipped) {
         if (!cleared) return "license_revoked";
         if (bossSkipped) return "buck_passer";
@@ -1795,24 +1892,31 @@
 
       function finishRun(cleared) {
         if (!run) return;
+        const coinStars = Math.ceil(run.coins / 10);
+        const clearBase = cleared ? run.diff.clearStars : 2;
+        const starMult = save.skills.sk_stars && cleared ? 1.5 : 1;
+        const totalStarsEarned = Math.ceil((coinStars + clearBase) * starMult);
+
         const snap = {
           cleared,
           diffId: run.diff.id,
           diffName: run.diff.name,
           layer: run.layer,
+          coinsLeft: run.coins,
+          coinStars,
+          totalStarsEarned,
           score: run.score + (cleared ? 300 : 0),
           saved: run.solved,
           maxCombo: run.maxCombo,
-          earnedCoins: run.earnedCoins,
           mistakes: [...run.mistakes],
           bossSkipped: Boolean(run.bossSkipped),
-          metHakimi: Boolean(run.metHakimi),
-          augCount: run.augments.length
+          metHakimi: Boolean(run.metHakimi)
         };
         const perfEndingId = resolvePerfEnding(cleared, snap.mistakes.length, snap.bossSkipped);
         const gotPartner = Boolean(cleared && snap.metHakimi);
         const isNewEnding = gotPartner ? !save.endings.best_partner : !save.endings[perfEndingId];
 
+        save.stars += totalStarsEarned;
         save.endings[perfEndingId] = true;
         if (gotPartner) save.endings.best_partner = true;
         if (cleared) {
@@ -1847,16 +1951,17 @@
         $view.innerHTML = `
           <section class="px-panel" style="text-align:center;">
             <div style="font-size:11.5px;font-weight:700;color:${cleared ? "var(--er)" : "var(--red)"};">${isNewEnding ? `★ 新解锁结局（${unlockedCount}/${ENDINGS.length}）` : `本局结局（已解锁 ${unlockedCount}/${ENDINGS.length}）`}</div>
-            <div style="font-size:34px;font-weight:700;margin:4px 0;font-variant-numeric:tabular-nums;">${snap.score}</div>
-            <div style="display:inline-block;background:${ending.rar === "partner" ? "var(--purple-soft)" : (cleared ? "var(--amber-soft)" : "var(--red-soft)")};border:2px solid ${ending.rar === "partner" ? "var(--purple)" : "var(--ink)"};padding:4px 12px;font-size:14px;font-weight:700;margin:0 auto 4px;">${esc(ending.name)}</div>
-            <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;line-height:1.45;">${esc(ending.note)}</div>
+            <div style="font-size:32px;font-weight:700;margin:3px 0;font-variant-numeric:tabular-nums;">${snap.score}</div>
+            <div style="display:inline-block;background:${ending.rar === "partner" ? "var(--purple-soft)" : (cleared ? "var(--amber-soft)" : "var(--red-soft)")};border:2px solid ${ending.rar === "partner" ? "var(--purple)" : "var(--ink)"};padding:4px 12px;font-size:13.5px;font-weight:700;margin:0 auto 4px;">${esc(ending.name)}</div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:7px;line-height:1.4;">${esc(ending.note)}</div>
+            <div class="px-star-box">金币 ¥${snap.coinsLeft} → 折算 +${snap.coinStars} ✦ · 合计 <strong>+${snap.totalStarsEarned} 星币 ✦</strong></div>
             <div class="px-summary-grid">
               <div class="px-sum-box"><div class="px-sum-v">${snap.layer}/${DATA.TOTAL_LAYERS}层</div><div class="px-sum-k">进度</div></div>
               <div class="px-sum-box"><div class="px-sum-v">×${snap.maxCombo}</div><div class="px-sum-k">最高连击</div></div>
               <div class="px-sum-box"><div class="px-sum-v" style="color:${snap.mistakes.length ? "var(--red)" : "var(--er)"};">${snap.mistakes.length}次</div><div class="px-sum-k">失误次数</div></div>
             </div>
             <button class="px-btn amber" id="btn-poster" type="button" style="margin-bottom:6px;">生成结局战报图</button>
-            <button class="px-btn" id="btn-again" type="button" style="margin-bottom:6px;">再来一局</button>
+            <button class="px-btn" id="btn-again" type="button" style="margin-bottom:6px;">返回选难度与策略树</button>
             <a class="px-btn sec" href="index.html#menu" style="display:block;text-decoration:none;text-align:center;">‹ 返回大厅</a>
             ${replayHtml}
           </section>`;
@@ -1896,11 +2001,7 @@
           handleAnswer(Number(e.key) - 1);
         }
       });
-      $mute.onclick = () => {
-        save.soundOn = !save.soundOn;
-        persist();
-        updateTopChrome();
-      };
+      $mute.onclick = () => { save.soundOn = !save.soundOn; persist(); updateTopChrome(); };
 
       renderHome();
     })();

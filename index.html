@@ -10,13 +10,21 @@
   <link rel="stylesheet" href="style.css?v=2.2.0" />
   <style>
     /* Scoped pixel-unified splash showcase (zero impact on #menu/#hub/#comments) */
-    .px-splash-stage {
-      display: flex; align-items: flex-end; justify-content: center; gap: 10px;
-      margin: 0 auto 12px; padding: 10px 14px 8px; max-width: 248px;
-      background: #f6f3ec; border: 2px solid #1d2422; border-radius: 0;
-      box-shadow: 3px 3px 0 #1d2422;
+    .px-avatar-wrap {
+      position: relative; width: 88px; height: 88px; margin: 0 auto 12px;
     }
-    .px-splash-stage svg { shape-rendering: crispEdges; display: block; }
+    .px-avatar-frame {
+      width: 88px; height: 88px; background: #f6f3ec;
+      border: 2px solid #1d2422; border-radius: 0;
+      box-shadow: 3px 3px 0 #1d2422; overflow: hidden;
+    }
+    .px-avatar-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .px-avatar-star {
+      position: absolute; top: -8px; right: -8px; width: 22px; height: 22px;
+      background: #f3f0fc; border: 2px solid #1d2422;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .px-avatar-star svg { shape-rendering: crispEdges; display: block; }
     .px-splash-cta {
       border: 2px solid #1d2422 !important; border-radius: 0 !important;
       background: #0f4c43 !important; color: #fff !important;
@@ -275,15 +283,11 @@
     function updateSplashHook() {
       const el = document.getElementById("splash-hook");
       if (!el) return;
-      const q1 = liveQStats[1];
-      let parts = [];
-      if (q1 && q1.attempts >= 1) {
-        const trap = 100 - Math.round((q1.correct / q1.attempts) * 100);
-        parts.push(`第 1 题踩雷率 ${trap}%`);
-      }
-      if (liveVisitCount != null && liveVisitCount > 0) parts.push(`${liveVisitCount} 次接诊`);
-      if (parts.length) {
-        el.textContent = parts.join(" · ");
+      if (liveVisitCount != null && liveVisitCount > 0) {
+        el.textContent = `全站累计 ${liveVisitCount} 次接诊 · 回合制像素肉鸽`;
+        el.classList.remove("loading");
+      } else {
+        el.textContent = "回合制像素肉鸽 · 公益免费";
         el.classList.remove("loading");
       }
     }
@@ -535,6 +539,16 @@
     // 更新公告记录（每次发版只需在数组最前面加一条）
     const SITE_CHANGELOG = [
       {
+        version: "V2.4",
+        date: "2026-12-27",
+        title: "连续康复进度条 + 8 层全透明路线 + 哈基米策略树",
+        items: [
+          "患者与 Boss 统一升级为无分隔连续康复长条（红→琥珀→墨绿）配飘字演出，杜绝 2 题秒 Boss",
+          "新增题池分级（急诊/Boss 仅抽硬核题）、强化页刷新、星币 ✦ 结算与 6 节点永久策略树",
+          "封面换回高清像素框哈基米头像并重整大厅，深度剧情与小工具收拢至底部折叠栏"
+        ]
+      },
+      {
         version: "V3.0.0",
         date: "2026-12-27",
         title: "疯狂急诊室升级为回合制肉鸽 + 像素哈基米彩蛋",
@@ -714,33 +728,16 @@
       const pk = parsePKParam();
       const pkHtml = pk ? `<div class="pk-banner">⚔️ 好友「${escapeHtml(pk.name)}」向你发起接诊挑战！<br>战绩：连过 ${pk.score} 题 / 剩余理智 ${pk.hp}，敢来试试吗？</div>` : "";
 
-      const pxSquadHtml = `<div class="px-splash-stage" aria-label="像素急诊小队">
-        <svg viewBox="0 0 16 18" width="42" height="47" aria-hidden="true">
-          <rect x="2" y="0" width="2" height="3" fill="#6c76d9"/><rect x="3" y="1" width="1" height="2" fill="#f2b8d8"/>
-          <rect x="12" y="0" width="2" height="3" fill="#6c76d9"/><rect x="12" y="1" width="1" height="2" fill="#f2b8d8"/>
-          <rect x="3" y="2" width="10" height="3" fill="#6c76d9"/><rect x="2" y="4" width="2" height="5" fill="#6c76d9"/>
-          <rect x="12" y="4" width="2" height="5" fill="#a37ae8"/><rect x="2" y="9" width="2" height="4" fill="#a37ae8"/>
-          <rect x="12" y="9" width="2" height="4" fill="#c882e8"/><rect x="11" y="2" width="1" height="3" fill="#f2c14e"/>
-          <rect x="10" y="3" width="3" height="1" fill="#67c7e8"/><rect x="4" y="4" width="8" height="5" fill="#f7e7cf"/>
-          <rect x="5" y="6" width="1" height="1" fill="#e0487a"/><rect x="10" y="6" width="1" height="1" fill="#f2c14e"/>
-          <rect x="4" y="9" width="8" height="6" fill="#28305a"/><rect x="4" y="9" width="8" height="1" fill="#fbfaf4"/>
-          <rect x="5" y="15" width="2" height="3" fill="#28305a"/><rect x="9" y="15" width="2" height="3" fill="#28305a"/>
-          <rect x="13" y="11" width="2" height="3" fill="#a37ae8"/>
-        </svg>
-        <svg viewBox="0 0 16 18" width="46" height="52" aria-hidden="true">
-          <rect x="4" y="1" width="8" height="3" fill="#1d2422"/><rect x="4" y="3" width="8" height="5" fill="#f7e7cf"/>
-          <rect x="5" y="4" width="1" height="1" fill="#1d2422"/><rect x="10" y="4" width="1" height="1" fill="#1d2422"/>
-          <rect x="4" y="5" width="8" height="3" fill="#ffffff"/><rect x="3" y="8" width="10" height="7" fill="#ffffff"/>
-          <rect x="6" y="8" width="4" height="6" fill="#0f4c43"/><rect x="10" y="10" width="2" height="2" fill="#c93b2b"/>
-          <rect x="4" y="15" width="3" height="3" fill="#1d2422"/><rect x="9" y="15" width="3" height="3" fill="#1d2422"/>
-        </svg>
-        <svg viewBox="0 0 16 18" width="42" height="47" aria-hidden="true">
-          <rect x="6" y="0" width="4" height="2" fill="#c93b2b"/><rect x="7" y="0" width="2" height="1" fill="#ffe08a"/>
-          <rect x="4" y="2" width="8" height="3" fill="#1d2422"/><rect x="4" y="4" width="8" height="4" fill="#f5dec0"/>
-          <rect x="5" y="5" width="1" height="1" fill="#1d2422"/><rect x="10" y="5" width="1" height="1" fill="#1d2422"/>
-          <rect x="3" y="8" width="10" height="7" fill="#c93b2b"/><rect x="4" y="15" width="3" height="3" fill="#1d2422"/>
-          <rect x="9" y="15" width="3" height="3" fill="#1d2422"/>
-        </svg>
+      const avatarHtml = `<div class="px-avatar-wrap">
+        <div class="px-avatar-frame"><img src="${stickerSrcMap["hakimi-yay.jpg"]}" alt="哈基米" onerror="this.parentElement.textContent='医'" /></div>
+        <div class="px-avatar-star" aria-hidden="true">
+          <svg viewBox="0 0 9 9" width="14" height="14">
+            <rect x="4" y="0" width="1" height="9" fill="#6c76d9"/>
+            <rect x="0" y="4" width="9" height="1" fill="#67c7e8"/>
+            <rect x="3" y="3" width="3" height="3" fill="#f2c14e"/>
+            <rect x="4" y="4" width="1" height="1" fill="#ffffff"/>
+          </svg>
+        </div>
       </div>`;
 
       $screen.innerHTML = `
@@ -748,11 +745,11 @@
           <button class="btn-icon" id="splash-sound" type="button">${state.soundOn ? ICONS.soundOn : ICONS.soundOff}</button>
         </div>
         <div class="splash-wrap">
-          ${pxSquadHtml}
+          ${avatarHtml}
           <div class="hero-tag">香草哈基米 × GEMINI</div>
           <h1 class="splash-title">当医生的一天，<br>你能忍住不发疯吗？</h1>
           <p class="splash-sub">轻松回合制肉鸽 · 医院生态搞笑生存</p>
-          <div class="splash-stat-inline loading" id="splash-hook">值班数据同步中…</div>
+          <div class="splash-stat-inline loading" id="splash-hook">回合制像素肉鸽 · 公益免费</div>
           ${pkHtml}
           <a class="btn btn-primary btn-full px-splash-cta" id="enter-crazy-er" href="crazy-er-pixel.html" style="font-size:15.5px;padding:13px;text-decoration:none;">
             开始值班 · 疯狂急诊室
@@ -919,12 +916,13 @@
       const srs = window.SRS_ENGINE;
       const totalDue = srs ? getAllStudioDecks().reduce((n, d) => n + srs.getDeckStats(d).due, 0) : 0;
       const ri = getRankInfo(state.profile.xp);
-      let erBest = 0, erCombo = 0, erClears = 0;
+      let erBest = 0, erClears = 0, erEndings = 0, erStars = 0;
       try {
         const erRaw = JSON.parse(localStorage.getItem("crazy_er_pixel_save_v1") || "{}");
         erBest = Number(erRaw.bestScore) || 0;
-        erCombo = Number(erRaw.bestCombo) || 0;
         erClears = Number(erRaw.clears) || 0;
+        erStars = Number(erRaw.stars) || 0;
+        erEndings = erRaw.endings && typeof erRaw.endings === "object" ? Object.keys(erRaw.endings).filter(k => erRaw.endings[k]).length : 0;
       } catch {}
 
       $screen.innerHTML = `
@@ -939,45 +937,42 @@
         <a class="er-hero-card" id="menu-go-crazy-er" href="crazy-er-pixel.html">
           <div class="er-hero-card-top">
             <span class="er-hero-title">${ICONS.bolt}<span>疯狂急诊室</span><span class="er-entry-tag">像素版</span></span>
-            <span style="font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;">回合制肉鸽</span>
+            <span style="font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;">✦ ${escapeHtml(String(erStars))} 星币</span>
           </div>
           <div class="er-hero-stats">
             <span>最高分 <strong>${escapeHtml(String(erBest))}</strong></span>
             <span>通关 <strong>${escapeHtml(String(erClears))}</strong></span>
-            <span>8层 · 6结局</span>
+            <span>结局 <strong>${escapeHtml(String(erEndings))}/6</strong></span>
           </div>
-          <div class="er-hero-cta">立刻开诊 ›</div>
+          <div class="er-hero-cta">开始值班 ›</div>
         </a>
 
-        ${buildDailyBarHtml()}
-
-        <div class="clean-grid-2">
-          <button class="clean-tile secondary-main" id="menu-go-game" type="button">
-            <div class="clean-tile-top">${ICONS.play}<span class="clean-tile-num">${clearedCount}/${STAGES.length}</span></div>
-            <div><div class="clean-tile-name">医学人文主线</div><div class="clean-tile-tag">${QUESTIONS.length} 题深度</div></div>
-          </button>
-          <button class="clean-tile hell" id="menu-go-night" type="button">
-            <div class="clean-tile-top">${ICONS.flame}<span class="clean-tile-num">${state.profile.nightBest || 0}</span></div>
-            <div><div class="clean-tile-name">夜班一命</div><div class="clean-tile-tag">最佳连胜</div></div>
-          </button>
-          <button class="clean-tile" id="menu-open-endings" type="button">
-            <div class="clean-tile-top">${ICONS.trophy}<span class="clean-tile-num">${endStats.unlocked}/${endStats.total}</span></div>
-            <div><div class="clean-tile-name">结局图鉴</div><div class="clean-tile-tag">已解锁</div></div>
-          </button>
-          <button class="clean-tile" id="menu-open-profile" type="button">
-            <div class="clean-tile-top">${ICONS.user}<span class="clean-tile-num">${state.profile.xp}</span></div>
-            <div><div class="clean-tile-name">个人档案</div><div class="clean-tile-tag">EXP</div></div>
-          </button>
-        </div>
-
-        <div class="clean-row-2">
-          <button class="clean-pill-btn" id="menu-go-comments" type="button">${ICONS.chat}<span>吐槽</span></button>
-          <button class="clean-pill-btn" id="menu-go-submit" type="button">${ICONS.pen}<span>投稿</span></button>
+        <div class="clean-row-2" style="margin-top:10px;">
+          <button class="clean-pill-btn" id="menu-go-comments" type="button">${ICONS.chat}<span>吐槽墙</span></button>
+          <button class="clean-pill-btn" id="menu-go-submit" type="button">${ICONS.pen}<span>关卡投稿</span></button>
         </div>
 
         <details class="appendix-fold">
-          <summary><span>附录小工具</span><span>3 项 <span class="fold-arrow" aria-hidden="true"></span></span></summary>
-          <div class="appendix-grid">
+          <summary><span>更多：深度剧情与小工具</span><span>7 项 <span class="fold-arrow" aria-hidden="true"></span></span></summary>
+          <div class="clean-grid-2" style="margin-top:8px;">
+            <button class="clean-tile secondary-main" id="menu-go-game" type="button">
+              <div class="clean-tile-top">${ICONS.play}<span class="clean-tile-num">${clearedCount}/${STAGES.length}</span></div>
+              <div><div class="clean-tile-name">医学人文主线</div><div class="clean-tile-tag">${QUESTIONS.length} 题深度</div></div>
+            </button>
+            <button class="clean-tile hell" id="menu-go-night" type="button">
+              <div class="clean-tile-top">${ICONS.flame}<span class="clean-tile-num">${state.profile.nightBest || 0}</span></div>
+              <div><div class="clean-tile-name">夜班一命</div><div class="clean-tile-tag">最佳连胜</div></div>
+            </button>
+            <button class="clean-tile" id="menu-open-endings" type="button">
+              <div class="clean-tile-top">${ICONS.trophy}<span class="clean-tile-num">${endStats.unlocked}/${endStats.total}</span></div>
+              <div><div class="clean-tile-name">结局图鉴</div><div class="clean-tile-tag">已解锁</div></div>
+            </button>
+            <button class="clean-tile" id="menu-open-profile" type="button">
+              <div class="clean-tile-top">${ICONS.user}<span class="clean-tile-num">${state.profile.xp}</span></div>
+              <div><div class="clean-tile-name">个人档案</div><div class="clean-tile-tag">EXP</div></div>
+            </button>
+          </div>
+          <div class="appendix-grid" style="margin-top:8px;">
             <button class="appendix-btn" id="menu-go-cards" type="button">${ICONS.cards}<span>记忆卡</span><small>${totalDue > 0 ? `待审 ${totalDue}` : "完成"}</small></button>
             <button class="appendix-btn" id="menu-go-scripts" type="button">${ICONS.quote}<span>嘴替话术</span><small>${QUESTIONS.length} 条</small></button>
             <button class="appendix-btn" id="menu-go-relax" type="button">${ICONS.coffee}<span>歇会儿</span><small>木鱼·奶蛙</small></button>
@@ -985,8 +980,6 @@
         </details>`;
       animatePanel();
 
-      const dailyBtn = document.getElementById("menu-open-daily");
-      if (dailyBtn) dailyBtn.onclick = () => { playSound("click"); openDailyModal(); };
       document.getElementById("menu-back-splash").onclick = () => { playSound("click"); renderSplash(); };
       document.getElementById("menu-go-game").onclick = () => { playSound("click"); renderHub(); };
       document.getElementById("menu-go-night").onclick = () => startNightShift();
@@ -1154,6 +1147,7 @@
           </div>
         </button>
 
+        ${buildDailyBarHtml()}
         ${finaleBtn}
         <div class="stage-grid">${stageTiles}${specialTiles}</div>
         <div class="mem-link-row">
@@ -1161,6 +1155,8 @@
           <button class="mem-text-btn" id="open-feedback" type="button">反馈与投稿</button>
         </div>`;
       animatePanel();
+      const hubDailyBtn = document.getElementById("menu-open-daily");
+      if (hubDailyBtn) hubDailyBtn.onclick = () => { playSound("click"); openDailyModal(); };
       $screen.querySelectorAll(".stage-tile[data-stage]").forEach(btn => {
         btn.onclick = () => {
           const sid = Number(btn.dataset.stage);
