@@ -440,6 +440,52 @@
     .mem-text-btn:disabled { opacity: 0.4; cursor: not-allowed; }
     .mem-text-btn.danger { color: #b92c1b; }
 
+    /* Relax Module (V1.1.3: Clean, tactile, original graphics) */
+    .relax-stage { display: flex; flex-direction: column; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 14px; }
+    .relax-mode-row { display: flex; gap: 6px; margin-bottom: 10px; }
+    .relax-chip { border: 1px solid var(--line); background: #fff; color: var(--muted); border-radius: 999px; padding: 5px 14px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .relax-chip.active { background: var(--mint-soft); border-color: #a9dad0; color: var(--mint-dark); }
+    .fish-hit-area { position: relative; width: 100%; max-width: 240px; text-align: center; cursor: pointer; user-select: none; -webkit-user-select: none; padding: 10px 0 4px; }
+    .fish-svg { width: 210px; height: auto; display: block; margin: 0 auto; overflow: visible; }
+    .fish-body { transform-origin: 110px 110px; }
+    .fish-body.knock { animation: fishKnock 0.16s ease-out; }
+    @keyframes fishKnock { 0%{transform:scale(1);} 35%{transform:scale(0.95, 0.91);} 100%{transform:scale(1);} }
+    .fish-mallet { transform-origin: 196px 10px; }
+    .fish-mallet.strike { animation: malletHit 0.18s ease-out; }
+    @keyframes malletHit { 0%{transform:rotate(0deg);} 35%{transform:rotate(-16deg);} 100%{transform:rotate(0deg);} }
+    .fish-float-layer { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+    .fish-float-txt { position: absolute; top: 18px; transform: translateX(-50%); font-size: 13.5px; font-weight: 700; color: var(--mint-dark); white-space: nowrap; animation: floatUpFade 0.8s ease-out forwards; }
+    @keyframes floatUpFade { 0%{opacity:1;transform:translate(-50%, 0);} 100%{opacity:0;transform:translate(-50%, -44px);} }
+    .relax-tap-hint { font-size: 12px; color: var(--muted); margin-top: 6px; text-align: center; }
+    .relax-stat-line { display: flex; gap: 18px; font-size: 12.5px; color: var(--muted); margin-top: 12px; }
+    .relax-stat-line strong { color: var(--ink); }
+
+    .bubble-grid { width: 100%; display: grid; grid-template-columns: repeat(6, 1fr); gap: 9px; max-width: 340px; }
+    .bubble-dot { aspect-ratio: 1 / 1; width: 100%; border-radius: 50%; border: 1.5px solid #b8d8d1; background: radial-gradient(circle at 32% 28%, #ffffff 0%, #e4f4f0 52%, #cae8e1 100%); box-shadow: inset 0 -2px 4px rgba(22,152,135,0.14), 0 2px 4px rgba(24,48,44,0.06); cursor: pointer; padding: 0; transition: transform 0.08s ease; }
+    .bubble-dot:active:not(:disabled) { transform: scale(0.86); }
+    .bubble-dot.popped { border-color: #dde5e2; background: #edf1f0; box-shadow: inset 0 2px 4px rgba(24,48,44,0.08); cursor: default; transform: scale(0.92); }
+
+    .frog-bubble { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 7px 14px; font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 6px; min-height: 32px; display: flex; align-items: center; }
+    .frog-wrap { width: 220px; height: 220px; display: flex; align-items: center; justify-content: center; }
+    .frog-svg { width: 220px; height: 220px; overflow: visible; user-select: none; -webkit-user-select: none; }
+    .frog-part { cursor: pointer; }
+    .frog-body-grp { transform-origin: 110px 175px; }
+    .frog-hand-l { transform-origin: 68px 138px; }
+    .frog-hand-r { transform-origin: 152px 138px; }
+    .frog-foot-l { transform-origin: 82px 180px; }
+    .frog-foot-r { transform-origin: 138px 180px; }
+    .frog-svg.anim-belly .frog-body-grp { animation: frogLaugh 0.65s ease; }
+    @keyframes frogLaugh { 0%,100%{transform:scale(1,1);} 15%{transform:scale(1.08,0.92);} 30%{transform:scale(0.96,1.05);} 45%{transform:scale(1.06,0.94);} 60%{transform:scale(0.98,1.03);} 75%{transform:scale(1.03,0.97);} }
+    .frog-svg.anim-hand-l .frog-hand-l { animation: frogWaveL 0.55s ease; }
+    @keyframes frogWaveL { 0%,100%{transform:rotate(0deg);} 25%{transform:rotate(38deg);} 50%{transform:rotate(12deg);} 75%{transform:rotate(34deg);} }
+    .frog-svg.anim-hand-r .frog-hand-r { animation: frogWaveR 0.55s ease; }
+    @keyframes frogWaveR { 0%,100%{transform:rotate(0deg);} 25%{transform:rotate(-38deg);} 50%{transform:rotate(-12deg);} 75%{transform:rotate(-34deg);} }
+    .frog-svg.anim-foot-l .frog-foot-l { animation: frogKick 0.45s ease; }
+    .frog-svg.anim-foot-r .frog-foot-r { animation: frogKick 0.45s ease; }
+    @keyframes frogKick { 0%,100%{transform:translateY(0) rotate(0deg);} 35%{transform:translateY(-14px) rotate(-10deg);} 70%{transform:translateY(-6px) rotate(6deg);} }
+    .frog-svg.anim-head .frog-body-grp { animation: frogNod 0.45s ease; }
+    @keyframes frogNod { 0%,100%{transform:translateY(0);} 40%{transform:translateY(6px) scale(1.02,0.97);} }
+
     #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 1200; }
 
     @media (max-width: 560px) {
@@ -496,6 +542,7 @@
   <script src="starter-decks.js?v=1.1.0"></script>
   <script src="prompts.js?v=1.1.1"></script>
   <script src="srs.js?v=1.1.1"></script>
+  <script src="relax.js?v=1.1.3"></script>
   <script>
     /* ========= 0. PRELOAD & PIN DECODED STICKERS (Zero flash, never GC'd!) ========= */
     const STICKERS = ["hakimi-yay.jpg", "hakimi-panic.jpg", "hakimi-phew.jpg"];
@@ -853,6 +900,7 @@
       else if (h === "#comments") renderCommentsPage("总评区", false);
       else if (h === "#finale") renderFinale(false);
       else if (h === "#cards") renderCardsStudio(false);
+      else if (h === "#relax") renderRelax(false);
       else if (h.startsWith("#review/")) renderStageReview(Number(h.split("/")[1]) || 1, false);
       else renderSplash(false);
     });
@@ -880,7 +928,7 @@
       $hudStage.textContent = state.mode === "nightshift" ? "夜班一命" : `第 ${state.currentStageId} 关`;
       $hudStage.className = state.mode === "nightshift" ? "badge hell" : "badge neutral";
       $soundBtn.textContent = state.soundOn ? "🔊" : "🔇";
-      $fab.style.display = ["menu", "hub", "comments", "review", "finale", "cards"].includes(state.screen) ? "flex" : "none";
+      $fab.style.display = ["menu", "hub", "comments", "review", "finale", "cards", "relax"].includes(state.screen) ? "flex" : "none";
       $fabEmoji.textContent = getRankInfo(state.profile.xp).cur.icon;
     }
 
@@ -916,6 +964,15 @@
     /* ========= 6. SCREENS ========= */
     // 更新公告记录（每次发版只需在数组最前面加一条）
     const SITE_CHANGELOG = [
+      {
+        version: "V1.1.3",
+        date: "2026-12-26",
+        title: "新增「休闲解压」模块",
+        items: [
+          "功能菜单新增 03 入口：电子木鱼、捏泡泡纸、值班小蛙",
+          "全部为原创简化图形与合成音效，不复刻商业游戏或第三方 IP"
+        ]
+      },
       {
         version: "V1.1.2",
         date: "2026-12-26",
@@ -1066,6 +1123,18 @@
             </div>
             <span class="menu-arrow">›</span>
           </button>
+
+          <button class="menu-card" id="menu-go-relax" type="button">
+            <span class="menu-idx" style="background:#f4f1e6;color:#6d5d28;">03</span>
+            <div class="menu-body">
+              <div class="menu-title-row">
+                <span class="menu-title">休闲解压</span>
+                <span class="studio-pill">原创小工具</span>
+              </div>
+              <div class="menu-desc">电子木鱼、捏泡泡纸、值班小蛙，学习间隙放松 2 分钟。</div>
+            </div>
+            <span class="menu-arrow">›</span>
+          </button>
         </div>
 
         <div class="menu-sub-row">
@@ -1077,6 +1146,7 @@
       document.getElementById("menu-back-splash").onclick = () => { playSound("click"); renderSplash(); };
       document.getElementById("menu-go-game").onclick = () => { playSound("click"); renderHub(); };
       document.getElementById("menu-go-cards").onclick = () => { playSound("click"); studioState.tab = "decks"; studioState.activeDeckId = null; renderCardsStudio(); };
+      document.getElementById("menu-go-relax").onclick = () => { playSound("click"); renderRelax(); };
       document.getElementById("menu-go-comments").onclick = () => { playSound("click"); state.commentsReturn = "menu"; renderCommentsPage("总评区"); };
       document.getElementById("menu-go-feedback").onclick = () => openFeedbackModal(false);
     }
@@ -2371,6 +2441,25 @@
       };
     }
 
+    function renderRelax(push = true) {
+      stopChatTimer();
+      state.screen = "relax";
+      if (push) setHash("#relax");
+      updateChrome();
+      const mod = window.RELAX_MODULE;
+      if (!mod) {
+        $screen.innerHTML = `<div class="hub-header"><h2 class="hub-title">休闲解压</h2><button class="btn-icon" id="relax-fallback-back" type="button">‹ 功能</button></div><p class="studio-note">模块未加载，请刷新页面。</p>`;
+        document.getElementById("relax-fallback-back").onclick = () => renderMainMenu();
+        return;
+      }
+      mod.renderView($screen, {
+        isSoundOn: () => state.soundOn,
+        onBack: () => renderMainMenu(),
+        onClickSound: () => playSound("click")
+      });
+      animatePanel();
+    }
+
     document.getElementById("back-hub").onclick = () => { playSound("click"); renderHub(); };
     document.getElementById("sound-toggle").onclick = e => {
       state.soundOn = !state.soundOn; saveSoundPref(state.soundOn);
@@ -2387,6 +2476,7 @@
     else if (initHash === "#comments") renderCommentsPage("总评区", false);
     else if (initHash === "#finale") renderFinale(false);
     else if (initHash === "#cards") renderCardsStudio(false);
+    else if (initHash === "#relax") renderRelax(false);
     else if (initHash.startsWith("#review/")) renderStageReview(Number(initHash.split("/")[1]) || 1, false);
     else renderSplash(false);
     initCloudData();
