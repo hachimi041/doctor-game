@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>疯狂急诊室 · 像素排队版</title>
+  <style>
+    :root {
+      --bg: #f1efe8;
+      --paper: #fbfaf4;
+      --wall: #e6ebe6;
+      --wainscot: #c5d4cd;
+      --tile-a: #eeece4;
+      --tile-b: #e2dfd5;
+      --ink: #1d2422;
+      --muted: #5a6663;
+      --er: #0f4c43;
+      --er-dark: #09302a;
+      --er-soft: #e2eeea;
+      --red: #c93b2b;
+      --red-dark: #882015;
+      --red-soft: #fbece8;
+      --amber: #d99518;
+      --amber-dark: #8f5c09;
+      --amber-soft: #fdf2d3;
+      --blue: #23538c;
+      --blue-soft: #ebf1f8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    body {
+      background-image:
+        linear-gradient(to right, rgba(29,36,34,0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(29,36,34,0.03) 1px, transparent 1px);
+      background-size: 16px 16px;
+      display: flex; justify-content: center;
+    }
+    svg.px { shape-rendering: crispEdges; display: block; }
+
+    .px-app {
+      width: 100%; max-width: 460px; min-height: 100dvh;
+      display: flex; flex-direction: column;
+      padding: 8px 10px 10px; position: relative; overflow: hidden;
+    }
+    .px-app.shake { animation: pxShake 0.34s steps(4); }
+    @keyframes pxShake {
+      0%,100% { transform: translate(0,0); }
+      20% { transform: translate(-6px, 3px); }
+      45% { transform: translate(6px, -2px); }
+      70% { transform: translate(-4px, -2px); }
+    }
+    @media (min-width: 560px) {
+      .px-app {
+        min-height: 680px; max-height: 800px; height: calc(100dvh - 20px);
+        margin: auto; padding: 12px 12px 10px;
+      }
+    }
+
+    /* Top bar */
+    .px-top { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-bottom: 6px; flex-shrink: 0; }
+    .px-top-left, .px-top-right { display: flex; align-items: center; gap: 5px; }
+    .px-chip {
+      border: 2px solid var(--ink); background: var(--paper); color: var(--ink);
+      border-radius: 3px; padding: 4px 8px; min-height: 30px;
+      font-size: 11.5px; font-weight: 800; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 4px;
+      box-shadow: 2px 2px 0 var(--ink); font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .px-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+    .px-chip.coin { background: var(--amber-soft); color: #7a4b00; }
+    .px-chip.hp-low { background: var(--red-soft); color: var(--red); border-color: var(--red); }
+
+    /* Shared panel */
+    .px-panel {
+      flex: 1; min-height: 0; overflow-y: auto;
+      background: var(--paper); border: 2.5px solid var(--ink);
+      border-radius: 4px; padding: 14px 14px;
+      box-shadow: 4px 4px 0 var(--ink);
+      display: flex; flex-direction: column;
+    }
+    .px-btn {
+      width: 100%; border: 2.5px solid var(--ink); border-radius: 4px;
+      background: var(--er); color: #fff; padding: 13px;
+      font-size: 16px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 4px 0 var(--er-dark);
+      transition: transform 0.05s steps(2), box-shadow 0.05s steps(2);
+    }
+    .px-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--er-dark); }
+    .px-btn.amber { background: var(--amber); color: var(--ink); box-shadow: 0 4px 0 var(--amber-dark); }
+    .px-btn.sec { background: var(--paper); color: var(--ink); box-shadow: 0 3px 0 #b8beb9; font-size: 13px; padding: 9px; }
+    .px-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* HUD Bar */
+    .px-hud {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+      margin-bottom: 6px; flex-shrink: 0; font-variant-numeric: tabular-nums;
+    }
+    .px-stat {
+      background: var(--paper); border: 2px solid var(--ink); border-radius: 3px;
+      padding: 3px 4px; text-align: center; box-shadow: 2px 2px 0 rgba(29,36,34,0.18);
+    }
+    .px-stat-k { font-size: 9.5px; font-weight: 800; color: var(--muted); line-height: 1.1; }
+    .px-stat-v { font-size: 14px; font-weight: 900; color: var(--ink); line-height: 1.25; }
+    .px-stat-v.red { color: var(--red); }
+
+    /* Upper ~36%: Original Pixel ER Corridor Micro-Theater */
+    .px-stage-wrap {
+      flex: 0 0 auto; height: 224px;
+      background: var(--wall);
+      border: 2.5px solid var(--ink); border-radius: 4px;
+      box-shadow: 3px 3px 0 var(--ink);
+      position: relative; overflow: hidden; margin-bottom: 8px;
+      display: flex; flex-direction: column;
+    }
+    @media (max-height: 760px) {
+      .px-stage-wrap { height: 196px; }
+    }
+    .px-stage-wall {
+      flex: 1; position: relative;
+      background: linear-gradient(to bottom, #e6ece8 0 64%, #c0d2ca 64% 68%, #d2dfd8 68% 100%);
+      overflow: hidden;
+    }
+    .px-wall-sign {
+      position: absolute; top: 10px; left: 10px;
+      background: var(--er); color: #fff; border: 2px solid var(--ink);
+      padding: 2px 6px; font-size: 10px; font-weight: 900; letter-spacing: 0.5px;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+    .px-wall-sign.boss { background: var(--red); }
+    .px-wall-cross { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 22px; height: 22px; }
+    .px-wall-clock { position: absolute; top: 8px; right: 12px; width: 26px; height: 26px; }
+    .px-patience-wrap {
+      position: absolute; top: 38px; right: 10px; width: 138px;
+      display: flex; flex-direction: column; gap: 2px; z-index: 8;
+    }
+    .px-patience-lbl {
+      display: flex; justify-content: space-between;
+      font-size: 9.5px; font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums;
+    }
+    .px-patience-track {
+      height: 8px; background: var(--paper); border: 2px solid var(--ink); overflow: hidden;
+    }
+    .px-patience-fill { height: 100%; background: var(--amber); transition: width 0.08s linear; }
+    .px-patience-fill.low { background: var(--red); }
+
+    /* Checkerboard pixel floor */
+    .px-floor {
+      height: 62px; position: relative; flex-shrink: 0;
+      background-color: var(--tile-a);
+      background-image:
+        linear-gradient(45deg, var(--tile-b) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--tile-b) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--tile-b) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--tile-b) 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+      border-top: 2.5px solid var(--ink);
+    }
+
+    /* Doctor + Desk */
+    .px-doctor-slot {
+      position: absolute; left: 10px; bottom: 18px; width: 64px; height: 74px; z-index: 5;
+      transition: transform 0.1s steps(2);
+    }
+    .px-doctor-slot.fever { filter: drop-shadow(0 0 6px #f2c14e); }
+    .px-chief-ghost {
+      position: absolute; left: -4px; bottom: 16px; width: 52px; height: 58px;
+      opacity: 0; pointer-events: none; z-index: 4;
+      transition: opacity 0.2s ease;
+    }
+    .px-stage-wrap.fever .px-chief-ghost { opacity: 0.72; animation: pxGhostBob 0.8s steps(3) infinite alternate; }
+    @keyframes pxGhostBob { from { transform: translateY(0); } to { transform: translateY(-6px); } }
+
+    .px-desk-slot {
+      position: absolute; left: 54px; bottom: 10px; width: 88px; height: 58px; z-index: 6;
+    }
+    .px-desk-slot.slam { animation: pxDeskSlam 0.36s steps(4); }
+    @keyframes pxDeskSlam {
+      0%,100% { transform: translate(0, 0); }
+      20% { transform: translate(0, 5px) scaleY(0.9); }
+      45% { transform: translate(-3px, -2px); }
+      75% { transform: translate(3px, 2px); }
+    }
+    .px-shield-flag {
+      position: absolute; left: 12px; bottom: 96px; z-index: 9;
+      background: var(--blue); color: #fff; border: 2px solid var(--ink);
+      padding: 1px 6px; font-size: 9.5px; font-weight: 900;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    /* Patient Queue (corridor right side) */
+    .px-queue {
+      position: absolute; left: 148px; right: 4px; bottom: 14px; height: 96px;
+      display: flex; align-items: flex-end; gap: 6px; z-index: 7;
+    }
+    .px-patient {
+      position: relative; width: 52px; height: 64px; flex-shrink: 0;
+      transition: transform 0.24s steps(4), opacity 0.22s ease;
+    }
+    .px-patient.active { width: 58px; height: 70px; z-index: 8; }
+    .px-patient.boss { width: 66px; height: 80px; }
+    .px-patient.waiting { opacity: 0.92; transform: scale(0.9); transform-origin: bottom center; }
+    .px-patient.waiting:nth-child(3) { opacity: 0.8; transform: scale(0.84); }
+    .px-patient.waiting:nth-child(4) { opacity: 0.68; transform: scale(0.78); }
+    .px-patient.waiting:nth-child(5) { opacity: 0.56; transform: scale(0.72); }
+
+    /* Mood Bubble above active patient */
+    .px-bubble {
+      position: absolute; top: -24px; left: 50%; transform: translateX(-50%);
+      background: var(--paper); border: 2px solid var(--ink); border-radius: 3px;
+      padding: 1px 6px; font-size: 11px; font-weight: 900; white-space: nowrap;
+      box-shadow: 2px 2px 0 rgba(29,36,34,0.2); z-index: 10;
+    }
+    .px-bubble.good { background: var(--er-soft); color: var(--er); border-color: var(--er); }
+    .px-bubble.ok { background: var(--amber-soft); color: #7a4b00; border-color: var(--amber); }
+    .px-bubble.bad { background: var(--red); color: #fff; border-color: var(--ink); }
+
+    /* 3 Real-Time Pixel Reaction Animations */
+    .px-patient.anim-best { animation: pxJumpOut 0.42s steps(6) forwards; }
+    @keyframes pxJumpOut {
+      0% { transform: translate(0, 0); }
+      20% { transform: translate(0, -18px); }
+      40% { transform: translate(0, 0); }
+      60% { transform: translate(0, -16px); }
+      80% { transform: translate(12px, 0); opacity: 1; }
+      100% { transform: translate(58px, -8px); opacity: 0; }
+    }
+    .px-patient.anim-ok { animation: pxSlowWalk 0.46s steps(6) forwards; }
+    @keyframes pxSlowWalk {
+      0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+      35% { transform: translate(10px, 3px) rotate(6deg); }
+      70% { transform: translate(26px, 4px) rotate(8deg); opacity: 0.7; }
+      100% { transform: translate(48px, 6px) rotate(10deg); opacity: 0; }
+    }
+    .px-patient.anim-bad { animation: pxStormSlam 0.56s steps(6) forwards; }
+    @keyframes pxStormSlam {
+      0% { transform: translate(0, 0); }
+      22% { transform: translate(-28px, -4px) scale(1.08); }
+      42% { transform: translate(-34px, 4px) scale(1.12); }
+      65% { transform: translate(-22px, 0) scale(1.04); }
+      100% { transform: translate(32px, 0); opacity: 0; }
+    }
+
+    /* Camera flash strobe for recorder bad hit */
+    .px-flash {
+      position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 20;
+    }
+    .px-flash.fire { animation: pxCamFlash 0.3s ease-out; }
+    @keyframes pxCamFlash { 0% { opacity: 0.9; } 100% { opacity: 0; } }
+
+    .px-roast-bar {
+      position: absolute; left: 8px; right: 8px; bottom: 4px;
+      text-align: center; pointer-events: none; z-index: 15;
+    }
+    .px-roast-pill {
+      display: inline-block; font-size: 11px; font-weight: 900;
+      padding: 2px 9px; border: 2px solid var(--ink); border-radius: 3px;
+      background: var(--ink); color: #ffe08a; box-shadow: 2px 2px 0 rgba(0,0,0,0.25);
+    }
+    .px-roast-pill.bad { background: var(--red); color: #fff; }
+    .px-roast-pill.good { background: var(--er); color: #fff; }
+
+    /* Lower ~64%: Crisp Card + 3 Big Pixel Buttons + 2 Active Slots */
+    .px-battle { flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+    .px-card {
+      background: var(--paper); border: 2.5px solid var(--ink);
+      border-left: 6px solid var(--er); border-radius: 4px;
+      padding: 12px 14px; box-shadow: 3px 3px 0 var(--ink);
+      display: flex; flex-direction: column; justify-content: center;
+      flex: 1; min-height: 112px;
+    }
+    .px-card[data-kind="急诊红线"] { border-left-color: var(--red); }
+    .px-card[data-kind="用药避坑"] { border-left-color: var(--amber); }
+    .px-card[data-kind="伦理法规"] { border-left-color: var(--blue); }
+    .px-card[data-kind="医院生态"] { border-left-color: var(--er); }
+    .px-card.is-boss { background: #fff6e8; border-color: var(--red); border-left-width: 8px; }
+    .px-card-meta {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 800; color: var(--muted); margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .px-kind-tag {
+      display: inline-block; padding: 1px 7px; border-radius: 2px;
+      border: 1.5px solid var(--ink); font-size: 10.5px; font-weight: 900;
+      background: var(--er-soft); color: var(--er);
+    }
+    .px-card[data-kind="急诊红线"] .px-kind-tag { background: var(--red-soft); color: var(--red); }
+    .px-card[data-kind="用药避坑"] .px-kind-tag { background: var(--amber-soft); color: #7a4b00; }
+    .px-card[data-kind="伦理法规"] .px-kind-tag { background: var(--blue-soft); color: var(--blue); }
+    .px-boss-pill { background: var(--red); color: #fff; padding: 1px 6px; font-size: 10px; font-weight: 900; border: 1.5px solid var(--ink); }
+    .px-card-tag { font-size: 28px; font-weight: 900; line-height: 1.18; color: var(--ink); margin: 0 0 5px; }
+    .px-card-sub {
+      display: inline-block; align-self: flex-start;
+      background: var(--bg); border-left: 3px solid var(--ink);
+      padding: 2px 9px; font-size: 13.5px; font-weight: 800; color: var(--ink);
+    }
+
+    /* 3 Giant Hard-Edge Pixel Buttons */
+    .px-opts { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+    .px-opt-btn {
+      width: 100%; min-height: 54px; padding: 10px 14px;
+      background: var(--paper); color: var(--ink);
+      border: 2.5px solid var(--ink); border-radius: 4px;
+      box-shadow: 0 4px 0 var(--ink);
+      font-size: 17px; font-weight: 900; cursor: pointer;
+      display: flex; align-items: center; gap: 10px; text-align: left;
+      transition: transform 0.05s steps(2), box-shadow 0.05s steps(2);
+    }
+    .px-opt-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+    .px-opt-key {
+      width: 24px; height: 24px; flex-shrink: 0;
+      border: 2px solid var(--ink); background: var(--bg);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 900; font-variant-numeric: tabular-nums;
+    }
+    .px-opt-btn.hit-good { background: var(--er); color: #fff; box-shadow: 0 4px 0 var(--er-dark); }
+    .px-opt-btn.hit-good .px-opt-key { background: #fff; color: var(--er); }
+    .px-opt-btn.hit-ok { background: var(--amber); color: var(--ink); box-shadow: 0 4px 0 var(--amber-dark); }
+    .px-opt-btn.hit-bad { background: var(--red); color: #fff; box-shadow: 0 4px 0 var(--red-dark); }
+    .px-opt-btn.hit-bad .px-opt-key { background: #fff; color: var(--red); }
+    .px-opt-btn.reveal-best {
+      background: var(--er-soft); color: var(--er);
+      border-color: var(--er); box-shadow: 0 0 0 2.5px var(--er), 0 4px 0 var(--er-dark);
+    }
+
+    /* 2 Active Item Quick Slots */
+    .px-items-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; flex-shrink: 0; }
+    .px-item-slot {
+      min-height: 44px; padding: 6px 9px;
+      border: 2px dashed #aab3ae; background: #e9e7df; color: var(--muted);
+      border-radius: 4px; font-size: 12px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      cursor: default;
+    }
+    .px-item-slot.filled {
+      border: 2px solid var(--ink); background: var(--amber-soft); color: var(--ink);
+      box-shadow: 0 3px 0 var(--amber-dark); cursor: pointer;
+    }
+    .px-item-slot.filled:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--amber-dark); }
+    .px-item-slot svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+    /* Shop */
+    .px-shop-grid { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 12px; }
+    .px-shop-card {
+      background: var(--bg); border: 2.5px solid var(--ink); border-radius: 4px;
+      padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: 3px 3px 0 rgba(29,36,34,0.16);
+    }
+    .px-shop-card.bought { opacity: 0.5; }
+    .px-shop-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .px-shop-ico {
+      width: 36px; height: 36px; border: 2px solid var(--ink); background: var(--paper);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .px-shop-name { font-size: 14.5px; font-weight: 900; display: flex; align-items: center; gap: 5px; }
+    .px-shop-type {
+      font-size: 9.5px; font-weight: 900; padding: 1px 5px; border: 1.5px solid var(--ink);
+      background: var(--amber-soft); color: #7a4b00;
+    }
+    .px-shop-type.passive { background: var(--er-soft); color: var(--er); }
+    .px-shop-desc { font-size: 11.5px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+    .px-buy-btn {
+      border: 2px solid var(--ink); background: var(--er); color: #fff;
+      border-radius: 3px; padding: 7px 11px; font-size: 12.5px; font-weight: 900;
+      cursor: pointer; white-space: nowrap; box-shadow: 0 3px 0 var(--er-dark);
+      font-variant-numeric: tabular-nums;
+    }
+    .px-buy-btn:disabled { background: #c9cfcb; color: #666e6b; box-shadow: none; cursor: not-allowed; }
+    .px-shop-actions { display: grid; grid-template-columns: 1fr 1.5fr; gap: 8px; margin-top: auto; }
+
+    /* Settlement & Replay Fold */
+    .px-summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; font-variant-numeric: tabular-nums; }
+    .px-sum-box { background: var(--bg); border: 2px solid var(--ink); padding: 8px 4px; text-align: center; }
+    .px-sum-v { font-size: 19px; font-weight: 900; }
+    .px-sum-k { font-size: 10.5px; font-weight: 700; color: var(--muted); }
+    .px-replay {
+      margin-top: 10px; background: var(--bg); border: 2px solid var(--ink);
+      border-radius: 4px; padding: 8px 10px; text-align: left;
+    }
+    .px-replay summary {
+      list-style: none; cursor: pointer; display: flex; justify-content: space-between;
+      font-size: 12.5px; font-weight: 900;
+    }
+    .px-replay summary::-webkit-details-marker { display: none; }
+    .px-replay summary::after { content: "▾"; color: var(--muted); }
+    .px-replay[open] summary::after { content: "▴"; }
+    .px-replay-list { margin-top: 7px; display: flex; flex-direction: column; gap: 6px; max-height: 150px; overflow-y: auto; }
+    .px-replay-item {
+      background: var(--paper); border: 1.5px solid var(--ink); border-left: 4px solid var(--red);
+      padding: 6px 8px; font-size: 11.5px; line-height: 1.45;
+    }
+
+    /* Home hero preview */
+    .px-home-hero {
+      border: 2.5px solid var(--ink); background: var(--wall);
+      padding: 10px 12px; margin: 6px 0 12px; position: relative;
+      display: flex; align-items: flex-end; justify-content: center; gap: 8px; height: 116px;
+      background-image: linear-gradient(to bottom, #e6ece8 0 68%, #c0d2ca 68% 74%, #e2dfd5 74% 100%);
+    }
+    .px-toast {
+      position: absolute; top: 44px; left: 50%; transform: translateX(-50%) translateY(-10px);
+      opacity: 0; pointer-events: none; z-index: 90;
+      background: var(--ink); color: #ffe08a; border: 2px solid #ffe08a;
+      padding: 4px 12px; font-size: 12px; font-weight: 900; white-space: nowrap;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .px-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .px-mask {
+      position: fixed; inset: 0; background: rgba(16, 26, 24, 0.68);
+      display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 120;
+    }
+    .px-foot { text-align: center; font-size: 10px; color: var(--muted); margin-top: 6px; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+  <main class="px-app" id="app">
+    <div class="px-toast" id="px-toast"></div>
+    <div class="px-top">
+      <div class="px-top-left">
+        <a class="px-chip" href="index.html#menu">‹ 主站</a>
+        <a class="px-chip" href="crazy-er.html">‹ 旧版</a>
+      </div>
+      <div class="px-top-right">
+        <span class="px-chip coin" id="top-coin">¥0</span>
+        <button class="px-chip" id="btn-mute" type="button">音开</button>
+      </div>
+    </div>
+    <div id="view" style="flex:1;display:flex;flex-direction:column;min-height:0;"></div>
+    <div class="px-foot">原创像素绘制 · 娱乐简化机制，仅供参考，不构成正式医疗建议</div>
+  </main>
+
+  <script src="crazy-er-pixel-data.js?v=1.0.0"></script>
+  <script>
+    (function () {
+      const DATA = window.CRAZY_ER_PIXEL_DATA;
+      const SAVE_KEY = "crazy_er_pixel_save_v1";
+      const PENTA = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
+
+      function esc(s) {
+        return String(s ?? "").replace(/[&<>"']/g, m => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[m]));
+      }
+      function shuffle(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+      function loadSave() {
+        try {
+          const r = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}");
+          return {
+            bestScore: Number(r.bestScore) || 0,
+            bestCombo: Number(r.bestCombo) || 0,
+            clears: Number(r.clears) || 0,
+            soundOn: r.soundOn === undefined ? true : Boolean(r.soundOn)
+          };
+        } catch { return { bestScore: 0, bestCombo: 0, clears: 0, soundOn: true }; }
+      }
+      function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {} }
+
+      let save = loadSave();
+      let audioCtx = null;
+      let toastTimer = null;
+
+      function toast(msg) {
+        const el = document.getElementById("px-toast");
+        if (!el) return;
+        el.textContent = msg; el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 1650);
+      }
+
+      /* ---- Original 8-bit Retro Web Audio SFX ---- */
+      function sfx(type, combo = 1) {
+        if (!save.soundOn) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+          const ctx = audioCtx, now = ctx.currentTime;
+          const beep = (freq, dur, wave, vol, tOff = 0, freqEnd = null) => {
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = wave;
+            o.frequency.setValueAtTime(freq, now + tOff);
+            if (freqEnd) o.frequency.exponentialRampToValueAtTime(freqEnd, now + tOff + dur);
+            g.gain.setValueAtTime(vol, now + tOff);
+            g.gain.exponentialRampToValueAtTime(0.001, now + tOff + dur);
+            o.connect(g); g.connect(ctx.destination);
+            o.start(now + tOff); o.stop(now + tOff + dur + 0.02);
+          };
+          if (type === "tap") beep(420, 0.04, "square", 0.05);
+          else if (type === "best") {
+            const f = PENTA[Math.min(combo - 1, PENTA.length - 1)] || 523.25;
+            beep(f, 0.08, "square", 0.07, 0);
+            beep(f * 1.5, 0.14, "square", 0.06, 0.06);
+          } else if (type === "coin") {
+            beep(988, 0.06, "square", 0.05, 0);
+            beep(1319, 0.1, "square", 0.05, 0.055);
+          } else if (type === "ok") {
+            beep(360, 0.08, "triangle", 0.08, 0, 290);
+          } else if (type === "slam") {
+            // Low-frequency desk slam "砰!"
+            beep(150, 0.16, "sawtooth", 0.14, 0, 42);
+            beep(92, 0.18, "square", 0.11, 0.02, 34);
+          } else if (type === "buy") {
+            // Cash register stamp "咔哒!"
+            beep(260, 0.05, "square", 0.08, 0);
+            beep(784, 0.09, "square", 0.06, 0.05);
+          } else if (type === "active") {
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => beep(f, 0.12, "square", 0.05, i * 0.045));
+          } else if (type === "clear") {
+            [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => beep(f, 0.16, "square", 0.06, i * 0.07));
+          }
+        } catch {}
+      }
+
+      /* ---- 100% Original Crisp SVG Pixel Art Sprites ---- */
+      function doctorSvg(isLowHp = false) {
+        return `<svg class="px" viewBox="0 0 16 18" width="100%" height="100%" aria-hidden="true">
+          <rect x="4" y="1" width="8" height="3" fill="#1d2422"/>
+          <rect x="3" y="2" width="1" height="4" fill="#1d2422"/>
+          <rect x="12" y="2" width="1" height="4" fill="#1d2422"/>
+          <rect x="4" y="3" width="8" height="5" fill="#f7e7cf"/>
+          <rect x="5" y="4" width="1" height="1" fill="#1d2422"/>
+          <rect x="10" y="4" width="1" height="1" fill="#1d2422"/>
+          <rect x="4" y="5" width="8" height="3" fill="#ffffff"/>
+          <rect x="4" y="5" width="8" height="1" fill="#c5d4cd"/>
+          <rect x="3" y="5" width="1" height="1" fill="#1d2422"/>
+          <rect x="12" y="5" width="1" height="1" fill="#1d2422"/>
+          ${isLowHp ? '<rect x="13" y="3" width="1" height="2" fill="#3a86a8"/><rect x="13" y="6" width="1" height="1" fill="#3a86a8"/>' : ''}
+          <rect x="3" y="8" width="10" height="7" fill="#ffffff"/>
+          <rect x="6" y="8" width="4" height="6" fill="#0f4c43"/>
+          <rect x="3" y="8" width="1" height="7" fill="#1d2422"/>
+          <rect x="12" y="8" width="1" height="7" fill="#1d2422"/>
+          <rect x="2" y="9" width="2" height="4" fill="#ffffff"/>
+          <rect x="12" y="9" width="2" height="4" fill="#ffffff"/>
+          <rect x="10" y="10" width="1" height="1" fill="#c93b2b"/>
+          <rect x="9" y="11" width="3" height="1" fill="#c93b2b"/>
+          <rect x="10" y="12" width="1" height="1" fill="#c93b2b"/>
+          <rect x="4" y="15" width="3" height="3" fill="#1d2422"/>
+          <rect x="9" y="15" width="3" height="3" fill="#1d2422"/>
+        </svg>`;
+      }
+
+      function chiefGhostSvg() {
+        return `<svg class="px" viewBox="0 0 16 18" width="100%" height="100%" aria-hidden="true">
+          <rect x="4" y="1" width="8" height="3" fill="#7c8784"/>
+          <rect x="4" y="3" width="8" height="5" fill="#fdf2d3"/>
+          <rect x="4" y="4" width="3" height="2" fill="#1d2422"/>
+          <rect x="9" y="4" width="3" height="2" fill="#1d2422"/>
+          <rect x="7" y="5" width="2" height="1" fill="#1d2422"/>
+          <rect x="5" y="4" width="1" height="1" fill="#f2c14e"/>
+          <rect x="10" y="4" width="1" height="1" fill="#f2c14e"/>
+          <rect x="6" y="7" width="4" height="1" fill="#1d2422"/>
+          <rect x="3" y="8" width="10" height="7" fill="#d99518"/>
+          <rect x="6" y="8" width="4" height="6" fill="#0f4c43"/>
+        </svg>`;
+      }
+
+      function deskSvg() {
+        return `<svg class="px" viewBox="0 0 26 16" width="100%" height="100%" aria-hidden="true">
+          <!-- CRT Monitor -->
+          <rect x="3" y="0" width="9" height="7" fill="#1d2422"/>
+          <rect x="4" y="1" width="7" height="5" fill="#0f4c43"/>
+          <rect x="5" y="3" width="1" height="1" fill="#6fe3c6"/>
+          <rect x="6" y="2" width="1" height="2" fill="#6fe3c6"/>
+          <rect x="7" y="4" width="1" height="1" fill="#6fe3c6"/>
+          <rect x="8" y="3" width="2" height="1" fill="#6fe3c6"/>
+          <rect x="6" y="7" width="3" height="1" fill="#1d2422"/>
+          <!-- Paper stack -->
+          <rect x="15" y="4" width="7" height="4" fill="#1d2422"/>
+          <rect x="16" y="5" width="5" height="2" fill="#fbfaf4"/>
+          <rect x="16" y="3" width="5" height="2" fill="#fbfaf4"/>
+          <rect x="17" y="3" width="2" height="1" fill="#c93b2b"/>
+          <!-- Desk top & legs -->
+          <rect x="0" y="8" width="26" height="3" fill="#1d2422"/>
+          <rect x="1" y="9" width="24" height="1" fill="#d99518"/>
+          <rect x="2" y="11" width="22" height="5" fill="#1d2422"/>
+          <rect x="3" y="11" width="20" height="4" fill="#9c6a2d"/>
+          <rect x="5" y="12" width="16" height="2" fill="#b8833e"/>
+          <rect x="11" y="12" width="4" height="2" fill="#fbfaf4"/>
+        </svg>`;
+      }
+
+      const SHIRTS = ["#366c8a", "#6f8a52", "#b86a1f", "#6a5c7a", "#8f4e45"];
+      function patientSvg(style, seed = 0, angry = false) {
+        const shirt = style === "boss" ? "#8c2216" : style === "urgent" ? "#c93b2b" : SHIRTS[seed % SHIRTS.length];
+        const skin = angry ? "#e67365" : "#f5dec0";
+        const extra = style === "iv"
+          ? `<rect x="14" y="1" width="1" height="16" fill="#1d2422"/><rect x="13" y="1" width="3" height="1" fill="#1d2422"/><rect x="12" y="2" width="3" height="4" fill="#9ed8e8"/>`
+          : style === "recorder"
+            ? `<rect x="1" y="8" width="3" height="4" fill="#1d2422"/><rect x="2" y="9" width="1" height="1" fill="#ff3b2f"/>`
+            : style === "urgent"
+              ? `<rect x="6" y="0" width="4" height="2" fill="#c93b2b"/><rect x="7" y="0" width="2" height="1" fill="#ffe08a"/>`
+              : style === "boss"
+                ? `<rect x="4" y="0" width="8" height="2" fill="#d99518"/><rect x="4" y="0" width="2" height="1" fill="#ffe999"/><rect x="7" y="0" width="2" height="1" fill="#ffe999"/><rect x="10" y="0" width="2" height="1" fill="#ffe999"/>`
+                : "";
+        const angerVein = angry ? `<rect x="12" y="1" width="3" height="1" fill="#c93b2b"/><rect x="13" y="0" width="1" height="3" fill="#c93b2b"/>` : "";
+        return `<svg class="px" viewBox="0 0 16 18" width="100%" height="100%" aria-hidden="true">
+          ${extra}${angerVein}
+          <rect x="4" y="2" width="8" height="3" fill="#1d2422"/>
+          <rect x="4" y="4" width="8" height="4" fill="${skin}"/>
+          ${style === "boss"
+            ? `<rect x="4" y="5" width="3" height="2" fill="#1d2422"/><rect x="9" y="5" width="3" height="2" fill="#1d2422"/><rect x="7" y="5" width="2" height="1" fill="#1d2422"/>`
+            : `<rect x="5" y="5" width="1" height="1" fill="#1d2422"/><rect x="10" y="5" width="1" height="1" fill="#1d2422"/>`}
+          ${angry ? `<rect x="5" y="4" width="2" height="1" fill="#1d2422"/><rect x="9" y="4" width="2" height="1" fill="#1d2422"/><rect x="6" y="7" width="4" height="1" fill="#1d2422"/>` : `<rect x="7" y="7" width="2" height="1" fill="#1d2422"/>`}
+          <rect x="3" y="8" width="10" height="7" fill="${shirt}"/>
+          <rect x="3" y="8" width="1" height="7" fill="#1d2422"/>
+          <rect x="12" y="8" width="1" height="7" fill="#1d2422"/>
+          ${style === "boss" ? `<rect x="3" y="8" width="10" height="1" fill="#f2c14e"/>` : ""}
+          <rect x="4" y="15" width="3" height="3" fill="#1d2422"/>
+          <rect x="9" y="15" width="3" height="3" fill="#1d2422"/>
+        </svg>`;
+      }
+
+      const ITEM_SVGS = {
+        coffee: '<rect x="3" y="3" width="6" height="7" fill="#b86a1f"/><rect x="2" y="2" width="8" height="2" fill="#1d2422"/><rect x="5" y="0" width="2" height="2" fill="#0f4c43"/><rect x="4" y="5" width="4" height="3" fill="#fbfaf4"/><rect x="5" y="6" width="2" height="1" fill="#c93b2b"/>',
+        chief: '<rect x="3" y="1" width="6" height="3" fill="#7c8784"/><rect x="3" y="4" width="6" height="3" fill="#f7e7cf"/><rect x="3" y="5" width="2" height="1" fill="#1d2422"/><rect x="7" y="5" width="2" height="1" fill="#1d2422"/><rect x="2" y="7" width="8" height="4" fill="#d99518"/>',
+        skip: '<rect x="1" y="5" width="7" height="2" fill="#1d2422"/><rect x="6" y="3" width="2" height="6" fill="#0f4c43"/><rect x="8" y="4" width="2" height="4" fill="#0f4c43"/>',
+        rec: '<rect x="3" y="2" width="6" height="8" fill="#1d2422"/><rect x="4" y="3" width="4" height="4" fill="#c93b2b"/><rect x="5" y="8" width="2" height="1" fill="#f2c14e"/>',
+        zap: '<rect x="6" y="1" width="3" height="3" fill="#d99518"/><rect x="4" y="4" width="5" height="2" fill="#d99518"/><rect x="3" y="6" width="5" height="2" fill="#c93b2b"/><rect x="3" y="8" width="3" height="3" fill="#c93b2b"/>',
+        shield: '<rect x="2" y="2" width="8" height="6" fill="#23538c"/><rect x="3" y="8" width="6" height="2" fill="#23538c"/><rect x="5" y="10" width="2" height="1" fill="#1d2422"/><rect x="5" y="4" width="2" height="4" fill="#f2c14e"/><rect x="4" y="5" width="4" height="2" fill="#f2c14e"/>',
+        clock: '<rect x="2" y="2" width="8" height="8" fill="#1d2422"/><rect x="3" y="3" width="6" height="6" fill="#fbfaf4"/><rect x="5" y="4" width="1" height="3" fill="#0f4c43"/><rect x="6" y="6" width="2" height="1" fill="#c93b2b"/>',
+        coin: '<rect x="3" y="2" width="6" height="8" fill="#d99518"/><rect x="2" y="3" width="8" height="6" fill="#d99518"/><rect x="5" y="4" width="2" height="4" fill="#1d2422"/>',
+        drop: '<rect x="5" y="1" width="2" height="2" fill="#3a86a8"/><rect x="4" y="3" width="4" height="3" fill="#3a86a8"/><rect x="3" y="6" width="6" height="4" fill="#0f4c43"/><rect x="4" y="7" width="1" height="2" fill="#fbfaf4"/>'
+      };
+      function itemSvg(name) {
+        return `<svg class="px" viewBox="0 0 12 12" aria-hidden="true">${ITEM_SVGS[name] || ITEM_SVGS.zap}</svg>`;
+      }
+
+      const $view = document.getElementById("view");
+      const $app = document.getElementById("app");
+      const $coin = document.getElementById("top-coin");
+      const $mute = document.getElementById("btn-mute");
+
+      let run = null;
+      let tickId = null;
+
+      function updateTopChrome() {
+        $mute.textContent = save.soundOn ? "音开" : "静音";
+        $coin.textContent = `¥${run ? run.coins : 0}`;
+      }
+
+      function renderHome() {
+        clearInterval(tickId); tickId = null; run = null;
+        updateTopChrome();
+        $view.innerHTML = `
+          <section class="px-panel">
+            <div style="font-size:11px;font-weight:900;color:var(--er);letter-spacing:1px;">原创像素 · 排队肉鸽版</div>
+            <h1 style="margin:4px 0 4px;font-size:26px;font-weight:900;color:var(--ink);">疯狂急诊室</h1>
+            <p style="margin:0 0 8px;font-size:12.5px;color:var(--muted);font-weight:700;">3 波 21 位患者 · 3 选 1 速判 · 小卖部买道具</p>
+            <div class="px-home-hero">
+              <div style="width:52px;height:60px;">${doctorSvg(false)}</div>
+              <div style="width:76px;height:50px;">${deskSvg()}</div>
+              <div style="width:46px;height:54px;">${patientSvg("urgent", 0)}</div>
+              <div style="width:44px;height:52px;">${patientSvg("iv", 1)}</div>
+              <div style="width:46px;height:54px;">${patientSvg("recorder", 2)}</div>
+            </div>
+            <div class="px-summary-grid" style="margin-bottom:12px;">
+              <div class="px-sum-box"><div class="px-sum-v">${save.bestScore}</div><div class="px-sum-k">最高分</div></div>
+              <div class="px-sum-box"><div class="px-sum-v">×${save.bestCombo}</div><div class="px-sum-k">最高连击</div></div>
+              <div class="px-sum-box"><div class="px-sum-v">${save.clears}</div><div class="px-sum-k">通关次数</div></div>
+            </div>
+            <div style="font-size:12px;line-height:1.55;color:var(--muted);background:var(--bg);border:2px solid var(--ink);padding:8px 10px;margin-bottom:12px;">
+              <strong>极简规则：</strong>按键 <code>1/2/3</code> 或直接点选。<br>
+              • 最优解：患者开心跳两下离开 + 绩效 <code>¥</code><br>
+              • 次选解：头顶 <code>...</code> 慢走离开（不断诊）<br>
+              • 大雷/超时：<strong>冲上来拍桌扣理智！</strong>
+            </div>
+            <button class="px-btn" id="btn-start" type="button" style="margin-top:auto;">立刻开诊（3 波肉鸽）</button>
+          </section>`;
+        document.getElementById("btn-start").onclick = () => { sfx("tap"); startRun(); };
+      }
+
+      function buildRunDeck() {
+        const bossCards = shuffle(DATA.CARDS.filter(c => c.patientStyle === "boss"));
+        const bossCard = bossCards[0];
+        const rest = shuffle(DATA.CARDS.filter(c => c.id !== bossCard.id));
+        // 20 regular cards + 1 guaranteed Boss at position #21 (end of Wave 3)
+        return [...rest.slice(0, 20), bossCard];
+      }
+
+      function startRun() {
+        const deck = buildRunDeck();
+        run = {
+          deck,
+          deckPos: 0,
+          waveIdx: 0,
+          waveServed: 0,
+          hp: 100,
+          maxHp: 100,
+          coins: 15,
+          earnedCoins: 15,
+          score: 0,
+          combo: 0,
+          maxCombo: 0,
+          totalSaved: 0,
+          waveStats: [0, 0, 0],
+          actives: [], // max 2 active item ids
+          passives: { defib: 0, law: 0, slow: 0, coin: 0 },
+          recShield: 0,
+          paused: false,
+          locked: false,
+          curCard: null,
+          curOpts: [],
+          patienceMax: 7.5,
+          patienceLeft: 7.5,
+          roast: "",
+          roastKind: "",
+          slams: [], // wrongLog for 拍桌回放
+          shopItems: [],
+          shopBought: {}
+        };
+        loadNextPatient();
+        renderBattle();
+        startTick();
+      }
+
+      function currentWave() { return DATA.WAVES[run.waveIdx]; }
+
+      function loadNextPatient() {
+        const w = currentWave();
+        const card = run.deck[run.deckPos];
+        run.curCard = card;
+        run.curOpts = shuffle(card.opts);
+        const slowMul = Math.pow(1.2, run.passives.slow);
+        run.patienceMax = Number((w.patienceSec * slowMul).toFixed(2));
+        run.patienceLeft = run.patienceMax;
+      }
+
+      function startTick() {
+        clearInterval(tickId);
+        let last = performance.now();
+        tickId = setInterval(() => {
+          const now = performance.now();
+          const dt = Math.min(0.25, (now - last) / 1000);
+          last = now;
+          if (!run || run.paused || run.locked || !run.curCard) return;
+          run.patienceLeft = Math.max(0, run.patienceLeft - dt);
+          const pf = document.getElementById("px-pat-fill");
+          const pt = document.getElementById("px-pat-txt");
+          if (pf) {
+            const pct = (run.patienceLeft / run.patienceMax) * 100;
+            pf.style.width = `${pct}%`;
+            pf.classList.toggle("low", pct < 32);
+          }
+          if (pt) pt.textContent = `${run.patienceLeft.toFixed(1)}s`;
+          if (run.patienceLeft <= 0) handleAnswer(-1);
+        }, 80);
+      }
+
+      function getQueuePreview() {
+        const w = currentWave();
+        const remainingInWave = w.count - run.waveServed;
+        const arr = [];
+        for (let i = 0; i < Math.min(5, remainingInWave); i++) {
+          const c = run.deck[run.deckPos + i];
+          if (c) arr.push(c);
+        }
+        return arr;
+      }
+
+      function renderBattle() {
+        if (!run) return;
+        updateTopChrome();
+        const w = currentWave();
+        const c = run.curCard;
+        const isBoss = run.waveIdx === 2 && run.waveServed === w.count - 1;
+        const isFever = run.combo >= 4;
+        const isLowHp = run.hp <= 35;
+        const queue = getQueuePreview();
+
+        const queueHtml = queue.map((qc, i) => `
+          <div class="px-patient ${i === 0 ? "active" : "waiting"} ${qc.patientStyle === "boss" ? "boss" : ""}" id="${i === 0 ? "px-active-p" : ""}">
+            ${i === 0 ? `<div class="px-bubble" id="px-active-bubble" style="display:none;"></div>` : ""}
+            ${patientSvg(qc.patientStyle, (run.deckPos + i) % 5, false)}
+          </div>`).join("");
+
+        const optsHtml = run.curOpts.map((o, i) =>
+          `<button class="px-opt-btn" data-oi="${i}" type="button"><span class="px-opt-key">${i + 1}</span><span>${esc(o.label)}</span></button>`
+        ).join("");
+
+        const slotsHtml = [0, 1].map(idx => {
+          const aid = run.actives[idx];
+          if (!aid) return `<button class="px-item-slot" type="button" disabled>主动槽 ${idx + 1} · 空</button>`;
+          const it = DATA.SHOP_ITEMS.find(x => x.id === aid);
+          return `<button class="px-item-slot filled" data-slot="${idx}" type="button">${itemSvg(it.icon)}<span>${esc(it.name)}</span></button>`;
+        }).join("");
+
+        $view.innerHTML = `
+          <div class="px-hud">
+            <div class="px-stat"><div class="px-stat-k">波次</div><div class="px-stat-v">${run.waveIdx + 1}/3</div></div>
+            <div class="px-stat"><div class="px-stat-k">理智</div><div class="px-stat-v ${isLowHp ? "red" : ""}" id="h-hp">${run.hp}/${run.maxHp}</div></div>
+            <div class="px-stat"><div class="px-stat-k">得分</div><div class="px-stat-v" id="h-score">${run.score}</div></div>
+            <div class="px-stat"><div class="px-stat-k">连击</div><div class="px-stat-v" id="h-combo">×${run.combo}</div></div>
+          </div>
+
+          <div class="px-stage-wrap ${isFever ? "fever" : ""}" id="px-stage">
+            <div class="px-flash" id="px-flash"></div>
+            <div class="px-stage-wall">
+              <div class="px-wall-sign ${isBoss ? "boss" : ""}">${esc(isBoss ? "BOSS 急诊" : `${w.name} ${run.waveServed + 1}/${w.count}`)}</div>
+              <svg class="px px-wall-cross" viewBox="0 0 11 11" aria-hidden="true">
+                <rect x="0" y="0" width="11" height="11" fill="#fbfaf4"/><rect x="0" y="0" width="11" height="1" fill="#1d2422"/>
+                <rect x="0" y="10" width="11" height="1" fill="#1d2422"/><rect x="0" y="0" width="1" height="11" fill="#1d2422"/>
+                <rect x="10" y="0" width="1" height="11" fill="#1d2422"/><rect x="4" y="2" width="3" height="7" fill="#c93b2b"/>
+                <rect x="2" y="4" width="7" height="3" fill="#c93b2b"/>
+              </svg>
+              <svg class="px px-wall-clock" viewBox="0 0 13 13" aria-hidden="true">
+                <rect x="2" y="0" width="9" height="13" fill="#1d2422"/><rect x="0" y="2" width="13" height="9" fill="#1d2422"/>
+                <rect x="2" y="2" width="9" height="9" fill="#fbfaf4"/><rect x="6" y="3" width="1" height="4" fill="#1d2422"/>
+                <rect x="6" y="6" width="3" height="1" fill="#c93b2b"/>
+              </svg>
+              <div class="px-patience-wrap">
+                <div class="px-patience-lbl"><span>耐心</span><span id="px-pat-txt">${run.patienceLeft.toFixed(1)}s</span></div>
+                <div class="px-patience-track"><div class="px-patience-fill" id="px-pat-fill" style="width:${(run.patienceLeft/run.patienceMax)*100}%"></div></div>
+              </div>
+              ${run.recShield > 0 ? `<div class="px-shield-flag">录音盾×${run.recShield}</div>` : ""}
+            </div>
+            <div class="px-floor"></div>
+            <div class="px-chief-ghost">${chiefGhostSvg()}</div>
+            <div class="px-doctor-slot ${isFever ? "fever" : ""}">${doctorSvg(isLowHp)}</div>
+            <div class="px-desk-slot" id="px-desk">${deskSvg()}</div>
+            <div class="px-queue">${queueHtml}</div>
+            <div class="px-roast-bar" id="px-roast-bar">${run.roast ? `<span class="px-roast-pill ${esc(run.roastKind)}">${esc(run.roast)}</span>` : ""}</div>
+          </div>
+
+          <div class="px-battle">
+            <div class="px-card ${isBoss ? "is-boss" : ""}" data-kind="${esc(c.kind)}">
+              <div class="px-card-meta">
+                <span><span class="px-kind-tag">${esc(c.kind)}</span>${isBoss ? ` <span class="px-boss-pill">BOSS</span>` : ""}</span>
+                <span>第 ${run.deckPos + 1} / 21 位</span>
+              </div>
+              <h2 class="px-card-tag">${esc(c.tag)}</h2>
+              <div class="px-card-sub">${esc(c.sub)}</div>
+            </div>
+            <div class="px-opts">${optsHtml}</div>
+            <div class="px-items-row">${slotsHtml}</div>
+          </div>`;
+
+        $view.querySelectorAll(".px-opt-btn").forEach(btn => {
+          btn.onclick = () => handleAnswer(Number(btn.dataset.oi));
+        });
+        $view.querySelectorAll(".px-item-slot.filled").forEach(btn => {
+          btn.onclick = () => useActiveItem(Number(btn.dataset.slot));
+        });
+      }
+
+      function useActiveItem(slotIdx) {
+        if (!run || run.locked || run.paused) return;
+        const aid = run.actives[slotIdx];
+        if (!aid) return;
+        run.actives.splice(slotIdx, 1);
+        sfx("active");
+        if (aid === "act_coffee") {
+          run.hp = Math.min(run.maxHp, run.hp + 30);
+          run.patienceLeft = run.patienceMax;
+          run.roast = "冰美式注入：理智+30 · 耐心满";
+          run.roastKind = "good";
+          toast("冰美式生效！回血+30");
+          renderBattle();
+        } else if (aid === "act_chief") {
+          // Solve current patient perfectly with double coins!
+          run.locked = true;
+          const w = currentWave();
+          run.combo++;
+          if (run.combo > run.maxCombo) run.maxCombo = run.combo;
+          run.totalSaved++;
+          run.waveStats[run.waveIdx]++;
+          const gainScore = Math.round(120 * w.scoreMult);
+          const gainCoin = (w.coinBase + run.passives.coin * 5) * 2;
+          run.score += gainScore;
+          run.coins += gainCoin;
+          run.earnedCoins += gainCoin;
+          run.roast = `主任代班！+${gainScore}分 +${gainCoin}¥`;
+          run.roastKind = "good";
+          playPatientAnim("best", "✓ 主任搞定");
+          toast(`主任代班！双倍绩效 +${gainCoin}¥`);
+          setTimeout(() => advancePatient(), 440);
+        } else if (aid === "act_skip") {
+          // Skip patient without breaking combo
+          run.locked = true;
+          run.totalSaved++;
+          run.waveStats[run.waveIdx]++;
+          run.roast = "甩锅总住院成功！不断连击";
+          run.roastKind = "good";
+          playPatientAnim("best", "总住院接");
+          toast("已跳过当前患者！");
+          setTimeout(() => advancePatient(), 440);
+        } else if (aid === "act_rec") {
+          run.recShield += 1;
+          run.roast = "护身录音笔就绪（免 1 次拍桌）";
+          run.roastKind = "good";
+          toast("本波免疫 1 次拍桌扣血！");
+          renderBattle();
+        }
+      }
+
+      function playPatientAnim(tier, bubbleText) {
+        const p = document.getElementById("px-active-p");
+        const b = document.getElementById("px-active-bubble");
+        const d = document.getElementById("px-desk");
+        const rb = document.getElementById("px-roast-bar");
+        if (p) {
+          if (tier === "bad") p.innerHTML = `<div class="px-bubble bad" id="px-active-bubble">${esc(bubbleText)}</div>${patientSvg(run.curCard.patientStyle, run.deckPos % 5, true)}`;
+          p.classList.add(`anim-${tier}`);
+        }
+        if (b && tier !== "bad") {
+          b.style.display = "block";
+          b.className = `px-bubble ${tier}`;
+          b.textContent = bubbleText;
+        }
+        if (tier === "bad") {
+          if (d) { d.classList.remove("slam"); void d.offsetWidth; d.classList.add("slam"); }
+          $app.classList.remove("shake"); void $app.offsetWidth; $app.classList.add("shake");
+          if (run.curCard.patientStyle === "recorder") {
+            const fl = document.getElementById("px-flash");
+            if (fl) { fl.classList.remove("fire"); void fl.offsetWidth; fl.classList.add("fire"); }
+          }
+        }
+        if (rb && run.roast) {
+          rb.innerHTML = `<span class="px-roast-pill ${esc(run.roastKind)}">${esc(run.roast)}</span>`;
+        }
+      }
+
+      function handleAnswer(idx) {
+        if (!run || run.locked || run.paused) return;
+        run.locked = true;
+        const w = currentWave();
+        const isTimeout = idx < 0;
+        const opt = isTimeout ? null : run.curOpts[idx];
+        const tier = isTimeout ? "bad" : opt.tier;
+        const bestIdx = run.curOpts.findIndex(o => o.tier === "best");
+        const bestOpt = run.curOpts[bestIdx];
+
+        if (!isTimeout) {
+          const btn = $view.querySelector(`.px-opt-btn[data-oi="${idx}"]`);
+          if (btn) btn.classList.add(`hit-${tier}`);
+        }
+
+        if (tier === "best") {
+          run.combo++;
+          if (run.combo > run.maxCombo) run.maxCombo = run.combo;
+          run.totalSaved++;
+          run.waveStats[run.waveIdx]++;
+          const defibMul = Math.pow(1.25, run.passives.defib);
+          const comboBonus = Math.min(60, (run.combo - 1) * 10) * defibMul;
+          const speedBonus = Math.round((run.patienceLeft / run.patienceMax) * 30);
+          const gainScore = Math.round((100 + comboBonus + speedBonus) * w.scoreMult);
+          const gainCoin = w.coinBase + run.passives.coin * 5;
+          run.score += gainScore;
+          run.coins += gainCoin;
+          run.earnedCoins += gainCoin;
+          run.roast = `${opt.roast} +${gainScore}分 +${gainCoin}¥`;
+          run.roastKind = "good";
+          sfx("best", run.combo);
+          setTimeout(() => sfx("coin"), 90);
+          playPatientAnim("best", "✓ 开心离开");
+          setTimeout(() => advancePatient(), 440);
+        } else if (tier === "ok") {
+          run.totalSaved++;
+          run.waveStats[run.waveIdx]++;
+          const gainScore = Math.round(35 * w.scoreMult);
+          const gainCoin = Math.round(w.coinBase * 0.5) + run.passives.coin * 5;
+          run.score += gainScore;
+          run.coins += gainCoin;
+          run.earnedCoins += gainCoin;
+          run.roast = opt.roast || "勉强过关";
+          run.roastKind = "";
+          sfx("ok");
+          playPatientAnim("ok", "...");
+          setTimeout(() => advancePatient(), 480);
+        } else {
+          // Highlight true best button briefly (zero-interruption!)
+          const bestBtn = $view.querySelector(`.px-opt-btn[data-oi="${bestIdx}"]`);
+          if (bestBtn) bestBtn.classList.add("reveal-best");
+          const chosenLabel = isTimeout ? "超时未答" : opt.label;
+          const roastLine = isTimeout ? "耐心耗尽拍桌！" : opt.roast;
+
+          if (run.recShield > 0) {
+            run.recShield--;
+            run.roast = `录音盾挡下拍桌！正解:${bestOpt.label}`;
+            run.roastKind = "good";
+            sfx("ok");
+            playPatientAnim("ok", "盾!");
+          } else {
+            run.combo = 0;
+            const dmg = Math.max(8, 22 - run.passives.law * 8);
+            run.hp = Math.max(0, run.hp - dmg);
+            if (run.passives.law > 0) {
+              const counter = run.passives.law * 10;
+              run.coins += counter;
+              run.earnedCoins += counter;
+            }
+            run.slams.push({
+              tag: run.curCard.tag,
+              kind: run.curCard.kind,
+              chosen: chosenLabel,
+              best: bestOpt.label,
+              roast: roastLine
+            });
+            run.roast = `${roastLine} → ${bestOpt.label}`;
+            run.roastKind = "bad";
+            sfx("slam");
+            playPatientAnim("bad", "# 砰!");
+          }
+          setTimeout(() => advancePatient(), 560);
+        }
+      }
+
+      function advancePatient() {
+        if (!run) return;
+        run.locked = false;
+        if (run.hp <= 0) { finishRun(false); return; }
+        run.deckPos++;
+        run.waveServed++;
+        const w = currentWave();
+        if (run.waveServed >= w.count) {
+          if (run.waveIdx >= DATA.WAVES.length - 1) {
+            finishRun(true);
+            return;
+          }
+          openShop();
+          return;
+        }
+        loadNextPatient();
+        renderBattle();
+      }
+
+      function rollShopItems() {
+        const actives = shuffle(DATA.SHOP_ITEMS.filter(x => x.type === "active"));
+        const passives = shuffle(DATA.SHOP_ITEMS.filter(x => x.type === "passive"));
+        // Always mix active + passive (1-2 active + 1-2 passive = 3 total)
+        const pickList = [actives[0], passives[0], shuffle([...actives.slice(1), ...passives.slice(1)])[0]];
+        run.shopItems = shuffle(pickList);
+        run.shopBought = {};
+      }
+
+      function openShop() {
+        run.paused = true;
+        run.recShield = 0; // Reset per-wave recorder shield
+        rollShopItems();
+        renderShop();
+      }
+
+      function renderShop() {
+        updateTopChrome();
+        const nextW = DATA.WAVES[run.waveIdx + 1];
+        const cardsHtml = run.shopItems.map((it, i) => {
+          const bought = Boolean(run.shopBought[i]);
+          const cantAfford = run.coins < it.price;
+          return `
+            <div class="px-shop-card ${bought ? "bought" : ""}">
+              <div class="px-shop-left">
+                <div class="px-shop-ico">${itemSvg(it.icon)}</div>
+                <div>
+                  <div class="px-shop-name">${esc(it.name)} <span class="px-shop-type ${it.type === "passive" ? "passive" : ""}">${it.type === "active" ? "主动" : "被动"}</span></div>
+                  <div class="px-shop-desc">${esc(it.short)}</div>
+                </div>
+              </div>
+              <button class="px-buy-btn" data-si="${i}" type="button" ${bought || cantAfford ? "disabled" : ""}>${bought ? "已购" : `¥${it.price}`}</button>
+            </div>`;
+        }).join("");
+
+        $view.innerHTML = `
+          <section class="px-panel">
+            <div style="font-size:11px;font-weight:900;color:var(--er);">第 ${run.waveIdx + 1} 波完成 · 整局仅 2 次补给</div>
+            <h2 style="margin:4px 0 4px;font-size:23px;font-weight:900;">科室小卖部</h2>
+            <p style="margin:0 0 8px;font-size:12px;color:var(--muted);font-weight:700;">当前绩效 <strong style="color:var(--ink);">¥${run.coins}</strong> · 理智 <strong>${run.hp}/${run.maxHp}</strong> · 主动槽 <strong>${run.actives.length}/2</strong></p>
+            <div class="px-shop-grid">${cardsHtml}</div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">下一波：<strong>${esc(nextW.name)}</strong>（${nextW.count} 人 · 倍率 ×${nextW.scoreMult}）</div>
+            <div class="px-shop-actions">
+              <button class="px-btn sec" id="shop-refresh" type="button" ${run.coins < DATA.REFRESH_COST ? "disabled" : ""}>刷新 ¥${DATA.REFRESH_COST}</button>
+              <button class="px-btn" id="shop-next" type="button">开启下一波 ›</button>
+            </div>
+          </section>`;
+
+        $view.querySelectorAll(".px-buy-btn").forEach(btn => {
+          btn.onclick = () => {
+            const idx = Number(btn.dataset.si);
+            const it = run.shopItems[idx];
+            if (!it || run.shopBought[idx] || run.coins < it.price) return;
+            if (it.type === "active" && run.actives.length >= 2) {
+              toast("主动道具槽已满（最多 2 个）");
+              return;
+            }
+            run.coins -= it.price;
+            run.shopBought[idx] = true;
+            if (it.type === "active") run.actives.push(it.id);
+            else if (it.id === "pas_defib") run.passives.defib++;
+            else if (it.id === "pas_law") run.passives.law++;
+            else if (it.id === "pas_slow") run.passives.slow++;
+            else if (it.id === "pas_coin") run.passives.coin++;
+            else if (it.id === "pas_humid") { run.maxHp += 15; run.hp = Math.min(run.maxHp, run.hp + 25); }
+            sfx("buy");
+            toast(`已购买：${it.name}`);
+            renderShop();
+          };
+        });
+        document.getElementById("shop-refresh").onclick = () => {
+          if (run.coins < DATA.REFRESH_COST) return;
+          run.coins -= DATA.REFRESH_COST;
+          sfx("tap");
+          rollShopItems();
+          renderShop();
+        };
+        document.getElementById("shop-next").onclick = () => {
+          sfx("tap");
+          run.waveIdx++;
+          run.waveServed = 0;
+          run.paused = false;
+          loadNextPatient();
+          renderBattle();
+        };
+      }
+
+      function finishRun(cleared) {
+        clearInterval(tickId); tickId = null;
+        if (!run) return;
+        const snap = {
+          score: run.score,
+          maxCombo: run.maxCombo,
+          earnedCoins: run.earnedCoins,
+          waveStats: [...run.waveStats],
+          slams: [...run.slams]
+        };
+        if (snap.score > save.bestScore) save.bestScore = snap.score;
+        if (snap.maxCombo > save.bestCombo) save.bestCombo = snap.maxCombo;
+        if (cleared) save.clears++;
+        persist();
+        sfx(cleared ? "clear" : "slam");
+        run = null;
+        updateTopChrome();
+
+        const titleObj = DATA.TITLES.find(t => snap.score >= t.minScore) || DATA.TITLES[DATA.TITLES.length - 1];
+        const replayHtml = snap.slams.length
+          ? `<details class="px-replay">
+               <summary><span>本局拍桌回放（${snap.slams.length} 条）</span></summary>
+               <div class="px-replay-list">
+                 ${snap.slams.map(s => `
+                   <div class="px-replay-item">
+                     <div><strong>${esc(s.tag)}</strong> [${esc(s.kind)}]</div>
+                     <div>你选：<span style="color:var(--red);font-weight:800;">${esc(s.chosen)}</span> · 正解：<span style="color:var(--er);font-weight:800;">${esc(s.best)}</span></div>
+                     <div style="color:var(--muted);">${esc(s.roast)}</div>
+                   </div>`).join("")}
+               </div>
+             </details>`
+          : `<div style="margin-top:8px;font-size:12px;font-weight:800;color:var(--er);text-align:center;">全程零拍桌！神仙值班手！</div>`;
+
+        $view.innerHTML = `
+          <section class="px-panel" style="text-align:center;">
+            <div style="font-size:11.5px;font-weight:900;color:${cleared ? "var(--er)" : "var(--red)"};">${cleared ? "通关！三波夜班稳稳拿下" : "理智蒸发 · 桌被拍裂了"}</div>
+            <div style="font-size:38px;font-weight:900;margin:4px 0;font-variant-numeric:tabular-nums;">${snap.score}</div>
+            <div style="display:inline-block;background:var(--amber-soft);border:2px solid var(--ink);padding:3px 10px;font-size:13px;font-weight:900;margin:0 auto 4px;">${esc(titleObj.name)}</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">${esc(titleObj.note)}</div>
+            <div class="px-summary-grid">
+              <div class="px-sum-box"><div class="px-sum-v">×${snap.maxCombo}</div><div class="px-sum-k">最高连击</div></div>
+              <div class="px-sum-box"><div class="px-sum-v">¥${snap.earnedCoins}</div><div class="px-sum-k">赚取绩效</div></div>
+              <div class="px-sum-box"><div class="px-sum-v">${snap.waveStats.join("/")}</div><div class="px-sum-k">3波稳接</div></div>
+            </div>
+            <button class="px-btn" id="btn-again" type="button" style="margin-bottom:7px;">再来一局</button>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+              <a class="px-btn sec" href="crazy-er.html" style="text-decoration:none;text-align:center;">‹ 回旧版</a>
+              <a class="px-btn sec" href="index.html#menu" style="text-decoration:none;text-align:center;">‹ 主站</a>
+            </div>
+            ${replayHtml}
+          </section>`;
+        document.getElementById("btn-again").onclick = () => { sfx("tap"); startRun(); };
+      }
+
+      /* Keyboard shortcuts: 1 / 2 / 3 */
+      document.addEventListener("keydown", e => {
+        if (!run || run.paused || run.locked) return;
+        if (e.key === "1" || e.key === "2" || e.key === "3") {
+          handleAnswer(Number(e.key) - 1);
+        }
+      });
+
+      $mute.onclick = () => {
+        save.soundOn = !save.soundOn;
+        persist();
+        updateTopChrome();
+      };
+
+      renderHome();
+    })();
+  </script>
+</body>
+</html>
