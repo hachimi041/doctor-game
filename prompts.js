@@ -362,10 +362,147 @@
     return { ok: true, decks: [single.deck], warnings, repaired: Boolean(extracted.repaired), isBackup: false };
   }
 
+  const SHARE_PREFIX = "#share=";
+  const SHARE_GZ_PREFIX = "#sharez=";
+  const MAX_SHARE_HASH_LEN = 8000;
+
+  function bytesToBase64Url(bytes) {
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function base64UrlToBytes(str) {
+    const clean = String(str || "").replace(/-/g, "+").replace(/_/g, "/");
+    if (!/^[A-Za-z0-9+/]*$/.test(clean)) throw new Error("invalid base64");
+    const pad = clean.length % 4 ? "=".repeat(4 - (clean.length % 4)) : "";
+    const bin = atob(clean + pad);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function deflateBytes(bytes) {
+    const cs = new CompressionStream("deflate-raw");
+    const writer = cs.writable.getWriter();
+    writer.write(bytes);
+    writer.close();
+    const buf = await new Response(cs.readable).arrayBuffer();
+    return new Uint8Array(buf);
+  }
+
+  async function inflateBytes(bytes) {
+    const ds = new DecompressionStream("deflate-raw");
+    const writer = ds.writable.getWriter();
+    writer.write(bytes);
+    writer.close();
+    const buf = await new Response(ds.readable).arrayBuffer();
+    return new Uint8Array(buf);
+  }
+
+  async function encodeShareLink(deck, baseUrl) {
+    if (!deck || !Array.isArray(deck.cards) || !deck.cards.length) {
+      return { ok: false, error: "该卡包暂无卡片可分享。" };
+    }
+    const compact = {
+      v: 1,
+      t: sanitizeText(deck.title, LIMITS.maxTitleLen),
+      c: safeCategory(deck.category),
+      d: sanitizeText(deck.description, LIMITS.maxDescLen),
+      k: deck.cards.map(card => [
+        sanitizeText(card.tag, LIMITS.maxTagLen),
+        sanitizeText(card.front, LIMITS.maxFrontLen),
+        sanitizeText(card.back, LIMITS.maxBackLen),
+        sanitizeText(card.pitfalls, LIMITS.maxPitfallsLen),
+        Array.isArray(card.checklist) ? card.checklist.slice(0, LIMITS.maxChecklistItems).map(s => sanitizeText(s, LIMITS.maxChecklistItemLen)) : [],
+        sanitizeText(card.ref, LIMITS.maxRefLen)
+      ])
+    };
+    const rawBytes = new TextEncoder().encode(JSON.stringify(compact));
+    let prefix = SHARE_PREFIX;
+    let encoded = "";
+    if (typeof CompressionStream === "function") {
+      try {
+        const gz = await deflateBytes(rawBytes);
+        if (gz.length < rawBytes.length) {
+          prefix = SHARE_GZ_PREFIX;
+          encoded = bytesToBase64Url(gz);
+        }
+      } catch {}
+    }
+    if (!encoded) encoded = bytesToBase64Url(rawBytes);
+
+    if (encoded.length > MAX_SHARE_HASH_LEN) {
+      return {
+        ok: false,
+        tooLarge: true,
+        error: "该卡包内容较多，超出分享链接长度上限。请改用底部「导出备份」将 JSON 文件发给同学，对方点「导入 → 选择文件」即可导入。"
+      };
+    }
+    const originPath = baseUrl || `${location.origin}${location.pathname}`;
+    return { ok: true, url: `${originPath}${prefix}${encoded}`, length: encoded.length, compressed: prefix === SHARE_GZ_PREFIX };
+  }
+
+  async function decodeShareHash(hashStr) {
+    const h = String(hashStr || "");
+    const isGz = h.startsWith(SHARE_GZ_PREFIX);
+    if (!isGz && !h.startsWith(SHARE_PREFIX)) return null;
+    const raw = h.slice(isGz ? SHARE_GZ_PREFIX.length : SHARE_PREFIX.length).trim();
+    if (!raw) return { ok: false, error: "分享链接内容为空。" };
+    if (raw.length > MAX_SHARE_HASH_LEN + 200) {
+      return { ok: false, error: "分享链接过长，已拒绝解析。" };
+    }
+    try {
+      let bytes = base64UrlToBytes(raw);
+      if (isGz) {
+        if (typeof DecompressionStream !== "function") {
+          return { ok: false, error: "当前浏览器暂不支持解压此分享链接，请改用 JSON 文件导入或升级浏览器。" };
+        }
+        bytes = await inflateBytes(bytes);
+        if (bytes.length > LIMITS.maxRawBytes) {
+          return { ok: false, error: "分享数据解压后超过安全上限，已拒绝解析。" };
+        }
+      }
+      const jsonStr = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+      const parsedObj = JSON.parse(jsonStr);
+      let normalizedPayload = parsedObj;
+      if (parsedObj && parsedObj.v === 1 && Array.isArray(parsedObj.k)) {
+        normalizedPayload = {
+          title: parsedObj.t,
+          category: parsedObj.c,
+          description: parsedObj.d,
+          cards: parsedObj.k.map(row => Array.isArray(row) ? {
+            tag: row[0] || "",
+            front: row[1] || "",
+            back: row[2] || "",
+            pitfalls: row[3] || "",
+            checklist: Array.isArray(row[4]) ? row[4] : [],
+            ref: row[5] || ""
+          } : null)
+        };
+      }
+      const res = parseAndValidateImport(JSON.stringify(normalizedPayload));
+      if (!res.ok) return res;
+      res.decks.forEach(d => {
+        d.source = "imported";
+        d.verifiedNote = "来自好友分享链接 · 未经医学核验，请务必对照权威教材与最新指南复核。";
+      });
+      res.isShare = true;
+      return res;
+    } catch {
+      return { ok: false, error: "分享链接已损坏或格式无效，请让分享者重新复制。" };
+    }
+  }
+
   window.CARD_STUDIO_TOOLS = {
     LIMITS,
     AI_PROMPTS,
+    SHARE_PREFIX,
+    SHARE_GZ_PREFIX,
+    MAX_SHARE_HASH_LEN,
     parseAndValidateImport,
+    encodeShareLink,
+    decodeShareHash,
     safeCategory,
     categoryEmoji
   };

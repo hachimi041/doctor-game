@@ -7,7 +7,7 @@
   <link rel="preload" as="image" href="hakimi-yay.jpg" />
   <link rel="preload" as="image" href="hakimi-panic.jpg" />
   <link rel="preload" as="image" href="hakimi-phew.jpg" />
-  <link rel="stylesheet" href="style.css?v=1.1.4" />
+  <link rel="stylesheet" href="style.css?v=1.1.5" />
 </head>
 <body>
   <div class="toast" id="toast"></div>
@@ -37,9 +37,9 @@
 
   <div id="modal-root"></div>
 
-  <script src="game-data.js?v=7.2"></script>
+  <script src="game-data.js?v=7.3"></script>
   <script src="starter-decks.js?v=1.1.0"></script>
-  <script src="prompts.js?v=1.1.1"></script>
+  <script src="prompts.js?v=1.2.1"></script>
   <script src="srs.js?v=1.1.1"></script>
   <script src="relax.js?v=1.1.4"></script>
   <script>
@@ -398,6 +398,7 @@
       else if (h === "#finale") renderFinale(false);
       else if (h === "#cards") renderCardsStudio(false);
       else if (h === "#relax") renderRelax(false);
+      else if (h.startsWith("#share=") || h.startsWith("#sharez=")) { renderCardsStudio(false); handleIncomingShareHash(h); }
       else if (h.startsWith("#review/")) renderStageReview(Number(h.split("/")[1]) || 1, false);
       else renderSplash(false);
     });
@@ -459,6 +460,16 @@
     /* ========= 6. SCREENS ========= */
     // 更新公告记录（每次发版只需在数组最前面加一条）
     const SITE_CHANGELOG = [
+      {
+        version: "V1.1.5",
+        date: "2026-12-26",
+        title: "卡包一键分享、4 格投稿与 2 道新关卡",
+        items: [
+          "医患沟通小游戏新增 2 道两难关卡：拒输血（第 4 关）、早孕隐私（第 5 关），共 14 题",
+          "记忆卡新增「分享」按钮：生成免登录分享链接，好友点开即可预览导入",
+          "「投稿窒息瞬间」升级为 4 格结构化表单并支持实时卡片预览"
+        ]
+      },
       {
         version: "V1.1.4",
         date: "2026-12-26",
@@ -617,7 +628,7 @@
                 <span class="menu-title">医患沟通小游戏</span>
                 ${gameBadge}
               </div>
-              <div class="menu-desc">《当医生的一天，你能忍住不发疯吗？》 · 12 道临床陷阱</div>
+              <div class="menu-desc">《当医生的一天，你能忍住不发疯吗？》 · ${QUESTIONS.length} 道临床陷阱</div>
             </div>
             <span class="menu-arrow">›</span>
           </button>
@@ -1045,7 +1056,7 @@
       launchConfetti();
 
       document.getElementById("make-poster").onclick = () => generatePoster(titleVerdict, cleared, perfects, ri);
-      document.getElementById("copy-pk").onclick = () => copyPKLink(cleared * 2, Math.max(0, 100 - state.profile.deaths * 5));
+      document.getElementById("copy-pk").onclick = () => copyPKLink(QUESTIONS.length, Math.max(0, 100 - state.profile.deaths * 5));
       document.getElementById("finale-night").onclick = () => startNightShift();
       document.getElementById("finale-hub").onclick = () => { playSound("click"); renderHub(); };
       document.getElementById("finale-chat").onclick = () => { playSound("click"); state.commentsReturn = "hub"; renderCommentsPage("总评区"); };
@@ -1218,7 +1229,17 @@
             <div class="chat-compose">
               <div class="tag-row">${fbTags.map(t => `<button class="tag-chip fb-tag ${state.selectedFbTag === t ? "active" : ""}" data-tag="${t}" type="button">${t}</button>`).join("")}</div>
               <input class="input" id="fb-name" type="text" maxlength="16" placeholder="昵称 / B站ID（入选关卡会署名）" />
-              <textarea class="textarea" id="fb-text" maxlength="200" placeholder="${isSubmitMode ? "分享你遇到的真实两难场景，入选后将在关卡中署名！" : "批评、吐槽、抓 BUG 或建议都欢迎直说～"}" style="min-height:50px;"></textarea>
+              <div id="fb-structured" style="display:${state.selectedFbTag === "#新关卡投稿" ? "flex" : "none"};flex-direction:column;gap:7px;">
+                <input class="input" id="fb-s-scene" type="text" maxlength="50" placeholder="1. 科室 / 场景（必填，例：心内科·老人拒查心肌酶）" />
+                <input class="input" id="fb-s-trap" type="text" maxlength="50" placeholder="2. 好心踩雷操作（必填，例：只口头叮嘱后放回家）" />
+                <input class="input" id="fb-s-right" type="text" maxlength="50" placeholder="3. 更稳妥的做法（必填，例：告知风险+本人书面拒签）" />
+                <input class="input" id="fb-s-ref" type="text" maxlength="32" placeholder="4. 参考依据 / 署名（选填，例：民法典1219条）" />
+                <div class="case-preview-box" id="fb-s-preview">
+                  <div class="case-preview-lbl">实时关卡卡片预览</div>
+                  <div style="color:var(--muted);">填写上面 3 项后，这里会实时显示卡片预览。</div>
+                </div>
+              </div>
+              <textarea class="textarea" id="fb-text" maxlength="200" placeholder="批评、吐槽、抓 BUG 或建议都欢迎直说～" style="min-height:50px;display:${state.selectedFbTag === "#新关卡投稿" ? "none" : "block"};"></textarea>
               <div class="form-err" id="fb-err"></div>
               <button class="btn btn-amber btn-full" id="fb-submit" type="button" style="padding:9px;font-size:13.5px;">🚀 发送到公开墙</button>
             </div>
@@ -1238,19 +1259,74 @@
         } catch { el.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:12.5px;padding:12px;">暂时连不上云端，请点右上角刷新。</div>`; }
       };
 
+      const structBox = document.getElementById("fb-structured");
+      const textEl = document.getElementById("fb-text");
+      const sScene = document.getElementById("fb-s-scene");
+      const sTrap = document.getElementById("fb-s-trap");
+      const sRight = document.getElementById("fb-s-right");
+      const sRef = document.getElementById("fb-s-ref");
+      const sPrev = document.getElementById("fb-s-preview");
+
+      const updateStructuredMode = () => {
+        const isCase = state.selectedFbTag === "#新关卡投稿";
+        if (structBox) structBox.style.display = isCase ? "flex" : "none";
+        if (textEl) textEl.style.display = isCase ? "none" : "block";
+      };
+      const updateCasePreview = () => {
+        if (!sPrev) return;
+        const sc = sScene.value.trim(), tr = sTrap.value.trim(), rg = sRight.value.trim(), rf = sRef.value.trim();
+        if (!sc && !tr && !rg) {
+          sPrev.innerHTML = `<div class="case-preview-lbl">实时关卡卡片预览</div><div style="color:var(--muted);">填写上面 3 项后，这里会实时显示卡片预览。</div>`;
+          return;
+        }
+        sPrev.innerHTML = `
+          <div class="case-preview-lbl">实时关卡卡片预览</div>
+          <div><strong>场景：</strong>${escapeHtml(sc || "（待填）")}</div>
+          <div><strong>易踩雷：</strong>${escapeHtml(tr || "（待填）")}</div>
+          <div><strong>稳妥做：</strong>${escapeHtml(rg || "（待填）")}</div>
+          ${rf ? `<div style="color:var(--muted);margin-top:2px;">依据：${escapeHtml(rf)}</div>` : ""}`;
+      };
+      [sScene, sTrap, sRight, sRef].forEach(inp => { if (inp) inp.oninput = updateCasePreview; });
+
       document.getElementById("close-modal").onclick = () => { $modalRoot.innerHTML = ""; };
       document.getElementById("modal-mask").onclick = e => { if (e.target.id === "modal-mask") $modalRoot.innerHTML = ""; };
       document.getElementById("fb-refresh").onclick = () => loadFb(true);
       document.getElementById("copy-contact").onclick = () => navigator.clipboard?.writeText(`${GAME.title}\n${ct.bilibili}\n${ct.email}`).then(() => showToast("✅ 已复制联系信息")).catch(() => showToast("请手动复制"));
-      $modalRoot.querySelectorAll(".fb-tag").forEach(btn => btn.onclick = () => { state.selectedFbTag = btn.dataset.tag; $modalRoot.querySelectorAll(".fb-tag").forEach(b => b.classList.toggle("active", b.dataset.tag === state.selectedFbTag)); });
+      $modalRoot.querySelectorAll(".fb-tag").forEach(btn => btn.onclick = () => {
+        state.selectedFbTag = btn.dataset.tag;
+        $modalRoot.querySelectorAll(".fb-tag").forEach(b => b.classList.toggle("active", b.dataset.tag === state.selectedFbTag));
+        updateStructuredMode();
+      });
       document.getElementById("fb-submit").onclick = async () => {
-        const textEl = document.getElementById("fb-text"), errEl = document.getElementById("fb-err"), btn = document.getElementById("fb-submit");
-        const t = textEl.value.trim();
-        if (!t) { errEl.textContent = "请先写点内容再发送哦～"; textEl.focus(); return; }
+        const errEl = document.getElementById("fb-err"), btn = document.getElementById("fb-submit");
+        let t = "";
+        if (state.selectedFbTag === "#新关卡投稿") {
+          const sc = sScene.value.trim(), tr = sTrap.value.trim(), rg = sRight.value.trim(), rf = sRef.value.trim();
+          if (!sc || !tr || !rg) {
+            errEl.textContent = "请至少填写「场景」「易踩雷操作」「稳妥做法」三项～";
+            (!sc ? sScene : !tr ? sTrap : sRight).focus();
+            return;
+          }
+          t = `【场景】${sc}｜【雷】${tr}｜【解】${rg}${rf ? `｜【据】${rf}` : ""}`.slice(0, 200);
+        } else {
+          t = textEl.value.trim();
+          if (!t) { errEl.textContent = "请先写点内容再发送哦～"; textEl.focus(); return; }
+        }
         errEl.textContent = "";
         const n = document.getElementById("fb-name").value.trim() || ["热心同学","实话实说侠","临床体验官","规培小透明"][Math.floor(Math.random()*4)];
         btn.disabled = true; btn.textContent = "发送中…";
-        try { await postMessage("feedback", n, state.selectedFbTag, t); textEl.value = ""; playSound("click"); showToast("✅ 已发布！所有人都能看到"); await loadFb(true); }
+        try {
+          await postMessage("feedback", n, state.selectedFbTag, t);
+          if (state.selectedFbTag === "#新关卡投稿") {
+            [sScene, sTrap, sRight, sRef].forEach(i => { if (i) i.value = ""; });
+            updateCasePreview();
+          } else {
+            textEl.value = "";
+          }
+          playSound("click");
+          showToast("✅ 已发布！所有人都能看到");
+          await loadFb(true);
+        }
         catch { errEl.textContent = "发送失败，请检查网络后再试。"; }
         finally { btn.disabled = false; btn.textContent = "🚀 发送到公开墙"; }
       };
@@ -1512,6 +1588,7 @@
               <div class="studio-deck-meta">共 ${stats.total} 张 · ${dueText} · 已掌握 ${stats.mastered}</div>
             </div>
             <div style="display:flex;gap:6px;flex-shrink:0;align-items:center;">
+              <button class="mem-text-btn deck-share-btn" data-deck-id="${escapeHtml(d.id)}" type="button" style="padding:6px 4px;">分享</button>
               ${!isStarter ? `<button class="mem-text-btn danger deck-del-btn" data-deck-id="${escapeHtml(d.id)}" data-deck-title="${escapeHtml(d.title)}" type="button" style="padding:6px 4px;">删除</button>` : ""}
               <button class="btn ${stats.due > 0 ? "btn-primary" : "btn-secondary"} deck-open-btn" data-deck-id="${escapeHtml(d.id)}" data-action="${stats.due > 0 ? "review" : "list"}" type="button" style="padding:8px 14px;min-height:38px;font-size:13px;">${stats.due > 0 ? "复习" : "查看"}</button>
             </div>
@@ -1544,6 +1621,26 @@
             studioState.viewMode = "list";
           }
           renderCardsStudio(false);
+        };
+      });
+      $screen.querySelectorAll(".deck-share-btn").forEach(btn => {
+        btn.onclick = async () => {
+          const deck = getAllStudioDecks().find(d => d.id === btn.dataset.deckId);
+          const tools = window.CARD_STUDIO_TOOLS;
+          if (!deck || !tools?.encodeShareLink) return;
+          const res = await tools.encodeShareLink(deck);
+          if (!res.ok) {
+            alert(res.error);
+            return;
+          }
+          const msg = `我整理了一套记忆卡《${deck.title}》（${deck.cards.length} 张），点开链接即可导入复习：\n${res.url}`;
+          if (navigator.clipboard?.writeText) {
+            navigator.clipboard.writeText(msg)
+              .then(() => { playSound("click"); showToast(`已复制《${deck.title}》分享链接`); })
+              .catch(() => prompt("复制分享链接发给同学：", res.url));
+          } else {
+            prompt("复制分享链接发给同学：", res.url);
+          }
         };
       });
       $screen.querySelectorAll(".deck-del-btn").forEach(btn => {
@@ -1983,6 +2080,69 @@
       animatePanel();
     }
 
+    async function handleIncomingShareHash(hashStr) {
+      const tools = window.CARD_STUDIO_TOOLS;
+      if (!tools?.decodeShareHash) return;
+      const res = await tools.decodeShareHash(hashStr);
+      if (!res) return;
+      const clearShareHash = () => {
+        try { history.replaceState(null, "", "#cards"); } catch {}
+      };
+      if (!res.ok) {
+        clearShareHash();
+        $modalRoot.innerHTML = `
+          <div class="modal-mask" id="modal-mask"><div class="modal-card">
+            <div class="modal-head"><h3 class="modal-title">分享链接无法导入</h3><button class="btn-icon" id="close-modal" type="button">✕ 关闭</button></div>
+            <div class="studio-warn-bar danger">${escapeHtml(res.error)}</div>
+            <button class="btn btn-primary btn-full" id="share-ok-err" type="button">知道了</button>
+          </div></div>`;
+        document.getElementById("close-modal").onclick = () => { $modalRoot.innerHTML = ""; };
+        document.getElementById("share-ok-err").onclick = () => { $modalRoot.innerHTML = ""; };
+        document.getElementById("modal-mask").onclick = e => { if (e.target.id === "modal-mask") $modalRoot.innerHTML = ""; };
+        return;
+      }
+      const deck = res.decks[0];
+      const previewItems = deck.cards.slice(0, 3).map((c, i) => `
+        <div style="font-size:12.5px;padding:7px 9px;background:var(--surface);border:1px solid var(--line);border-radius:9px;margin-top:6px;">
+          <div><strong>${i + 1}. </strong>${escapeHtml(c.front)}</div>
+          <div style="color:var(--muted);margin-top:2px;">${escapeHtml(c.back)}</div>
+        </div>`).join("");
+      const warns = (res.warnings || []).map(w => `<li>${escapeHtml(w)}</li>`).join("");
+
+      $modalRoot.innerHTML = `
+        <div class="modal-mask" id="modal-mask"><div class="modal-card">
+          <div class="modal-head"><h3 class="modal-title">收到分享卡包</h3><button class="btn-icon" id="close-modal" type="button">取消</button></div>
+          <div style="font-size:15.5px;font-weight:800;margin-bottom:4px;">${escapeHtml(deck.title)} <span class="studio-pill due">${deck.cards.length} 张</span></div>
+          <div class="studio-warn-bar danger" style="margin-top:8px;">来自好友分享链接 · 未经医学核验，导入后请对照权威教材与指南复核。</div>
+          ${warns ? `<div class="studio-warn-bar"><ul style="margin:0;padding-left:16px;">${warns}</ul></div>` : ""}
+          <div style="margin-bottom:12px;">${previewItems}${deck.cards.length > 3 ? `<div style="font-size:11.5px;color:var(--muted);margin-top:6px;">…… 另有 ${deck.cards.length - 3} 张</div>` : ""}</div>
+          <div class="action-row">
+            <button class="btn btn-secondary" id="share-cancel" type="button">暂不导入</button>
+            <button class="btn btn-primary" id="share-confirm" type="button">导入并开始复习</button>
+          </div>
+        </div></div>`;
+      const dismiss = () => { clearShareHash(); $modalRoot.innerHTML = ""; };
+      document.getElementById("close-modal").onclick = dismiss;
+      document.getElementById("share-cancel").onclick = dismiss;
+      document.getElementById("modal-mask").onclick = e => { if (e.target.id === "modal-mask") dismiss(); };
+      document.getElementById("share-confirm").onclick = () => {
+        const cur = loadCustomDecks();
+        if (cur.length >= tools.LIMITS.maxCustomDecks) {
+          showToast(`最多保存 ${tools.LIMITS.maxCustomDecks} 个自导入卡包，请先清理旧卡包。`);
+          return;
+        }
+        if (saveCustomDecks([...cur, deck])) {
+          clearShareHash();
+          $modalRoot.innerHTML = "";
+          studioState.tab = "decks";
+          startDeckReview(deck, false);
+          playSound("click");
+          showToast(`已导入《${deck.title}》（${deck.cards.length} 张）`);
+          renderCardsStudio(false);
+        }
+      };
+    }
+
     document.getElementById("back-hub").onclick = () => { playSound("click"); renderHub(); };
     document.getElementById("sound-toggle").onclick = e => {
       state.soundOn = !state.soundOn; saveSoundPref(state.soundOn);
@@ -1999,6 +2159,7 @@
     else if (initHash === "#finale") renderFinale(false);
     else if (initHash === "#cards") renderCardsStudio(false);
     else if (initHash === "#relax") renderRelax(false);
+    else if (initHash.startsWith("#share=") || initHash.startsWith("#sharez=")) { renderCardsStudio(false); handleIncomingShareHash(initHash); }
     else if (initHash.startsWith("#review/")) renderStageReview(Number(initHash.split("/")[1]) || 1, false);
     else renderSplash(false);
     initCloudData();
