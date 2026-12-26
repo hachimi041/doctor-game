@@ -143,33 +143,65 @@
     .er-roast-fever { background: #1d2422; color: #ffd466; padding: 4px 12px; border-radius: 999px; letter-spacing: 0.5px; }
 
     .er-stage {
-      flex: 1; background: var(--paper); border: 1.5px solid #c9d2cc; border-radius: 14px;
+      flex: 1; background: var(--paper); border: 1.5px solid #c9d2cc;
+      border-top: 3px solid var(--kc, var(--er)); border-radius: 14px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       position: relative; padding: 44px 14px 20px; margin-bottom: 12px; min-height: 210px;
       box-shadow: 0 8px 20px rgba(15, 42, 36, 0.08);
       overflow: hidden;
     }
+    .er-stage[data-kind="急诊"] { --kc: #c93b2b; --kc-soft: #fbece8; }
+    .er-stage[data-kind="用药"] { --kc: #0f4c43; --kc-soft: #e5efec; }
+    .er-stage[data-kind="法规"] { --kc: #23538c; --kc-soft: #ebf1f8; }
+    .er-stage[data-kind="沟通"] { --kc: #5b439e; --kc-soft: #eeecf5; }
+    .er-stage[data-kind="红线"] { --kc: #a62317; --kc-soft: #f9e6e4; }
+    .er-stage[data-kind="协作"] { --kc: #246b62; --kc-soft: #e4f1ef; }
+    .er-stage[data-kind="生态"] { --kc: #b86a1f; --kc-soft: #f7efe2; }
     .er-stage-meta {
-      position: absolute; top: 0; left: 0; right: 0; height: 32px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 0 12px; border-bottom: 1px dashed var(--line);
-      background: rgba(241, 239, 232, 0.55);
+      position: absolute; top: 0; left: 0; right: 0; height: 34px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 0 10px; border-bottom: 1px dashed var(--line);
+      background: rgba(241, 239, 232, 0.65);
       font-size: 10.5px; font-weight: 700; color: var(--muted);
-      font-variant-numeric: tabular-nums; letter-spacing: 0.4px;
+      font-variant-numeric: tabular-nums; letter-spacing: 0.2px;
     }
-    .er-ecg { width: 104px; height: 16px; color: var(--er); opacity: 0.65; flex-shrink: 0; }
+    .er-wave-pill {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 2px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 800;
+      background: var(--er); color: #fff; white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .er-ecg { width: 92px; height: 18px; color: var(--kc, var(--er)); opacity: 0.8; flex-shrink: 0; }
     .er-stage.fever .er-ecg { color: #b87314; }
-    .er-stage.fever .er-stage-meta { border-bottom-color: #e4c678; background: rgba(255, 240, 194, 0.6); color: #7a4e00; }
-    .er-stage.fever { border-color: #d99518; background: linear-gradient(160deg, #fffdf4 0%, #fff0c2 100%); box-shadow: 0 0 0 3px rgba(217,149,24,0.25), 0 10px 26px rgba(217,149,24,0.2); }
-    .er-card-kind {
-      font-size: 11px; font-weight: 800; letter-spacing: 1px; color: var(--er);
-      background: var(--er-soft); padding: 2px 10px; border-radius: 4px; margin-bottom: 10px;
+    .er-stage.fever .er-stage-meta { border-bottom-color: #e4c678; background: rgba(255, 240, 194, 0.65); color: #7a4e00; }
+    .er-stage.fever { border-color: #d99518; border-top-color: #d99518; background: linear-gradient(160deg, #fffdf4 0%, #fff0c2 100%); box-shadow: 0 0 0 3px rgba(217,149,24,0.25), 0 10px 26px rgba(217,149,24,0.2); }
+    .er-event-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #1d2422; color: #ffd466; border-radius: 6px;
+      padding: 3px 9px; font-size: 11px; font-weight: 800; margin-bottom: 10px;
+      letter-spacing: 0.2px; font-variant-numeric: tabular-nums;
     }
-    .er-card-tag { font-size: 40px; font-weight: 900; letter-spacing: -0.5px; text-align: center; line-height: 1.15; color: var(--ink); }
+    .er-event-badge span { color: #e8ecef; font-weight: 600; font-size: 10.5px; }
+    .er-wave-banner {
+      position: absolute; top: 154px; left: 50%; transform: translateX(-50%) translateY(-10px);
+      opacity: 0; pointer-events: none; z-index: 80;
+      background: var(--er); color: #fff; padding: 6px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 800; white-space: nowrap;
+      box-shadow: 0 5px 14px rgba(0,0,0,0.18);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+      font-variant-numeric: tabular-nums;
+    }
+    .er-wave-banner.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .er-card-kind {
+      font-size: 11px; font-weight: 800; letter-spacing: 1px; color: var(--kc, var(--er));
+      background: var(--kc-soft, var(--er-soft)); border: 1px solid rgba(0,0,0,0.06);
+      padding: 2px 10px; border-radius: 4px; margin-bottom: 10px;
+    }
+    .er-card-tag { font-size: 38px; font-weight: 900; letter-spacing: -0.5px; text-align: center; line-height: 1.15; color: var(--ink); }
     .er-card-sub { font-size: 15px; font-weight: 700; color: var(--muted); margin-top: 8px; font-variant-numeric: tabular-nums; }
     .er-combo-badge {
       position: absolute; top: 42px; right: 12px;
-      font-size: 16px; font-weight: 900; color: var(--er); font-variant-numeric: tabular-nums;
+      font-size: 16px; font-weight: 900; color: var(--kc, var(--er)); font-variant-numeric: tabular-nums;
       transform-origin: center;
     }
     .er-combo-badge.pop { animation: comboPop 0.28s ease; }
@@ -204,7 +236,8 @@
     .er-action-btn {
       border: 2px solid #c3cdc7; background: #fff; color: var(--ink);
       border-radius: 14px; min-height: 76px; padding: 10px 8px;
-      font-size: 19px; font-weight: 900; cursor: pointer;
+      font-size: 17.5px; font-weight: 900; cursor: pointer;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       box-shadow: 0 4px 0 #cfd7d2;
       transition: transform 0.06s ease, box-shadow 0.06s ease, background 0.1s ease;
     }
@@ -229,34 +262,59 @@
     .er-modal p { margin: 0 0 12px; font-size: 13px; color: var(--muted); text-align: center; line-height: 1.5; }
     .er-buff-list { display: flex; flex-direction: column; gap: 9px; }
     .er-buff-btn {
-      border: 1.5px solid #c9d2cc; background: #fff; border-radius: 12px; padding: 13px 14px;
-      text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+      border: 1.5px solid #c9d2cc; background: #fff; border-radius: 12px; padding: 12px 13px;
+      text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
     .er-buff-btn:hover { border-color: var(--er); background: var(--er-soft); }
-    .er-buff-name { font-size: 16px; font-weight: 900; color: var(--ink); }
-    .er-buff-eff { font-size: 12.5px; font-weight: 700; color: var(--er); }
+    .er-buff-left { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .er-buff-name { font-size: 15.5px; font-weight: 900; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+    .er-arch-pill {
+      font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 4px; white-space: nowrap;
+      background: var(--er-soft); color: var(--er);
+    }
+    .er-arch-pill.rage { background: var(--red-soft); color: var(--red); }
+    .er-arch-pill.safe { background: #ebf1f8; color: #23538c; }
+    .er-arch-pill.score { background: #f7efe2; color: #9a5612; }
+    .er-buff-eff { font-size: 12px; font-weight: 700; color: var(--er); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .er-rule-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 10px; }
+    .er-rule-cell {
+      background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 8px 9px;
+      font-variant-numeric: tabular-nums;
+    }
+    .er-rule-k { font-size: 10.5px; font-weight: 700; color: var(--muted); }
+    .er-rule-v { font-size: 13px; font-weight: 900; color: var(--ink); margin-top: 2px; line-height: 1.3; }
+    .er-rule-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px;
+      font-variant-numeric: tabular-nums; text-align: center;
+    }
+    .er-rule-chip { border-radius: 8px; padding: 7px 4px; font-size: 11px; font-weight: 800; line-height: 1.35; }
+    .er-rule-chip.good { background: var(--er-soft); color: var(--er); border: 1px solid #bfd7d1; }
+    .er-rule-chip.ok { background: #f7efe2; color: #9a5612; border: 1px solid #e6cfa9; }
+    .er-rule-chip.bad { background: var(--red-soft); color: var(--red); border: 1px solid #ecc2bc; }
 
     .er-toast {
-      position: fixed; bottom: 52px; left: 50%; transform: translateX(-50%) translateY(20px);
-      opacity: 0; background: #172321; color: #ffe08a; padding: 8px 16px; border-radius: 999px;
-      font-size: 13px; font-weight: 700; z-index: 200; pointer-events: none;
-      transition: transform 0.22s ease, opacity 0.22s ease; white-space: nowrap;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+      position: absolute; bottom: 196px; left: 50%; transform: translateX(-50%) translateY(10px);
+      opacity: 0; background: #172321; color: #ffe08a; padding: 7px 15px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 700; z-index: 90; pointer-events: none;
+      transition: transform 0.2s ease, opacity 0.2s ease; white-space: nowrap;
+      box-shadow: 0 5px 14px rgba(0,0,0,0.2);
     }
     .er-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
     @media (max-width: 390px) {
-      .er-card-tag { font-size: 34px; }
-      .er-action-btn { min-height: 70px; font-size: 17.5px; }
+      .er-card-tag { font-size: 32px; }
+      .er-action-btn { min-height: 70px; font-size: 16.5px; padding: 10px 5px; }
     }
   </style>
 </head>
 <body>
-  <div class="er-toast" id="er-toast"></div>
   <main class="er-app" id="app">
+    <div class="er-wave-banner" id="er-wave-banner"></div>
+    <div class="er-toast" id="er-toast"></div>
     <div class="er-top">
       <a class="er-chip-btn" href="index.html#menu">‹ 主站</a>
       <div class="er-top-group">
+        <button class="er-chip-btn" id="btn-rules" type="button" aria-label="规则说明" title="规则说明">?</button>
         <button class="er-chip-btn" id="btn-supply" type="button">补给 1:00</button>
         <button class="er-chip-btn vip" id="btn-fake-vip" type="button">首充6元</button>
         <button class="er-chip-btn" id="btn-mute" type="button">音</button>
@@ -267,7 +325,7 @@
   </main>
   <div id="modal"></div>
 
-  <script src="crazy-er-data.js?v=1.0.0"></script>
+  <script src="crazy-er-data.js?v=1.1.0"></script>
   <script>
     (function () {
       const DATA = window.CRAZY_ER_DATA;
@@ -351,6 +409,57 @@
       const $supply = document.getElementById("btn-supply");
       const $vip = document.getElementById("btn-fake-vip");
       const $mute = document.getElementById("btn-mute");
+      const $rules = document.getElementById("btn-rules");
+      let waveTimer = null;
+      function showWaveBanner(text, color) {
+        const el = document.getElementById("er-wave-banner");
+        if (!el) return;
+        el.textContent = text;
+        el.style.background = color || "#0f4c43";
+        el.classList.add("show");
+        clearTimeout(waveTimer);
+        waveTimer = setTimeout(() => el.classList.remove("show"), 1650);
+      }
+      function getCurrentWave(timeLeft, totalSec) {
+        const ratio = totalSec > 0 ? timeLeft / totalSec : 0;
+        if (ratio > 0.66) return DATA.WAVES[0];
+        if (ratio > 0.33) return DATA.WAVES[1];
+        return DATA.WAVES[2];
+      }
+      function getEcgPath(kind) {
+        if (kind === "急诊" || kind === "红线") return "0,10 18,10 23,10 26,3 31,16 36,1 41,17 46,10 56,10 61,5 66,10 92,10";
+        if (kind === "生态") return "0,10 16,10 22,6 28,12 34,4 40,14 48,10 62,10 68,7 74,10 92,10";
+        return "0,10 20,10 26,10 30,6 35,14 40,2 45,16 50,10 64,10 70,6 76,10 92,10";
+      }
+      function showRulesModal() {
+        const wasPlaying = Boolean(run && !run.paused);
+        if (wasPlaying) run.paused = true;
+        $modal.innerHTML = `
+          <div class="er-mask" id="m-mask"><div class="er-modal">
+            <h3>急诊值班速查规则</h3>
+            <p style="margin-bottom:10px;">40 张卡池 · 无需长教程，看懂这 6 个数就行</p>
+            <div class="er-rule-grid">
+              <div class="er-rule-cell"><div class="er-rule-k">理智值</div><div class="er-rule-v">初始 100 · 归零下班</div></div>
+              <div class="er-rule-cell"><div class="er-rule-k">单卡限时</div><div class="er-rule-v">7.2 / 6.0 / 4.8s</div></div>
+              <div class="er-rule-cell"><div class="er-rule-k">班次倍率</div><div class="er-rule-v">×1.0 / ×1.2 / ×1.5</div></div>
+              <div class="er-rule-cell"><div class="er-rule-k">主任附体</div><div class="er-rule-v">5 连击触发 ×2（5s）</div></div>
+              <div class="er-rule-cell"><div class="er-rule-k">肉鸽强化</div><div class="er-rule-v">每救 3 人 · 3 选 1</div></div>
+              <div class="er-rule-cell"><div class="er-rule-k">突发词缀</div><div class="er-rule-v">每 4–5 卡随机触发</div></div>
+            </div>
+            <div class="er-rule-strip">
+              <div class="er-rule-chip good">最优解<br>+60分 / +4理智</div>
+              <div class="er-rule-chip ok">稳妥解<br>+15分 / 续接诊</div>
+              <div class="er-rule-chip bad">踩雷 / 超时<br>-25理智 -4s</div>
+            </div>
+            <button class="er-btn-primary" id="m-ok" type="button" style="margin:0;padding:12px;font-size:15px;">懂了，开干</button>
+          </div></div>`;
+        const close = () => {
+          $modal.innerHTML = "";
+          if (wasPlaying && run) run.paused = false;
+        };
+        document.getElementById("m-ok").onclick = close;
+        document.getElementById("m-mask").onclick = e => { if (e.target.id === "m-mask") close(); };
+      }
 
       let modeSec = 180;
       let run = null;
@@ -452,7 +561,7 @@
         $view.innerHTML = `
           <section class="er-panel">
             <h1 class="er-title">疯狂急诊室</h1>
-            <p class="er-sub">零长文 · 单手狂点 · 连击升调 · 肉鸽 3 选 1</p>
+            <p class="er-sub">4-7s 速判 · 5连狂暴×2 · 3杀肉鸽强化</p>
             <div class="er-kpi-row">
               <div class="er-kpi"><div class="er-kpi-val">Lv.${curLv}</div><div class="er-kpi-lbl">科室声望</div></div>
               <div class="er-kpi"><div class="er-kpi-val">${save.bestScore}</div><div class="er-kpi-lbl">最高分</div></div>
@@ -486,12 +595,22 @@
         run.lastCardId = card.id;
         run.card = card;
         run.shuffledOpts = [...card.opts].sort(() => Math.random() - 0.5);
+        run.cardsUntilEvent--;
+        if (run.cardsUntilEvent <= 0) {
+          run.event = pick(DATA.EVENTS);
+          run.cardsUntilEvent = 4 + Math.floor(Math.random() * 2);
+        } else {
+          run.event = null;
+        }
         run.cardTimeLeft = run.cardDuration();
       }
 
       function startGame() {
+        const firstWave = DATA.WAVES[0];
         run = {
+          totalSec: modeSec,
           timeLeft: modeSec,
+          waveId: firstWave.id,
           hp: 100,
           maxHp: 100,
           score: 0,
@@ -505,19 +624,31 @@
           locked: false,
           lastCardId: null,
           card: null,
+          event: null,
+          cardsUntilEvent: 4 + Math.floor(Math.random() * 2),
           shuffledOpts: [],
           critMult: 1,
+          comboBonusMult: 1,
+          lawBonus: 0,
           repMult: 1,
           timeBonus: 1,
+          timePenalty: 0,
+          badDamageReduce: 0,
+          badTimeExtra: 0,
           feverBonusSec: 0,
           shield: 0,
           roastText: "",
           roastKind: "",
-          cardDuration() { return Math.max(4.5, 7.5 * this.timeBonus - Math.floor(this.saved / 6) * 0.4); },
-          cardTimeLeft: 7.5
+          cardDuration() {
+            const w = getCurrentWave(this.timeLeft, this.totalSec);
+            const evDelta = this.event?.timeDelta || 0;
+            return Math.max(3.6, Math.min(8.8, w.baseSec * this.timeBonus + evDelta - this.timePenalty));
+          },
+          cardTimeLeft: firstWave.baseSec
         };
         nextCard();
         renderPlay(true);
+        showWaveBanner(firstWave.banner, firstWave.color);
         clearInterval(tickId);
         let last = performance.now();
         let lastSavedSec = Math.floor(save.playSec);
@@ -533,6 +664,17 @@
           if (run.feverLeft > 0) {
             run.feverLeft = Math.max(0, run.feverLeft - dt);
             document.body.classList.toggle("fever", run.feverLeft > 0);
+          }
+
+          const curWave = getCurrentWave(run.timeLeft, run.totalSec);
+          if (curWave.id !== run.waveId) {
+            run.waveId = curWave.id;
+            showWaveBanner(curWave.banner, curWave.color);
+            const wp = document.getElementById("h-wave");
+            if (wp) {
+              wp.textContent = `${curWave.name} ×${curWave.scoreMult.toFixed(1)}`;
+              wp.style.background = curWave.color;
+            }
           }
 
           updatePlayHud();
@@ -555,6 +697,10 @@
       function renderPlay(animateIn = false) {
         if (!run) return;
         const c = run.card;
+        const w = getCurrentWave(run.timeLeft, run.totalSec);
+        const evHtml = run.event
+          ? `<div class="er-event-badge">${esc(run.event.badge)} <span>${esc(run.event.hint)}</span></div>`
+          : "";
         const btnsHtml = run.shuffledOpts.map((o, i) =>
           `<button class="er-action-btn" data-oi="${i}" type="button">${esc(o.label)}</button>`
         ).join("");
@@ -581,16 +727,17 @@
             </div>
           </div>
           <div class="er-roast-slot" id="roast-slot">${roastHtml}</div>
-          <div class="er-stage ${run.feverLeft > 0 ? "fever" : ""} ${animateIn ? "er-patient-in" : ""}" id="er-stage">
+          <div class="er-stage ${run.feverLeft > 0 ? "fever" : ""} ${animateIn ? "er-patient-in" : ""}" id="er-stage" data-kind="${esc(c.kind)}">
             <div class="er-stage-meta">
-              <span>病历 NO.${String(run.saved + 1).padStart(3, "0")}</span>
-              <svg class="er-ecg" viewBox="0 0 120 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="0,10 26,10 32,10 36,6 41,14 46,2 51,16 56,10 70,10 76,6 82,10 120,10"/>
+              <span class="er-wave-pill" id="h-wave" style="background:${w.color};">${esc(w.name)} ×${w.scoreMult.toFixed(1)}</span>
+              <svg class="er-ecg" viewBox="0 0 92 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="${getEcgPath(c.kind)}"/>
               </svg>
-              <span>${run.feverLeft > 0 ? "主任附体" : "急诊分诊"}</span>
+              <span>NO.${String(run.saved + 1).padStart(3, "0")}</span>
             </div>
             ${run.shield > 0 ? `<div class="er-shield-badge">免死×${run.shield}</div>` : ""}
             <div class="er-combo-badge" id="h-combo">${run.combo > 1 ? `×${run.combo}` : ""}</div>
+            ${evHtml}
             <div class="er-card-kind">${esc(c.kind)}</div>
             <div class="er-card-tag">${esc(c.tag)}</div>
             <div class="er-card-sub">${esc(c.sub)}</div>
@@ -674,6 +821,9 @@
         const opt = run.shuffledOpts[idx];
         if (!opt) return;
         run.locked = true;
+        const wave = getCurrentWave(run.timeLeft, run.totalSec);
+        const ev = run.event;
+        const feverMul = run.feverLeft > 0 ? 2 : 1;
 
         if (opt.tier === "best") {
           btnEl.classList.add("hit-good");
@@ -681,11 +831,16 @@
           run.saved++;
           run.bestHits++;
           if (run.combo > run.maxCombo) run.maxCombo = run.combo;
-          const feverMul = run.feverLeft > 0 ? 2 : 1;
-          const gain = Math.round(60 * run.critMult * feverMul + Math.min(40, (run.combo - 1) * 5));
+          const isLawKind = ["法规", "红线", "沟通"].includes(run.card?.kind);
+          const lawMul = isLawKind ? (1 + run.lawBonus) : 1;
+          const evMul = 1 + (ev?.bestBonus || 0);
+          const comboAdd = Math.min(40, (run.combo - 1) * 5) * run.comboBonusMult;
+          const gain = Math.round(((60 + comboAdd) * run.critMult * lawMul * evMul * wave.scoreMult * feverMul) + (ev?.bestFlat || 0));
+          const heal = 4 + (ev?.bestHeal || 0);
           run.score += gain;
-          run.hp = Math.min(run.maxHp, run.hp + 4);
-          run.roastText = "";
+          run.hp = Math.min(run.maxHp, run.hp + heal);
+          run.roastText = ev?.bestHeal ? `咖啡回血 +${heal}` : "";
+          run.roastKind = ev?.bestHeal ? "ok" : "";
           spawnFloat(`+${gain}`, "good");
           spawnParticles(run.feverLeft > 0 ? "#e6a418" : "#0f4c43");
           playSfx("best", run.combo);
@@ -705,7 +860,7 @@
         } else if (opt.tier === "ok") {
           btnEl.classList.add("hit-ok");
           run.saved++;
-          const gain = Math.round(15 * (run.feverLeft > 0 ? 2 : 1));
+          const gain = Math.round(15 * wave.scoreMult * feverMul);
           run.score += gain;
           run.roastText = opt.note || "不够快！";
           run.roastKind = "ok";
@@ -725,11 +880,13 @@
           } else {
             run.combo = 0;
             run.mistakes++;
-            run.hp = Math.max(0, run.hp - 25);
-            run.timeLeft = Math.max(0, run.timeLeft - 4);
+            const hpLoss = Math.max(8, 25 + (ev?.badExtraHp || 0) - run.badDamageReduce);
+            const tLoss = 4 + run.badTimeExtra;
+            run.hp = Math.max(0, run.hp - hpLoss);
+            run.timeLeft = Math.max(0, run.timeLeft - tLoss);
             run.roastText = opt.roast || "踩雷了！";
             run.roastKind = "bad";
-            spawnFloat("-25", "bad");
+            spawnFloat(`-${hpLoss}`, "bad");
             playSfx("bad");
             document.body.classList.remove("flash-red"); void document.body.offsetWidth; document.body.classList.add("flash-red");
             $app.classList.remove("shake"); void $app.offsetWidth; $app.classList.add("shake");
@@ -752,17 +909,20 @@
 
       function showBuffModal() {
         run.paused = true;
+        const archCls = a => a === "狂暴抢救" ? "rage" : a === "端水免责" ? "safe" : "score";
         const choices = [...DATA.BUFFS].sort(() => Math.random() - 0.5).slice(0, 3);
         const listHtml = choices.map(b =>
           `<button class="er-buff-btn" data-bid="${esc(b.id)}" type="button">
-            <span class="er-buff-name">${esc(b.name)}</span>
+            <span class="er-buff-left">
+              <span class="er-buff-name">${esc(b.name)} <span class="er-arch-pill ${archCls(b.archetype)}">${esc(b.archetype || "增益")}</span></span>
+            </span>
             <span class="er-buff-eff">${esc(b.effect)}</span>
           </button>`
         ).join("");
         $modal.innerHTML = `
           <div class="er-mask"><div class="er-modal">
-            <h3>连救 ${run.saved} 位 · 选 1 项增益</h3>
-            <p>白嫖强化，立刻生效</p>
+            <h3>连救 ${run.saved} 位 · 流派 3 选 1</h3>
+            <p>搭配流派联动，立刻生效</p>
             <div class="er-buff-list">${listHtml}</div>
           </div></div>`;
         $modal.querySelectorAll(".er-buff-btn").forEach(btn => {
@@ -774,6 +934,9 @@
             else if (bid === "x2flag") run.repMult *= 1.5;
             else if (bid === "shield") run.shield += 1;
             else if (bid === "fever") run.feverBonusSec += 3;
+            else if (bid === "epi_pump") { run.comboBonusMult += 0.4; run.timePenalty += 0.6; }
+            else if (bid === "recorder") { run.badDamageReduce += 6; run.lawBonus += 0.3; }
+            else if (bid === "green_lane") { run.critMult += 0.25; run.badTimeExtra += 2; }
             playSfx("win");
             toast(`已装备：${choices.find(x => x.id === bid)?.name || ""}`);
             $modal.innerHTML = "";
@@ -853,6 +1016,7 @@
         document.getElementById("btn-home").onclick = () => renderHome();
       }
 
+      $rules.onclick = showRulesModal;
       $supply.onclick = showSupplyModal;
       $vip.onclick = showFakeVipModal;
       $mute.onclick = () => {
