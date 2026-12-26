@@ -518,6 +518,16 @@
     // 更新公告记录（每次发版只需在数组最前面加一条）
     const SITE_CHANGELOG = [
       {
+        version: "V2.3.0",
+        date: "2026-12-27",
+        title: "疯狂急诊室切至像素微剧场 + 小卖部版",
+        items: [
+          "首页与大厅主入口切换为全新像素微剧场版（30 卡、3 波排队、拍桌抖屏、8-bit 音效）",
+          "新增波间「科室小卖部」与 2 格主动道具槽，大厅卡片同步读取像素版最高分、连击与通关数",
+          "旧版 46 卡页面已下线，历史链接自动跳转至像素新版"
+        ]
+      },
+      {
         version: "V2.2.0",
         date: "2026-12-27",
         title: "疯狂急诊室扶正 C 位 + 洗牌袋防重复与翻车回放",
@@ -688,7 +698,7 @@
           <p class="splash-sub">医院生态轻度搞笑生存游戏</p>
           <div class="splash-stat-inline loading" id="splash-hook">值班数据同步中…</div>
           ${pkHtml}
-          <a class="btn btn-primary btn-full" id="enter-crazy-er" href="crazy-er.html" style="font-size:16px;padding:14px;text-decoration:none;">
+          <a class="btn btn-primary btn-full" id="enter-crazy-er" href="crazy-er-pixel.html" style="font-size:16px;padding:14px;text-decoration:none;">
             立刻开诊 · 疯狂急诊室
           </a>
           <button class="splash-sec-link" id="enter-menu" type="button">
@@ -853,11 +863,12 @@
       const srs = window.SRS_ENGINE;
       const totalDue = srs ? getAllStudioDecks().reduce((n, d) => n + srs.getDeckStats(d).due, 0) : 0;
       const ri = getRankInfo(state.profile.xp);
-      let erBest = 0, erFlags = 0;
+      let erBest = 0, erCombo = 0, erClears = 0;
       try {
-        const erRaw = JSON.parse(localStorage.getItem("crazy_er_save_v1") || "{}");
+        const erRaw = JSON.parse(localStorage.getItem("crazy_er_pixel_save_v1") || "{}");
         erBest = Number(erRaw.bestScore) || 0;
-        erFlags = erRaw.banners && typeof erRaw.banners === "object" ? Object.keys(erRaw.banners).filter(k => erRaw.banners[k]).length : 0;
+        erCombo = Number(erRaw.bestCombo) || 0;
+        erClears = Number(erRaw.clears) || 0;
       } catch {}
 
       $screen.innerHTML = `
@@ -869,15 +880,15 @@
           <button class="btn-icon" id="menu-back-splash" type="button">首页</button>
         </div>
 
-        <a class="er-hero-card" id="menu-go-crazy-er" href="crazy-er.html">
+        <a class="er-hero-card" id="menu-go-crazy-er" href="crazy-er-pixel.html">
           <div class="er-hero-card-top">
-            <span class="er-hero-title">${ICONS.bolt}<span>疯狂急诊室</span><span class="er-entry-tag">主推</span></span>
-            <span style="font-size:11.5px;font-weight:700;color:var(--muted);">46 卡 · 3 分钟</span>
+            <span class="er-hero-title">${ICONS.bolt}<span>疯狂急诊室</span><span class="er-entry-tag">像素版</span></span>
+            <span style="font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;">30 卡 · 小卖部</span>
           </div>
           <div class="er-hero-stats">
             <span>最高分 <strong>${escapeHtml(String(erBest))}</strong></span>
-            <span>锦旗 <strong>${escapeHtml(String(erFlags))}/12</strong></span>
-            <span>洗牌袋防重复</span>
+            <span>连击 <strong>×${escapeHtml(String(erCombo))}</strong></span>
+            <span>通关 <strong>${escapeHtml(String(erClears))}</strong></span>
           </div>
           <div class="er-hero-cta">立刻开诊 ›</div>
         </a>

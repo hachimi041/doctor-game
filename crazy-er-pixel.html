@@ -422,7 +422,6 @@
     <div class="px-top">
       <div class="px-top-left">
         <a class="px-chip" href="index.html#menu">‹ 主站</a>
-        <a class="px-chip" href="crazy-er.html">‹ 旧版</a>
       </div>
       <div class="px-top-right">
         <span class="px-chip coin" id="top-coin">¥0</span>
@@ -1165,10 +1164,7 @@
               <div class="px-sum-box"><div class="px-sum-v">${snap.waveStats.join("/")}</div><div class="px-sum-k">3波稳接</div></div>
             </div>
             <button class="px-btn" id="btn-again" type="button" style="margin-bottom:7px;">再来一局</button>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
-              <a class="px-btn sec" href="crazy-er.html" style="text-decoration:none;text-align:center;">‹ 回旧版</a>
-              <a class="px-btn sec" href="index.html#menu" style="text-decoration:none;text-align:center;">‹ 主站</a>
-            </div>
+            <a class="px-btn sec" href="index.html#menu" style="display:block;text-decoration:none;text-align:center;">‹ 返回大厅</a>
             ${replayHtml}
           </section>`;
         document.getElementById("btn-again").onclick = () => { sfx("tap"); startRun(); };
