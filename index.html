@@ -7,7 +7,7 @@
   <link rel="preload" as="image" href="hakimi-yay.jpg" />
   <link rel="preload" as="image" href="hakimi-panic.jpg" />
   <link rel="preload" as="image" href="hakimi-phew.jpg" />
-  <link rel="stylesheet" href="style.css?v=1.2.0" />
+  <link rel="stylesheet" href="style.css?v=1.2.1" />
 </head>
 <body>
   <div class="toast" id="toast"></div>
@@ -40,7 +40,7 @@
   <script src="game-data.js?v=7.3"></script>
   <script src="starter-decks.js?v=1.1.0"></script>
   <script src="prompts.js?v=1.2.1"></script>
-  <script src="srs.js?v=1.1.1"></script>
+  <script src="srs.js?v=1.2.1"></script>
   <script src="relax.js?v=1.2.0"></script>
   <script>
     /* ========= 0. PRELOAD & PIN DECODED STICKERS (Zero flash, never GC'd!) ========= */
@@ -465,6 +465,16 @@
     // 更新公告记录（每次发版只需在数组最前面加一条）
     const SITE_CHANGELOG = [
       {
+        version: "V1.2.1",
+        date: "2026-12-26",
+        title: "发车前收口：三档记忆复习与反馈投票钩子",
+        items: [
+          "记忆卡升级为「忘记 / 模糊 / 记得」三档，按钮显示预计下次复习时间",
+          "修复话术口袋本重复「依据」前缀、复习待办 0 禁用态与 390px 孤字断行",
+          "补充下一期需求投票提示与关卡投稿「贡献者」荣誉署名说明"
+        ]
+      },
+      {
         version: "V1.2.0",
         date: "2026-12-26",
         title: "今日值班一题、嘴替话术本与手帐风升级",
@@ -536,7 +546,7 @@
         ]
       },
       {
-        version: "v7.3",
+        version: "V7.3",
         date: "2026-12-25",
         title: "主线关卡与云端互动稳定上线",
         items: [
@@ -698,7 +708,7 @@
         <div class="hub-header">
           <div>
             <h2 class="hub-title">功能菜单</h2>
-            <p class="hub-sub">游客模式 · 进度仅存本机${liveVisitCount ? ` · 已接诊 ${liveVisitCount} 次` : ""}</p>
+            <p class="hub-sub">游客模式 · 进度仅存本机${liveVisitCount ? ` · <span style="white-space:nowrap;">已接诊 ${liveVisitCount} 次</span>` : ""}</p>
           </div>
           <div style="display:flex;gap:6px;align-items:center;">
             <button class="btn-icon" id="menu-open-profile" type="button">档案</button>
@@ -716,7 +726,7 @@
                 <span class="menu-title">医患沟通小游戏</span>
                 ${gameBadge}
               </div>
-              <div class="menu-desc">《当医生的一天，你能忍住不发疯吗？》 · ${QUESTIONS.length} 道临床陷阱</div>
+              <div class="menu-desc">《当医生的一天，你能忍住不发疯吗？》<br>共 ${QUESTIONS.length} 道临床两难陷阱</div>
             </div>
             <span class="menu-arrow">›</span>
           </button>
@@ -751,7 +761,8 @@
           <button class="menu-sub-btn" id="menu-go-feedback" type="button">反馈与投稿</button>
           <button class="menu-sub-btn" id="menu-go-relax" type="button">歇 2 分钟</button>
         </div>
-        <div class="menu-relax-note">学累了点「歇 2 分钟」：电子木鱼 · 捏泡泡纸 · 奶蛙（当前职称：${escapeHtml(ri.cur.name)}）</div>`;
+        <div class="menu-relax-note">学累了点「歇 2 分钟」：电子木鱼 · 捏泡泡纸 · 奶蛙（当前职称：${escapeHtml(ri.cur.name)}）</div>
+        <div class="poll-hint">下一期最想加什么？① 更多科室两难 ② 嘴替话术 ③ 文献高频熟词僻义词表 — 欢迎点「反馈与投稿」留言投票。</div>`;
       animatePanel();
 
       const dailyQ = getDailyQuestion();
@@ -809,6 +820,7 @@
 
       const cardsHtml = list.map(q => {
         const scriptText = (q.card?.script || "").replace(/^[“"]|[”"]$/g, "");
+        const lawClean = (q.card?.law || "医学伦理学与临床规范").replace(/^依据[:：]?\s*/, "");
         return `
           <div class="script-card">
             <div class="script-head">
@@ -820,7 +832,7 @@
             </div>
             <div class="script-quote">${escapeHtml(scriptText)}</div>
             <div class="script-foot">
-              <span>依据：${escapeHtml(q.card?.law || "医学伦理学与临床规范")}</span>
+              <span>依据：${escapeHtml(lawClean)}</span>
             </div>
           </div>`;
       }).join("");
@@ -1413,6 +1425,7 @@
             <div class="contact-card"><strong>📧 邮箱</strong><span class="contact-val">${escapeHtml(ct.email || "xiangcaohachimi@foxmail.com")}</span></div>
           </div>
           <p style="font-size:12px;line-height:1.55;margin:0 0 8px;color:var(--muted);">${escapeHtml(ct.notice || "")}</p>
+          <div class="poll-hint" style="margin:0 0 10px;">下一期最想加什么？① 更多科室两难 ② 嘴替话术 ③ 文献高频熟词僻义词表（直接选标签留言投票）。被采纳的关卡投稿将署名贡献者 ID 并预留「贡献者」徽章。</div>
           <button class="btn btn-secondary btn-full" id="copy-contact" type="button" style="padding:8px;min-height:38px;font-size:13px;margin-bottom:12px;">📋 复制联系方式 / 侵权投诉</button>
 
           <div class="comments-box" style="margin-bottom:0;">
@@ -1533,16 +1546,22 @@
     }
 
     /* ========= 9. CHATROOM ========= */
+    // 已采纳关卡投稿的贡献者名单（后续收录新关卡时将投稿者昵称加入即可自动点亮徽章）
+    const CONTRIBUTOR_NAMES = new Set([]);
+
     function renderChatBubbles(list, clsPrefix) {
       const myVotes = loadMyVotes();
       if (!list.length) return `<div style="text-align:center;color:var(--muted);font-size:13px;padding:18px 0;">还没有新留言，快来抢沙发～</div>`;
       return list.map(item => {
         const mv = myVotes[item.id] || null;
+        const rawName = String(item.name || "医").trim();
+        const isContributor = Boolean(item.is_contributor || CONTRIBUTOR_NAMES.has(rawName));
+        const contribBadge = isContributor ? `<span class="contributor-badge">贡献者</span>` : "";
         return `
           <div class="chat-row">
-            <div class="chat-ava" style="background:${avaColor(item.name)};">${escapeHtml((item.name || "医").trim().slice(0,1))}</div>
+            <div class="chat-ava" style="background:${avaColor(item.name)};">${escapeHtml(rawName.slice(0,1))}</div>
             <div class="chat-body">
-              <div class="chat-head"><span class="comment-name">${escapeHtml(item.name)}</span><span class="comment-tag">${escapeHtml(item.tag)}</span><span style="color:var(--muted);">${fmtTime(item.created_at)}</span></div>
+              <div class="chat-head"><span class="comment-name">${escapeHtml(item.name)}</span>${contribBadge}<span class="comment-tag">${escapeHtml(item.tag)}</span><span style="color:var(--muted);">${fmtTime(item.created_at)}</span></div>
               <div class="chat-bubble">${escapeHtml(item.text)}</div>
               <div class="chat-actions">
                 <button class="vote-btn ${clsPrefix}-vote ${mv === "up" ? "liked" : ""}" data-action="up" data-id="${escapeHtml(item.id)}" type="button">👍 ${item.likes || 0}</button>
@@ -1578,7 +1597,7 @@
         <div class="hub-header">
           <div>
             <h2 class="hub-title">💬 诊室吐槽聊天室</h2>
-            <p class="hub-sub">${escapeHtml(scope)} · 全网实时互通</p>
+            <p class="hub-sub">${escapeHtml(scope)} · 全网实时互通 · 被采纳投稿将署名并点亮「贡献者」徽章</p>
           </div>
           <div style="display:flex;gap:6px;align-items:center;">
             <span class="live-pill"><span class="live-dot"></span>在线</span>
@@ -1650,6 +1669,7 @@
       queue: [],
       sessionTotal: 0,
       sessionKnown: 0,
+      sessionFuzzy: 0,
       sessionForgot: 0,
       flipped: false,
       pendingImport: null,
@@ -1698,6 +1718,7 @@
       studioState.activeDeckId = deck.id;
       studioState.flipped = false;
       studioState.sessionKnown = 0;
+      studioState.sessionFuzzy = 0;
       studioState.sessionForgot = 0;
       const cards = Array.isArray(deck.cards) ? deck.cards : [];
       if (forceAll || !srs) {
@@ -1970,7 +1991,7 @@
             <div class="mem-done-box">
               <div style="font-size:18px;font-weight:800;margin-bottom:6px;">本轮复习完成</div>
               <div style="font-size:13px;color:var(--muted);line-height:1.6;">
-                记住 ${studioState.sessionKnown} 次 · 需重看 ${studioState.sessionForgot} 次<br>
+                记得 ${studioState.sessionKnown} 次 · 模糊 ${studioState.sessionFuzzy} 次 · 忘记 ${studioState.sessionForgot} 次<br>
                 当前已掌握 ${stats.mastered} / ${stats.total} 张
               </div>
             </div>
@@ -1994,6 +2015,10 @@
             ? `<details class="studio-card-detail"><summary>查看易错点与要点清单 ▾</summary>${renderStudioCardDetailHtml({ ...card, ref: "" })}</details>`
             : "";
 
+          const iv = srs && srs.previewIntervals
+            ? srs.previewIntervals(card.id, srsCache)
+            : { forgot: 0, fuzzy: 1, known: 1 };
+
           contentHtml = `
             <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);">
               <span>剩余 ${studioState.queue.length} 张</span>
@@ -2012,8 +2037,9 @@
             </div>
             ${studioState.flipped
               ? `<div class="mem-judge-row">
-                   <button class="btn btn-miss" id="srs-forgot" type="button">没记住（重看）</button>
-                   <button class="btn btn-primary" id="srs-known" type="button">记住了</button>
+                   <button class="btn btn-miss btn-judge" id="srs-forgot" type="button"><span>忘记</span><span class="judge-sub">本轮</span></button>
+                   <button class="btn btn-fuzzy btn-judge" id="srs-fuzzy" type="button"><span>模糊</span><span class="judge-sub">${iv.fuzzy}天后</span></button>
+                   <button class="btn btn-primary btn-judge" id="srs-known" type="button"><span>记得</span><span class="judge-sub">${iv.known}天后</span></button>
                  </div>`
               : `<button class="btn btn-primary btn-full" id="studio-show-answer" type="button" style="margin-bottom:10px;">显示答案</button>`}`;
         }
@@ -2052,6 +2078,21 @@
         studioState.flipped = false;
         playSound("click");
         showToast("已重置进度，本轮稍后再看一遍");
+        renderCardsStudio(false);
+      };
+
+      const fuzzyBtn = document.getElementById("srs-fuzzy");
+      if (fuzzyBtn) fuzzyBtn.onclick = () => {
+        const curId = studioState.queue.shift();
+        let msg = "已记录";
+        if (curId && srs && srs.markFuzzy) {
+          const res = srs.markFuzzy(curId);
+          msg = `下次复习：${res.days} 天后`;
+        }
+        studioState.sessionFuzzy++;
+        studioState.flipped = false;
+        playSound("click");
+        showToast(msg);
         renderCardsStudio(false);
       };
 

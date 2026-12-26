@@ -129,6 +129,39 @@
     return { record: next, days: 0 };
   }
 
+  function previewIntervals(cardId, cache) {
+    const rec = getCardState(cardId, cache);
+    const fuzzyStage = (!rec || rec.stage <= 0) ? 1 : Math.min(rec.stage, INTERVALS.length - 1);
+    const fuzzyDays = Math.max(1, Math.round(INTERVALS[fuzzyStage] * 0.5));
+    const knownStage = (!rec || rec.stage < 0) ? 1 : Math.min(rec.stage + 1, INTERVALS.length - 1);
+    const knownDays = INTERVALS[knownStage];
+    return {
+      forgot: 0,
+      fuzzy: fuzzyDays,
+      known: knownDays,
+      fuzzyStage,
+      knownStage
+    };
+  }
+
+  function markFuzzy(cardId) {
+    const map = loadAll();
+    const prev = map[cardId] || { lapses: 0, reviews: 0 };
+    const hasPrev = Boolean(map[cardId]);
+    const stage = (!hasPrev || prev.stage <= 0) ? 1 : Math.min(prev.stage, INTERVALS.length - 1);
+    const days = Math.max(1, Math.round(INTERVALS[stage] * 0.5));
+    const next = {
+      stage,
+      dueDate: addDaysYmd(days),
+      lapses: prev.lapses || 0,
+      reviews: (prev.reviews || 0) + 1,
+      lastReviewed: todayYmd()
+    };
+    map[cardId] = next;
+    saveAll(map);
+    return { record: next, days };
+  }
+
   function resetDeck(deck) {
     if (!deck || !Array.isArray(deck.cards)) return;
     const map = loadAll();
@@ -192,7 +225,9 @@
     getCardState,
     isDue,
     markKnown,
+    markFuzzy,
     markForgot,
+    previewIntervals,
     resetDeck,
     getStatusLabel,
     getDeckStats,
