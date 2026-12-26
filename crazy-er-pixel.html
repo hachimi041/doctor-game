@@ -433,8 +433,25 @@
     .px-card[data-kind="伦理法规"] .px-kind-tag { background: var(--blue-soft); color: var(--blue); }
     .px-tier-pill {
       display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 5px;
-      border: 2px solid var(--red); background: var(--red-soft); color: var(--red); margin-left: 4px;
+      border: 2px solid var(--amber-dark); background: var(--amber-soft); color: #7a4b00; margin-left: 4px;
     }
+    .px-tier-pill.t3 {
+      border-color: var(--red); background: var(--red-soft); color: var(--red);
+    }
+    .px-golden-strip {
+      display: flex; align-items: center; gap: 6px; margin-bottom: 4px;
+      font-size: 10px; font-weight: 700; color: #7a4b00;
+    }
+    .px-golden-track {
+      flex: 1; height: 6px; background: #ece8dc; border: 2px solid var(--amber-dark); overflow: hidden;
+    }
+    .px-golden-fill {
+      height: 100%; width: 100%; background: var(--amber);
+      transition: width 8s linear;
+    }
+    .px-golden-strip.expired { color: var(--muted); }
+    .px-golden-strip.expired .px-golden-track { border-color: #c3cac4; }
+    .px-golden-strip.expired .px-golden-fill { width: 0% !important; transition: none; }
     .px-card-tag { font-size: 24px; font-weight: 700; letter-spacing: 0.3px; line-height: 1.2; color: var(--ink); margin: 0 0 4px; }
     .px-card-sub {
       display: inline-block; align-self: flex-start;
@@ -710,7 +727,7 @@
 
   <div id="modal-root"></div>
 
-  <script src="crazy-er-pixel-data.js?v=2.6.0"></script>
+  <script src="crazy-er-pixel-data.js?v=2.7.0"></script>
   <script src="er-poster.js?v=1.3.0"></script>
   <script>
     (function () {
@@ -750,18 +767,21 @@
             endings: (r.endings && typeof r.endings === "object") ? { ...r.endings } : {},
             clearedDiffs: (r.clearedDiffs && typeof r.clearedDiffs === "object") ? { ...r.clearedDiffs } : {},
             skills: (r.skills && typeof r.skills === "object") ? { ...r.skills } : {},
-            recentIds: Array.isArray(r.recentIds) ? r.recentIds.slice(-18) : [],
+            recentIds: Array.isArray(r.recentIds) ? r.recentIds.slice(-60) : [],
+            seenCounts: (r.seenCounts && typeof r.seenCounts === "object") ? { ...r.seenCounts } : {},
             tutorialDone: Boolean(r.tutorialDone),
             tipsSeen: (r.tipsSeen && typeof r.tipsSeen === "object") ? { ...r.tipsSeen } : {}
           };
         } catch {
-          return { bestScore: 0, bestGrade: "", bestCombo: 0, clears: 0, stars: 0, soundOn: true, endings: {}, clearedDiffs: {}, skills: {}, recentIds: [], tutorialDone: false, tipsSeen: {} };
+          return { bestScore: 0, bestGrade: "", bestCombo: 0, clears: 0, stars: 0, soundOn: true, endings: {}, clearedDiffs: {}, skills: {}, recentIds: [], seenCounts: {}, tutorialDone: false, tipsSeen: {} };
         }
       }
       function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {} }
       function recordRecent(id) {
         if (!id) return;
-        save.recentIds = [...save.recentIds.filter(x => x !== id), id].slice(-18);
+        save.recentIds = [...save.recentIds.filter(x => x !== id), id].slice(-60);
+        if (!save.seenCounts || typeof save.seenCounts !== "object") save.seenCounts = {};
+        save.seenCounts[id] = (Number(save.seenCounts[id]) || 0) + 1;
         persist();
       }
 
@@ -1185,9 +1205,9 @@
 
         $view.innerHTML = `
           <section class="px-panel">
-            <div style="font-size:11px;font-weight:700;color:var(--er);letter-spacing:0.5px;">V2.6 回合制策略肉鸽 · ${DATA.CARDS.length} 卡池</div>
+            <div style="font-size:11px;font-weight:700;color:var(--er);letter-spacing:0.5px;">V2.7 回合制策略肉鸽 · ${DATA.CARDS.length} 卡池</div>
             <h1 style="margin:2px 0 2px;font-size:23px;font-weight:700;letter-spacing:0.3px;">疯狂急诊室</h1>
-            <p style="margin:0 0 5px;font-size:11.5px;color:var(--muted);font-weight:700;">5战3整备 · 星级挑战 · 自愿第2层加班</p>
+            <p style="margin:0 0 5px;font-size:11.5px;color:var(--muted);font-weight:700;">三档题库 · 波浪Boss · 急诊黄金奖励窗</p>
             <div class="px-home-hero">
               <div style="width:40px;height:46px;animation:pxHakimiIdle 2s steps(2) infinite alternate;">${hakimiPixelSvg("idle")}</div>
               <div style="width:46px;height:52px;animation:pxDocIdle 1.8s steps(2) infinite alternate;">${doctorSvg(false)}</div>
@@ -1230,15 +1250,34 @@
         document.getElementById("btn-start").onclick = () => { sfx("tap"); startRun(selDiff); };
       }
 
-      /* ---- Cross-run & In-run anti-repeat prioritized pools ---- */
-      function buildFreshPool(tierVal, seenRunIds = null) {
+      /* ---- Cross-run & In-run anti-repeat prioritized 3-tier pools ---- */
+      function sortByLeastRecent(arr) {
+        const recentList = save.recentIds || [];
+        const counts = save.seenCounts || {};
+        return shuffle(arr).sort((a, b) => {
+          const ca = Number(counts[a.id]) || 0;
+          const cb = Number(counts[b.id]) || 0;
+          if (ca !== cb) return ca - cb;
+          const ia = recentList.indexOf(a.id);
+          const ib = recentList.indexOf(b.id);
+          return ia - ib; // oldest seen (or -1 unseen) first
+        });
+      }
+
+      function buildFreshPool(tierVal, seenRunIds = null, allowBossStyle = true) {
         const recentSet = new Set(save.recentIds || []);
         const runSet = seenRunIds || new Set();
-        const all = DATA.CARDS.filter(c => c.tier === tierVal);
+        const all = DATA.CARDS.filter(c => c.tier === tierVal && (allowBossStyle || c.patientStyle !== "boss"));
         const brandNew = shuffle(all.filter(c => !runSet.has(c.id) && !recentSet.has(c.id)));
-        const runFresh = shuffle(all.filter(c => !runSet.has(c.id) && recentSet.has(c.id)));
-        const recycled = shuffle(all.filter(c => runSet.has(c.id)));
+        const runFresh = sortByLeastRecent(all.filter(c => !runSet.has(c.id) && recentSet.has(c.id)));
+        const recycled = sortByLeastRecent(all.filter(c => runSet.has(c.id)));
         return [...brandNew, ...runFresh, ...recycled];
+      }
+
+      function getBossWaveTier() {
+        const wave = (run && run.act === 2) ? [2, 3, 1] : [1, 2, 3];
+        const idx = run ? (run.nodeQIdx || 0) : 0;
+        return wave[idx % wave.length];
       }
 
       function buildFullRoutePlan(act = 1) {
@@ -1269,11 +1308,13 @@
           rehab: 0, rehabTarget: DATA.REHAB.normalTarget,
           nodeQIdx: 0, nodeBonusCoins: 0,
           seenRunIds: new Set(),
-          poolT1: buildFreshPool(1),
-          poolT2: buildFreshPool(2),
+          poolT1: buildFreshPool(1, null, false),
+          poolT2: buildFreshPool(2, null, false),
+          poolT3: buildFreshPool(3, null, true),
           warmupQueue: !save.tutorialDone ? shuffle(DATA.CARDS.filter(c => c.isWarmup)) : [],
           curCard: null, curOpts: [], disabledOpts: {}, locked: false,
           turnTimer: null, pendingAdvance: null,
+          emergWindowStart: 0, emergTipTimer: null,
           roast: "", roastKind: "", hakimiSay: "",
           augTierRolled: "silver", augChoices: [],
           shopItems: [], shopBought: {}, shopHealBought: false,
@@ -1284,14 +1325,16 @@
 
       function startAct2() {
         if (!run) return;
+        clearEmergTimer();
         const otherBoss = DATA.BOSSES.find(b => b.id !== run.boss.id) || shuffle(DATA.BOSSES)[0];
         run.act = 2;
         run.boss = otherBoss;
         run.plan = buildFullRoutePlan(2);
         run.layer = 1;
         run.curStarTier = null;
-        run.poolT1 = buildFreshPool(1, run.seenRunIds);
-        run.poolT2 = buildFreshPool(2, run.seenRunIds);
+        run.poolT1 = buildFreshPool(1, run.seenRunIds, false);
+        run.poolT2 = buildFreshPool(2, run.seenRunIds, false);
+        run.poolT3 = buildFreshPool(3, run.seenRunIds, true);
         run.warmupQueue = [];
         run.hakimiLatteOffered = false;
         toast("进入第 2 大层加班（2-1 ~ 2-8）");
@@ -1299,27 +1342,44 @@
       }
 
       function drawCard(tierFilter = "any") {
+        const allowBossStyle = run.currentNode === "boss" || tierFilter === 3 || run.curStarTier === 3;
+        const pickFrom = tierNum => {
+          const key = tierNum === 3 ? "poolT3" : (tierNum === 2 ? "poolT2" : "poolT1");
+          let pool = run[key] || [];
+          let idx = pool.findIndex(c => allowBossStyle || c.patientStyle !== "boss");
+          if (idx < 0) {
+            pool = buildFreshPool(tierNum, run.seenRunIds, allowBossStyle);
+            run[key] = pool;
+            idx = pool.findIndex(c => allowBossStyle || c.patientStyle !== "boss");
+          }
+          if (idx < 0) {
+            // Fallback to tier 2 if a non-boss slice is empty
+            pool = buildFreshPool(2, run.seenRunIds, allowBossStyle);
+            run.poolT2 = pool;
+            idx = 0;
+          }
+          return pool.splice(idx, 1)[0];
+        };
+
         let card;
-        const pickT2 = () => {
-          if (!run.poolT2.length) run.poolT2 = buildFreshPool(2, run.seenRunIds);
-          return run.poolT2.shift();
-        };
-        const pickT1 = () => {
-          if (!run.poolT1.length) run.poolT1 = buildFreshPool(1, run.seenRunIds);
-          return run.poolT1.shift();
-        };
-        if (run.act === 2) {
-          // Act 2 prioritizes unseen tier: 2 hardcore cards across the board
-          card = (tierFilter === 1 && Math.random() < 0.25) ? pickT1() : pickT2();
-        } else if (tierFilter === "any" && run.warmupQueue.length > 0) {
+        if (tierFilter === "any" && run.act === 1 && run.warmupQueue.length > 0) {
           card = run.warmupQueue.shift();
-        } else if (tierFilter === 2) {
-          card = pickT2();
-        } else if (tierFilter === 1) {
-          card = pickT1();
+        } else if (run.currentNode === "boss" && typeof tierFilter === "number") {
+          card = pickFrom(tierFilter);
+        } else if (run.act === 2) {
+          const r = Math.random();
+          if (tierFilter === 3) card = pickFrom(3);
+          else if (tierFilter === 2) card = pickFrom(r < 0.55 ? 2 : 3);
+          else if (tierFilter === 1) card = pickFrom(r < 0.45 ? 1 : (r < 0.85 ? 2 : 3));
+          else if (tierFilter === "mix") card = pickFrom(r < 0.15 ? 1 : (r < 0.60 ? 2 : 3));
+          else card = pickFrom(r < 0.20 ? 1 : (r < 0.65 ? 2 : 3));
         } else {
-          // "mix" or "any"
-          card = Math.random() < 0.50 ? pickT1() : pickT2();
+          const r = Math.random();
+          if (tierFilter === 3) card = pickFrom(3);
+          else if (tierFilter === 2) card = pickFrom(r < 0.80 ? 2 : 3);
+          else if (tierFilter === 1) card = pickFrom(1);
+          else if (tierFilter === "mix") card = pickFrom(r < 0.35 ? 1 : (r < 0.80 ? 2 : 3));
+          else card = pickFrom(r < 0.50 ? 1 : (r < 0.88 ? 2 : 3));
         }
         run.seenRunIds.add(card.id);
         recordRecent(card.id);
@@ -1335,9 +1395,14 @@
         return `<div class="px-route" aria-label="8 层完整路线">${nodes.join("")}</div>`;
       }
 
+      function clearEmergTimer() {
+        if (run && run.emergTipTimer) { clearTimeout(run.emergTipTimer); run.emergTipTimer = null; }
+      }
+
       function enterNode(nodeId, isFirst = false) {
         clearRoast();
         clearAnimTimer();
+        clearEmergTimer();
         run.locked = false; run.hintActiveNow = false; run.hakimiSay = ""; run.curStarTier = null;
         run.currentNode = nodeId;
         if (!isFirst) run.layer++;
@@ -1369,7 +1434,7 @@
             run.rehab = lvFS >= 2 ? 30 : 20;
             run.roast = `先发制人！开局 +${run.rehab} 康复`; run.roastKind = "good";
           }
-          prepareCard(drawCard(2));
+          prepareCard(drawCard(getBossWaveTier()));
           renderEncounter();
         }
       }
@@ -1442,6 +1507,8 @@
         run.curOpts = shuffle(card.opts);
         run.disabledOpts = maybeEliminateOneWrong(card, run.curOpts);
         run.hintActiveNow = false;
+        clearEmergTimer();
+        run.emergWindowStart = (run.currentNode === "emergency") ? Date.now() : 0;
       }
 
       function rehabColorClass(pct) { return pct >= 75 ? "high" : (pct >= 35 ? "mid" : ""); }
@@ -1449,17 +1516,31 @@
       function renderEncounter() {
         updateTopChrome();
         const isBoss = run.currentNode === "boss";
+        const isEmergency = run.currentNode === "emergency";
         const isFever = run.combo >= 4;
         const isLowHp = run.hp <= 35;
         const c = run.curCard;
         const starCfg = getCurStarCfg();
         const isStarHard = starCfg && starCfg.star >= 3;
-        const sceneCls = isBoss ? "scene-boss" : ((run.currentNode === "emergency" || isStarHard) ? "scene-emergency" : "scene-clinic");
+        const sceneCls = isBoss ? "scene-boss" : ((isEmergency || isStarHard) ? "scene-emergency" : "scene-clinic");
         const bossVars = isBoss ? `--boss-bg-top:${run.boss.bgTop};--boss-bg-bot:${run.boss.bgBot};--boss-accent:${run.boss.accent};` : "";
         const pct = Math.max(0, Math.min(100, Math.round((run.rehab / run.rehabTarget) * 100)));
         const bestIdx = run.curOpts.findIndex(o => o.tier === "best");
         const showStar = Boolean(run.hintActiveNow);
         const stageSign = isBoss ? run.boss.name : (starCfg ? `${starCfg.label}挑战` : DATA.NODE_TYPES[run.currentNode].name);
+        const goldenMs = DATA.EMERG_GOLDEN_MS || 8000;
+        const goldenBonus = DATA.EMERG_GOLDEN_COINS || 6;
+        const goldenActive = isEmergency && run.emergWindowStart > 0 && (Date.now() - run.emergWindowStart) < goldenMs;
+        const goldenRemainRatio = goldenActive ? Math.max(0, 1 - (Date.now() - run.emergWindowStart) / goldenMs) : 0;
+        const goldenHtml = isEmergency
+          ? `<div class="px-golden-strip ${goldenActive ? "" : "expired"}" id="px-golden-strip">
+              <span id="px-golden-lbl">${goldenActive ? `黄金窗口 +${goldenBonus}¥` : "常规作答（不限时）"}</span>
+              <div class="px-golden-track"><div class="px-golden-fill" id="px-golden-fill" style="width:${Math.round(goldenRemainRatio * 100)}%;"></div></div>
+            </div>`
+          : "";
+        const tierBadgeHtml = c.tier === 3
+          ? `<span class="px-tier-pill t3">高危</span>`
+          : (c.tier === 2 ? `<span class="px-tier-pill">硬核</span>` : "");
 
         const optsHtml = run.curOpts.map((o, i) => {
           const elim = Boolean(run.disabledOpts[i]);
@@ -1537,8 +1618,9 @@
 
           <div class="px-battle">
             <div class="px-card ${isBoss ? "is-boss" : ""}" data-kind="${esc(c.kind)}">
+              ${goldenHtml}
               <div class="px-card-meta">
-                <span><span class="px-kind-tag">${esc(c.kind)}</span>${c.tier === 2 ? `<span class="px-tier-pill">硬核</span>` : ""}${starCfg ? `<span class="px-tier-pill">${esc(starCfg.short)}</span>` : ""}</span>
+                <span><span class="px-kind-tag">${esc(c.kind)}</span>${tierBadgeHtml}${starCfg ? `<span class="px-tier-pill">${esc(starCfg.short)}</span>` : ""}</span>
                 <span>${esc(run.diff.name)}${run.act === 2 ? "·加班" : ""} · 不限时</span>
               </div>
               <h2 class="px-card-tag">${esc(c.tag)}</h2>
@@ -1550,6 +1632,21 @@
           </div>`;
 
         bindSynStrip();
+        if (goldenActive) {
+          const fill = document.getElementById("px-golden-fill");
+          const remainMs = Math.max(0, goldenMs - (Date.now() - run.emergWindowStart));
+          if (fill) {
+            fill.style.transition = `width ${remainMs}ms linear`;
+            requestAnimationFrame(() => { if (fill.isConnected) fill.style.width = "0%"; });
+          }
+          clearEmergTimer();
+          run.emergTipTimer = setTimeout(() => {
+            const stEl = document.getElementById("px-golden-strip");
+            const lbEl = document.getElementById("px-golden-lbl");
+            if (stEl) stEl.classList.add("expired");
+            if (lbEl) lbEl.textContent = "常规作答（不限时）";
+          }, remainMs);
+        }
         const stageEl = document.getElementById("px-stage");
         if (stageEl) {
           stageEl.onclick = e => {
@@ -1745,23 +1842,30 @@
 
         if (opt.tier === "best") {
           run.locked = true;
+          clearEmergTimer();
+          const inGolden = run.currentNode === "emergency" && run.emergWindowStart > 0 && (Date.now() - run.emergWindowStart) <= (DATA.EMERG_GOLDEN_MS || 8000);
+          const gBonus = inGolden ? (DATA.EMERG_GOLDEN_COINS || 6) : 0;
           if (btn) btn.classList.add("hit-best");
           run.combo++; if (run.combo > run.maxCombo) run.maxCombo = run.combo;
           run.solved++; run.bestCount++;
           const heal = calcBestHeal();
           run.rehab = Math.min(run.rehabTarget, run.rehab + heal);
           const discharged = run.rehab >= run.rehabTarget;
-          const gainCoin = calcCoinGain(isBoss ? 22 : 16) + getBestTipBonus();
+          const gainCoin = calcCoinGain(isBoss ? 22 : 16) + getBestTipBonus() + gBonus;
           run.coins += gainCoin; run.earnedCoins += gainCoin;
           run.score += (isBoss ? 170 : 120) + Math.min(60, (run.combo - 1) * 12);
-          run.roast = discharged ? `满康复出院！${opt.roast}` : `${opt.roast} +${gainCoin}¥`;
+          run.roast = inGolden
+            ? `黄金窗口 +${gBonus}¥！${opt.roast}`
+            : (discharged ? `满康复出院！${opt.roast}` : `${opt.roast} +${gainCoin}¥`);
           run.roastKind = "good";
-          setHakimiBubble(discharged ? "好耶满康复！" : "打针超稳！");
+          if (inGolden) toast(`黄金抢救窗口 +${gBonus}¥`);
+          setHakimiBubble(inGolden ? "黄金窗口到手！" : (discharged ? "好耶满康复！" : "打针超稳！"));
           sfx(discharged ? "discharge" : "heal", run.combo);
           playFeedback("best", `+${heal}!`, discharged, true);
           scheduleAfterTurn(discharged, discharged ? 950 : 900);
         } else if (opt.tier === "ok") {
           run.locked = true;
+          clearEmergTimer();
           if (btn) btn.classList.add("hit-ok");
           run.combo = 0; // All difficulties break combo on suboptimal answer!
           run.solved++; run.okCount++;
@@ -1781,6 +1885,7 @@
         } else {
           // Wrong answer: NO mid-run spoiler reveal! Full comparison lives in 错题复盘!
           run.locked = true;
+          clearEmergTimer();
           if (btn) btn.classList.add("hit-bad");
           run.disabledOpts[idx] = true;
           run.combo = 0;
@@ -1826,9 +1931,9 @@
         }
         run.nodeQIdx++;
         const starCfg = getCurStarCfg();
-        const poolTier = run.currentNode === "boss" || run.currentNode === "emergency"
-          ? 2
-          : (starCfg ? starCfg.tierPool : "any");
+        const poolTier = run.currentNode === "boss"
+          ? getBossWaveTier()
+          : (run.currentNode === "emergency" ? 2 : (starCfg ? starCfg.tierPool : "any"));
         prepareCard(drawCard(poolTier));
         renderEncounter();
       }
@@ -2154,6 +2259,7 @@
       function finishRun(cleared) {
         if (!run) return;
         clearAnimTimer();
+        clearEmergTimer();
         const act = run.act || 1;
         const baseClear = cleared ? run.diff.clearStars : run.diff.failStars;
         const act2Bonus = (cleared && act === 2) ? DATA.ACT2_CLEAR_STARS : 0;
