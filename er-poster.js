@@ -1,6 +1,7 @@
 /* =========================================================
- * 《疯狂急诊室》720×1080「锦旗战报分享图」纯原生 Canvas 渲染器 (v1.0.0)
+ * 《疯狂急诊室》720×1080「结局 / 锦旗战报分享图」纯原生 Canvas 渲染器 (v1.1.0)
  * - 独立隔离运行，不依赖也不修改主站 index.html / poster.js
+ * - 兼容像素排队版 5 结局参数（endingTitle/waveStats/slamsCount/modeLabel）与旧版锦旗参数
  * - 底框优先使用 assets/er/er-flag-frame.webp，加载失败自动纯 Canvas 兜底
  * - 支持「带二维码 / 无码纯享版」一键切换（复用本地 qr-code.png）
  * ========================================================= */
@@ -63,7 +64,7 @@
 
   function drawFallbackFrame(ctx) {
     const W = 720, H = 1080;
-    ctx.fillStyle = "#f1efe8";
+    ctx.fillStyle = "#f6f3ec";
     ctx.fillRect(0, 0, W, H);
 
     // Top cord + rod
@@ -100,7 +101,7 @@
     ctx.strokeRect(70, 124, W - 140, 806);
 
     // Empty archival cream panel
-    ctx.fillStyle = "#f1efe8";
+    ctx.fillStyle = "#f6f3ec";
     ctx.fillRect(90, 144, W - 180, 766);
     ctx.strokeStyle = "#18211f";
     ctx.lineWidth = 4;
@@ -132,11 +133,20 @@
     }
 
     const cx = 360;
+    const isPixel = Array.isArray(data.waveStats) || data.slamsCount !== undefined || Boolean(data.endingTitle);
     const verdict = pickVerdict(Number(data.score) || 0, Number(data.saved) || 0, Number(data.maxCombo) || 0);
+    const headline = String(data.endingTitle || data.bannerTitle || "妙手回春");
+    const subNote = String(data.endingNote || data.bannerDesc || verdict.roast);
+    const badgeTxt = String(data.endingBadge || data.bannerRarity || (isPixel ? "结局" : "普通"));
+    const modeLbl = String(data.modeLabel || (isPixel ? "3 波排队肉鸽" : "3 分钟速通"));
+    const headerPill = isPixel ? "疯狂急诊室 · 结局战报" : "疯狂急诊室 · 锦旗战报";
+    const eyebrowTxt = isPixel
+      ? (data.isNew ? "★ 新解锁结局 ★" : "本局达成结局")
+      : (data.isNew ? "★ 新解锁锦旗 ★" : "本局获得锦旗");
 
     // 2. Top Subtitle Pill
     ctx.fillStyle = "#e5efec";
-    roundRect(ctx, cx - 150, 190, 300, 36, 6);
+    roundRect(ctx, cx - 150, 190, 300, 36, 2);
     ctx.fill();
     ctx.strokeStyle = "#0f4c43";
     ctx.lineWidth = 2;
@@ -144,11 +154,11 @@
     ctx.fillStyle = "#0f4c43";
     ctx.font = "bold 18px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("疯狂急诊室 · 锦旗战报", cx, 215);
+    ctx.fillText(headerPill, cx, 215);
 
     ctx.fillStyle = "#5a6663";
     ctx.font = "bold 17px sans-serif";
-    ctx.fillText(`${data.dateStr || ""} · ${data.modeLabel || "3 分钟速通"}`, cx, 254);
+    ctx.fillText(`${data.dateStr || ""} · ${modeLbl}`, cx, 254);
 
     // Dashed divider
     ctx.strokeStyle = "#c8cfc9";
@@ -160,35 +170,33 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // 3. Banner Title (Huge crimson silkscreen stamp!)
+    // 3. Ending / Banner Title (Crisp crimson stamp)
     ctx.fillStyle = "#c93b2b";
     ctx.font = "bold 17px sans-serif";
-    ctx.fillText(data.isNew ? "★ 新解锁锦旗 ★" : "本局获得锦旗", cx, 314);
+    ctx.fillText(eyebrowTxt, cx, 314);
 
-    const bTitle = String(data.bannerTitle || "妙手回春");
     ctx.fillStyle = "#c93b2b";
-    ctx.font = bTitle.length > 5 ? "900 44px sans-serif" : "900 54px sans-serif";
-    ctx.fillText(bTitle, cx, 376);
+    ctx.font = headline.length > 8 ? "bold 36px sans-serif" : headline.length > 5 ? "bold 42px sans-serif" : "bold 52px sans-serif";
+    ctx.fillText(headline, cx, 376);
 
-    // Small tilted rarity stamp
+    // Small tilted rarity/ending stamp
     ctx.save();
     ctx.translate(cx + 150, 318);
     ctx.rotate(0.08);
-    const rarTxt = String(data.bannerRarity || "普通");
     ctx.fillStyle = "#fbece8";
-    roundRect(ctx, -38, -14, 76, 28, 4);
+    roundRect(ctx, -38, -14, 76, 28, 2);
     ctx.fill();
     ctx.strokeStyle = "#c93b2b";
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.fillStyle = "#c93b2b";
     ctx.font = "bold 15px sans-serif";
-    ctx.fillText(rarTxt, 0, 6);
+    ctx.fillText(badgeTxt, 0, 6);
     ctx.restore();
 
     ctx.fillStyle = "#18211f";
     ctx.font = "bold 19px sans-serif";
-    const descLines = wrapLines(ctx, data.bannerDesc || verdict.roast, 420, 1);
+    const descLines = wrapLines(ctx, subNote, 420, 1);
     ctx.fillText(descLines[0] || "", cx, 416);
 
     // Divider
@@ -207,25 +215,31 @@
     ctx.fillText("本局急诊得分", cx, 480);
 
     ctx.fillStyle = "#0f4c43";
-    ctx.font = "900 78px sans-serif";
+    ctx.font = "bold 76px sans-serif";
     ctx.fillText(String(data.score ?? 0), cx, 554);
 
     // 5. Three Metric Boxes
-    const metrics = [
-      [String(data.saved ?? 0), "接诊人数"],
-      [`×${data.maxCombo ?? 0}`, "最高连击"],
-      [`Lv.${data.level ?? 1}`, "科室声望"]
-    ];
+    const metrics = isPixel
+      ? [
+          [Array.isArray(data.waveStats) ? data.waveStats.join("/") : String(data.saved ?? 0), "3波稳接"],
+          [`×${data.maxCombo ?? 0}`, "最高连击"],
+          [`${Number(data.slamsCount) || 0}次`, "拍桌次数"]
+        ]
+      : [
+          [String(data.saved ?? 0), "接诊人数"],
+          [`×${data.maxCombo ?? 0}`, "最高连击"],
+          [`Lv.${data.level ?? 1}`, "科室声望"]
+        ];
     metrics.forEach((m, i) => {
       const mx = 135 + i * 154;
-      ctx.fillStyle = "#fbfaf4";
-      roundRect(ctx, mx, 582, 142, 86, 8);
+      ctx.fillStyle = "#fcfaf5";
+      roundRect(ctx, mx, 582, 142, 86, 2);
       ctx.fill();
       ctx.strokeStyle = "#18211f";
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2;
       ctx.stroke();
-      ctx.fillStyle = i === 1 ? "#c93b2b" : "#18211f";
-      ctx.font = "900 32px sans-serif";
+      ctx.fillStyle = i === 2 && isPixel && Number(data.slamsCount) > 0 ? "#c93b2b" : (i === 1 ? "#c93b2b" : "#18211f");
+      ctx.font = "bold 30px sans-serif";
       ctx.fillText(m[0], mx + 71, 628);
       ctx.fillStyle = "#5a6663";
       ctx.font = "bold 15px sans-serif";
@@ -233,18 +247,20 @@
     });
 
     // 6. Verdict Pill Strip
+    const stripTitle = isPixel ? `结局评定：${headline}` : `评定：${verdict.title}`;
+    const stripLine = isPixel ? (data.cleared === false ? "理智耗尽被拍碎桌，重新开诊！" : subNote) : verdict.roast;
     ctx.fillStyle = "#fdf3d4";
-    roundRect(ctx, 135, 686, 450, 68, 8);
+    roundRect(ctx, 135, 686, 450, 68, 2);
     ctx.fill();
     ctx.strokeStyle = "#b86a1f";
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 2;
     ctx.stroke();
     ctx.fillStyle = "#7d4510";
-    ctx.font = "900 20px sans-serif";
-    ctx.fillText(`评定：${verdict.title}`, cx, 715);
+    ctx.font = "bold 20px sans-serif";
+    ctx.fillText(wrapLines(ctx, stripTitle, 420, 1)[0] || stripTitle, cx, 715);
     ctx.fillStyle = "#18211f";
     ctx.font = "bold 16px sans-serif";
-    ctx.fillText(verdict.roast, cx, 741);
+    ctx.fillText(wrapLines(ctx, stripLine, 420, 1)[0] || "", cx, 741);
 
     // 7. Footer (Optional QR Code)
     if (withQr) {
@@ -252,7 +268,7 @@
       try { qrImg = await loadImg(QR_SRC); } catch {}
       if (qrImg) {
         ctx.fillStyle = "#fff";
-        roundRect(ctx, 150, 772, 92, 92, 8);
+        roundRect(ctx, 150, 772, 92, 92, 2);
         ctx.fill();
         ctx.strokeStyle = "#18211f";
         ctx.lineWidth = 2;
@@ -261,7 +277,7 @@
 
         ctx.textAlign = "left";
         ctx.fillStyle = "#18211f";
-        ctx.font = "900 21px sans-serif";
+        ctx.font = "bold 21px sans-serif";
         ctx.fillText("扫码 3 分钟爽一局急诊", 258, 804);
         ctx.fillStyle = "#0f4c43";
         ctx.font = "bold 19px sans-serif";
@@ -272,7 +288,7 @@
       } else {
         ctx.textAlign = "center";
         ctx.fillStyle = "#18211f";
-        ctx.font = "900 22px sans-serif";
+        ctx.font = "bold 22px sans-serif";
         ctx.fillText("doctor-game.pages.dev", cx, 818);
         ctx.fillStyle = "#6c7874";
         ctx.font = "16px sans-serif";
@@ -281,7 +297,7 @@
     } else {
       ctx.textAlign = "center";
       ctx.fillStyle = "#18211f";
-      ctx.font = "900 21px sans-serif";
+      ctx.font = "bold 21px sans-serif";
       ctx.fillText("纯享无码版 · 急诊值班纪念", cx, 808);
       ctx.fillStyle = "#0f4c43";
       ctx.font = "bold 19px sans-serif";
@@ -303,14 +319,17 @@
   function openModal(options) {
     const { modalRoot, data, onToast } = options;
     let withQr = true;
+    const isPixel = Array.isArray(data.waveStats) || data.slamsCount !== undefined || Boolean(data.endingTitle);
+    const modalTitle = isPixel ? "结局战报分享图" : "锦旗战报分享图";
+    const filePrefix = isPixel ? "疯狂急诊室-结局战报" : "疯狂急诊室-锦旗战报";
 
     modalRoot.innerHTML = `
       <div class="er-mask" id="er-poster-mask"><div class="er-modal" style="max-width:420px;max-height:92vh;overflow-y:auto;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;">
-          <h3 style="margin:0;font-size:17px;text-align:left;">锦旗战报分享图</h3>
+          <h3 style="margin:0;font-size:17px;font-weight:700;text-align:left;letter-spacing:0.3px;">${esc(modalTitle)}</h3>
           <button class="er-chip-btn" id="er-poster-close" type="button">关闭</button>
         </div>
-        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--ink);background:var(--bg);border:1.5px solid var(--ink);border-radius:8px;padding:7px 10px;margin-bottom:10px;cursor:pointer;">
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:0;padding:7px 10px;margin-bottom:10px;cursor:pointer;">
           <input type="checkbox" id="er-poster-qr" checked style="width:16px;height:16px;accent-color:#0f4c43;cursor:pointer;" />
           <span>带二维码（取消勾选可导出无码纯享版）</span>
         </label>
@@ -322,13 +341,13 @@
     const draw = async () => {
       const slot = document.getElementById("er-poster-slot");
       if (!slot) return;
-      slot.innerHTML = `<div style="font-size:13px;color:var(--muted);padding:30px 0;">正在绘制锦旗战报…</div>`;
+      slot.innerHTML = `<div style="font-size:13px;color:var(--muted);padding:30px 0;">正在绘制战报…</div>`;
       try {
         const url = await renderPosterCanvas({ ...data, withQr });
         const tag = withQr ? "带码版" : "无码纯享版";
         slot.innerHTML = `
-          <img src="${url}" alt="锦旗战报分享图" style="width:100%;max-width:300px;border-radius:8px;border:2px solid #18211f;box-shadow:0 4px 0 rgba(24,33,31,0.18);display:block;margin:0 auto 10px;" />
-          <a class="er-btn-primary" href="${url}" download="疯狂急诊室-锦旗战报-${esc(tag)}.png" style="display:block;text-decoration:none;text-align:center;margin:0 0 6px;padding:11px;font-size:14.5px;">下载 PNG（${esc(tag)}）</a>
+          <img src="${url}" alt="${esc(modalTitle)}" style="width:100%;max-width:300px;border-radius:0;border:2px solid #18211f;box-shadow:3px 3px 0 rgba(24,33,31,0.22);display:block;margin:0 auto 10px;" />
+          <a class="er-btn-primary" href="${url}" download="${esc(filePrefix)}-${esc(tag)}.png" style="display:block;text-decoration:none;text-align:center;margin:0 0 6px;padding:11px;font-size:14.5px;">下载 PNG（${esc(tag)}）</a>
           <div style="font-size:11.5px;color:var(--muted);">手机端长按上方图片即可保存到相册</div>`;
         if (onToast) onToast(`战报已生成（${tag}）`);
       } catch {
