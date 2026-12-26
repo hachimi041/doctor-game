@@ -39,6 +39,12 @@
       padding: 10px 12px 14px; position: relative; overflow: hidden;
     }
     .er-app.shake { animation: shake 0.32s ease; }
+    @media (min-width: 560px) {
+      .er-app {
+        min-height: 660px; max-height: 780px; height: calc(100dvh - 24px);
+        margin: auto; padding: 14px 14px 12px;
+      }
+    }
 
     /* Top Bar */
     .er-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
@@ -59,16 +65,28 @@
 
     /* Start & End Screens */
     .er-panel {
-      flex: 1; background: var(--paper); border: 1px solid #c9d2cc; border-top: 4px solid var(--er);
+      flex: 1; min-height: 0; overflow-y: auto; background: var(--paper); border: 1px solid #c9d2cc; border-top: 4px solid var(--er);
       border-radius: 14px; padding: 18px 16px; display: flex; flex-direction: column;
       box-shadow: 0 8px 22px rgba(15, 42, 36, 0.08);
     }
     .er-title { font-size: 28px; font-weight: 900; letter-spacing: -0.5px; margin: 10px 0 4px; color: var(--er); }
-    .er-sub { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
-    .er-kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    .er-sub { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
+    .er-kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
     .er-kpi { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 6px; text-align: center; }
     .er-kpi-val { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--ink); }
     .er-kpi-lbl { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .er-rep-bar {
+      background: var(--bg); border: 1px solid var(--line); border-radius: 9px;
+      padding: 7px 10px; margin-bottom: 14px;
+    }
+    .er-rep-top {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .er-rep-top strong { color: var(--er); }
+    .er-rep-track { width: 100%; height: 6px; background: #dedcd4; border-radius: 999px; overflow: hidden; }
+    .er-rep-fill { height: 100%; background: var(--er); border-radius: 999px; transition: width 0.25s ease; }
     .er-btn-primary {
       width: 100%; border: none; border-radius: 12px; padding: 15px; font-size: 17px; font-weight: 800;
       background: var(--er); color: #fff; cursor: pointer;
@@ -104,7 +122,13 @@
     .er-stat-v.hp-low { color: var(--red); }
 
     .er-bar-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-    .er-bar-box { height: 10px; background: #dedcd4; border-radius: 999px; overflow: hidden; }
+    .er-bar-item { display: flex; flex-direction: column; gap: 3px; }
+    .er-bar-lbl {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 10.5px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums;
+      padding: 0 2px;
+    }
+    .er-bar-box { height: 9px; background: #dedcd4; border-radius: 999px; overflow: hidden; }
     .er-bar-fill { height: 100%; transition: width 0.12s linear; }
     .er-bar-fill.hp { background: var(--er); }
     .er-bar-fill.hp.low { background: var(--red); }
@@ -119,12 +143,23 @@
     .er-roast-fever { background: #1d2422; color: #ffd466; padding: 4px 12px; border-radius: 999px; letter-spacing: 0.5px; }
 
     .er-stage {
-      flex: 1; background: var(--paper); border: 1.5px solid #c9d2cc; border-radius: 16px;
+      flex: 1; background: var(--paper); border: 1.5px solid #c9d2cc; border-radius: 14px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      position: relative; padding: 18px 14px; margin-bottom: 12px; min-height: 220px;
+      position: relative; padding: 44px 14px 20px; margin-bottom: 12px; min-height: 210px;
       box-shadow: 0 8px 20px rgba(15, 42, 36, 0.08);
       overflow: hidden;
     }
+    .er-stage-meta {
+      position: absolute; top: 0; left: 0; right: 0; height: 32px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 0 12px; border-bottom: 1px dashed var(--line);
+      background: rgba(241, 239, 232, 0.55);
+      font-size: 10.5px; font-weight: 700; color: var(--muted);
+      font-variant-numeric: tabular-nums; letter-spacing: 0.4px;
+    }
+    .er-ecg { width: 104px; height: 16px; color: var(--er); opacity: 0.65; flex-shrink: 0; }
+    .er-stage.fever .er-ecg { color: #b87314; }
+    .er-stage.fever .er-stage-meta { border-bottom-color: #e4c678; background: rgba(255, 240, 194, 0.6); color: #7a4e00; }
     .er-stage.fever { border-color: #d99518; background: linear-gradient(160deg, #fffdf4 0%, #fff0c2 100%); box-shadow: 0 0 0 3px rgba(217,149,24,0.25), 0 10px 26px rgba(217,149,24,0.2); }
     .er-card-kind {
       font-size: 11px; font-weight: 800; letter-spacing: 1px; color: var(--er);
@@ -133,14 +168,14 @@
     .er-card-tag { font-size: 40px; font-weight: 900; letter-spacing: -0.5px; text-align: center; line-height: 1.15; color: var(--ink); }
     .er-card-sub { font-size: 15px; font-weight: 700; color: var(--muted); margin-top: 8px; font-variant-numeric: tabular-nums; }
     .er-combo-badge {
-      position: absolute; top: 12px; right: 12px;
+      position: absolute; top: 42px; right: 12px;
       font-size: 16px; font-weight: 900; color: var(--er); font-variant-numeric: tabular-nums;
       transform-origin: center;
     }
     .er-combo-badge.pop { animation: comboPop 0.28s ease; }
     @keyframes comboPop { 0%{transform:scale(1);} 45%{transform:scale(1.42);} 100%{transform:scale(1);} }
     .er-shield-badge {
-      position: absolute; top: 12px; left: 12px;
+      position: absolute; top: 42px; left: 12px;
       font-size: 11px; font-weight: 800; color: #754c00; background: var(--gold-soft);
       border: 1px solid #e4c368; padding: 2px 8px; border-radius: 6px;
     }
@@ -175,13 +210,14 @@
     }
     .er-action-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #cfd7d2; }
     .er-action-btn.hit-good { background: var(--er); border-color: var(--er); color: #fff; box-shadow: 0 4px 0 var(--er-dark); }
+    .er-action-btn.hit-ok { background: #c27813; border-color: #9e5f0b; color: #fff; box-shadow: 0 4px 0 #7a4807; }
     .er-action-btn.hit-bad { background: var(--red); border-color: var(--red); color: #fff; box-shadow: 0 4px 0 #8f2216; }
 
     .er-foot-note { text-align: center; font-size: 10.5px; color: var(--muted); margin-top: 8px; }
 
     /* Modals */
     .er-mask {
-      position: fixed; inset: 0; background: rgba(16, 26, 24, 0.52); backdrop-filter: blur(4px);
+      position: fixed; inset: 0; background: rgba(16, 26, 24, 0.68);
       display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 100;
     }
     .er-modal {
@@ -201,12 +237,13 @@
     .er-buff-eff { font-size: 12.5px; font-weight: 700; color: var(--er); }
 
     .er-toast {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(70px);
-      background: #172321; color: #ffe08a; padding: 8px 16px; border-radius: 999px;
+      position: fixed; bottom: 52px; left: 50%; transform: translateX(-50%) translateY(20px);
+      opacity: 0; background: #172321; color: #ffe08a; padding: 8px 16px; border-radius: 999px;
       font-size: 13px; font-weight: 700; z-index: 200; pointer-events: none;
-      transition: transform 0.25s ease; white-space: nowrap;
+      transition: transform 0.22s ease, opacity 0.22s ease; white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.22);
     }
-    .er-toast.show { transform: translateX(-50%) translateY(0); }
+    .er-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
     @media (max-width: 390px) {
       .er-card-tag { font-size: 34px; }
@@ -404,6 +441,9 @@
         document.body.classList.remove("fever");
         updateTopChrome();
         const ownedCount = DATA.BANNERS.filter(b => save.banners[b.id]).length;
+        const curLv = getLevel(save.rep);
+        const repInLv = save.rep % 250;
+        const repPct = Math.min(100, Math.round((repInLv / 250) * 100));
         const flagsHtml = DATA.BANNERS.map(b => {
           const own = Boolean(save.banners[b.id]);
           return `<div class="er-flag ${own ? "" : "locked"}">${own ? esc(b.title) : "未解锁"}<small>${esc(b.rarity)}</small></div>`;
@@ -414,9 +454,13 @@
             <h1 class="er-title">疯狂急诊室</h1>
             <p class="er-sub">零长文 · 单手狂点 · 连击升调 · 肉鸽 3 选 1</p>
             <div class="er-kpi-row">
-              <div class="er-kpi"><div class="er-kpi-val">Lv.${getLevel(save.rep)}</div><div class="er-kpi-lbl">科室声望</div></div>
+              <div class="er-kpi"><div class="er-kpi-val">Lv.${curLv}</div><div class="er-kpi-lbl">科室声望</div></div>
               <div class="er-kpi"><div class="er-kpi-val">${save.bestScore}</div><div class="er-kpi-lbl">最高分</div></div>
               <div class="er-kpi"><div class="er-kpi-val">${ownedCount}/${DATA.BANNERS.length}</div><div class="er-kpi-lbl">锦旗墙</div></div>
+            </div>
+            <div class="er-rep-bar">
+              <div class="er-rep-top"><span>科室声望 · <strong>Lv.${curLv}</strong></span><span>${repInLv} / 250</span></div>
+              <div class="er-rep-track"><div class="er-rep-fill" style="width:${repPct}%"></div></div>
             </div>
             <div class="er-mode-pills">
               <button class="er-mode-pill ${modeSec === 120 ? "active" : ""}" data-sec="120" type="button">2 分钟爆肝</button>
@@ -476,6 +520,7 @@
         renderPlay(true);
         clearInterval(tickId);
         let last = performance.now();
+        let lastSavedSec = Math.floor(save.playSec);
         tickId = setInterval(() => {
           const now = performance.now();
           const dt = Math.min(0.25, (now - last) / 1000);
@@ -496,8 +541,11 @@
           }
           if (run.timeLeft <= 0 || run.hp <= 0) {
             finishGame();
+            return;
           }
-          if (Math.floor(save.playSec * 4) % 4 === 0) {
+          const curSec = Math.floor(save.playSec);
+          if (curSec > lastSavedSec) {
+            lastSavedSec = curSec;
             updateTopChrome();
             persist();
           }
@@ -523,11 +571,24 @@
             <div class="er-stat"><div class="er-stat-k">倒计时</div><div class="er-stat-v" id="h-time">${Math.ceil(run.timeLeft)}s</div></div>
           </div>
           <div class="er-bar-wrap">
-            <div class="er-bar-box"><div class="er-bar-fill hp ${run.hp <= 30 ? "low" : ""}" id="b-hp" style="width:${(run.hp/run.maxHp)*100}%"></div></div>
-            <div class="er-bar-box"><div class="er-bar-fill tm" id="b-tm" style="width:${Math.min(100,(run.cardTimeLeft/run.cardDuration())*100)}%"></div></div>
+            <div class="er-bar-item">
+              <div class="er-bar-lbl"><span>理智</span><span id="lbl-hp">${run.hp}/${run.maxHp}</span></div>
+              <div class="er-bar-box"><div class="er-bar-fill hp ${run.hp <= 30 ? "low" : ""}" id="b-hp" style="width:${(run.hp/run.maxHp)*100}%"></div></div>
+            </div>
+            <div class="er-bar-item">
+              <div class="er-bar-lbl"><span>限时</span><span id="lbl-tm">${run.cardTimeLeft.toFixed(1)}s</span></div>
+              <div class="er-bar-box"><div class="er-bar-fill tm" id="b-tm" style="width:${Math.min(100,(run.cardTimeLeft/run.cardDuration())*100)}%"></div></div>
+            </div>
           </div>
           <div class="er-roast-slot" id="roast-slot">${roastHtml}</div>
           <div class="er-stage ${run.feverLeft > 0 ? "fever" : ""} ${animateIn ? "er-patient-in" : ""}" id="er-stage">
+            <div class="er-stage-meta">
+              <span>病历 NO.${String(run.saved + 1).padStart(3, "0")}</span>
+              <svg class="er-ecg" viewBox="0 0 120 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="0,10 26,10 32,10 36,6 41,14 46,2 51,16 56,10 70,10 76,6 82,10 120,10"/>
+              </svg>
+              <span>${run.feverLeft > 0 ? "主任附体" : "急诊分诊"}</span>
+            </div>
             ${run.shield > 0 ? `<div class="er-shield-badge">免死×${run.shield}</div>` : ""}
             <div class="er-combo-badge" id="h-combo">${run.combo > 1 ? `×${run.combo}` : ""}</div>
             <div class="er-card-kind">${esc(c.kind)}</div>
@@ -548,11 +609,15 @@
         const tm = document.getElementById("h-time");
         const bhp = document.getElementById("b-hp");
         const btm = document.getElementById("b-tm");
+        const lhp = document.getElementById("lbl-hp");
+        const ltm = document.getElementById("lbl-tm");
         const rs = document.getElementById("roast-slot");
         const stg = document.getElementById("er-stage");
         if (sc) sc.textContent = run.score;
         if (hp) { hp.textContent = run.hp; hp.className = "er-stat-v" + (run.hp <= 30 ? " hp-low" : ""); }
         if (tm) tm.textContent = `${Math.ceil(run.timeLeft)}s`;
+        if (lhp) lhp.textContent = `${run.hp}/${run.maxHp}`;
+        if (ltm) ltm.textContent = `${run.cardTimeLeft.toFixed(1)}s`;
         if (bhp) { bhp.style.width = `${Math.max(0, (run.hp / run.maxHp) * 100)}%`; bhp.className = "er-bar-fill hp" + (run.hp <= 30 ? " low" : ""); }
         if (btm) btm.style.width = `${Math.max(0, Math.min(100, (run.cardTimeLeft / run.cardDuration()) * 100))}%`;
         if (stg) stg.classList.toggle("fever", run.feverLeft > 0);
@@ -638,7 +703,7 @@
           if (stage) stage.classList.add("er-patient-fly");
           setTimeout(() => afterAnswer(true), 210);
         } else if (opt.tier === "ok") {
-          btnEl.classList.add("hit-good");
+          btnEl.classList.add("hit-ok");
           run.saved++;
           const gain = Math.round(15 * (run.feverLeft > 0 ? 2 : 1));
           run.score += gain;
@@ -732,15 +797,20 @@
         if (isBest) save.bestScore = finalScore;
         if (run.maxCombo > save.bestCombo) save.bestCombo = run.maxCombo;
 
-        // Pick banner drops based on performance
+        // Pick banner drops: prioritize unowned triggered drops, then random unowned pool
         const drops = [];
         if (run.maxCombo >= 5) drops.push("chief_aura");
         if (run.saved >= 8) drops.push("revive");
         if (run.mistakes === 0 && run.saved >= 5) drops.push("no_tea");
         if (run.bestHits >= 10) drops.push("defib_pro");
+        const unownedDrops = drops.filter(id => !save.banners[id]);
         const pool = DATA.BANNERS.filter(b => b.id !== "fake_vip" && !save.banners[b.id]);
-        if (!drops.length && pool.length) drops.push(pick(pool).id);
-        const droppedId = drops.length ? pick(drops) : pick(DATA.BANNERS.filter(b => b.id !== "fake_vip")).id;
+        const fallbackPool = DATA.BANNERS.filter(b => b.id !== "fake_vip");
+        const droppedId = unownedDrops.length
+          ? pick(unownedDrops)
+          : pool.length
+            ? pick(pool).id
+            : pick(fallbackPool).id;
         const dropRes = grantBanner(droppedId);
         persist();
         updateTopChrome();
@@ -790,6 +860,9 @@
         persist();
         updateTopChrome();
       };
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && run) persist();
+      });
 
       renderHome();
     })();

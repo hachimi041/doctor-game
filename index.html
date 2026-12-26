@@ -7,7 +7,7 @@
   <link rel="preload" as="image" href="hakimi-yay.jpg" />
   <link rel="preload" as="image" href="hakimi-panic.jpg" />
   <link rel="preload" as="image" href="hakimi-phew.jpg" />
-  <link rel="stylesheet" href="style.css?v=2.1.1" />
+  <link rel="stylesheet" href="style.css?v=2.1.2" />
 </head>
 <body>
   <div class="toast" id="toast"></div>
@@ -42,8 +42,8 @@
   <script src="prompts.js?v=1.2.1"></script>
   <script src="srs.js?v=1.2.1"></script>
   <script src="relax.js?v=2.0.0"></script>
-  <script src="endings.js?v=2.0.0"></script>
-  <script src="poster.js?v=2.1.0"></script>
+  <script src="endings.js?v=2.0.1"></script>
+  <script src="poster.js?v=2.1.1"></script>
   <script>
     /* ========= 0. PRELOAD & PIN DECODED STICKERS (Zero flash, never GC'd!) ========= */
     const STICKERS = ["hakimi-yay.jpg", "hakimi-panic.jpg", "hakimi-phew.jpg"];
@@ -431,6 +431,11 @@
     const $hudStage = document.getElementById("hud-stage");
     const $soundBtn = document.getElementById("sound-toggle");
     const $modalRoot = document.getElementById("modal-root");
+    if (window.MutationObserver && $modalRoot) {
+      new MutationObserver(() => {
+        document.body.classList.toggle("modal-open", $modalRoot.children.length > 0);
+      }).observe($modalRoot, { childList: true });
+    }
     const $toast = document.getElementById("toast");
 
     let toastTimer = null;
@@ -513,7 +518,17 @@
     // 更新公告记录（每次发版只需在数组最前面加一条）
     const SITE_CHANGELOG = [
       {
-        version: "V1.3-Clean",
+        version: "V2.1.0",
+        date: "2026-12-26",
+        title: "疯狂急诊室 Bug 修复与全站去毛玻璃",
+        items: [
+          "修复「疯狂急诊室」高玩锦旗掉落锁死与每秒多次写存档问题，新增声望经验条与独立琥珀色反馈",
+          "全站移除毛玻璃模糊并统一纯半透明深色遮罩，打开弹窗锁定背景滚动",
+          "修正未通关复习模式误标、结局线索旧文案、诊断书旧配色与版本号顺序"
+        ]
+      },
+      {
+        version: "V2.0.1",
         date: "2026-12-26",
         title: "病历夹视觉去 AI 味 + 极简一屏值班大厅",
         items: [
@@ -659,7 +674,7 @@
         <div class="splash-wrap">
           <div class="mascot-frame"><img src="${stickerSrcMap["hakimi-yay.jpg"]}" alt="哈基米" onerror="this.parentElement.textContent='医'" /></div>
           <div class="hero-tag">香草哈基米 × GEMINI</div>
-          <h1 class="splash-title">当医生的一天，你能忍住不发疯吗？</h1>
+          <h1 class="splash-title">当医生的一天，<br>你能忍住不发疯吗？</h1>
           <p class="splash-sub">医院生态轻度搞笑生存游戏</p>
           <div class="splash-stat-inline loading" id="splash-hook">值班数据同步中…</div>
           ${pkHtml}
@@ -702,6 +717,18 @@
     }
     function saveDailyState(obj) {
       try { localStorage.setItem(DAILY_KEY, JSON.stringify(obj)); } catch {}
+    }
+    function syncDailyEndingQuietly() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(DAILY_KEY) || "null");
+        if (raw && raw.date && Number.isFinite(Number(raw.qId)) && !state.profile.endings?.first_daily) {
+          const sys = window.ENDINGS_SYSTEM;
+          if (sys) {
+            sys.unlock(state.profile, "first_daily");
+            saveProfile(state.profile);
+          }
+        }
+      } catch {}
     }
 
     function openDailyModal() {
@@ -802,6 +829,7 @@
 
     function renderMainMenu(push = true) {
       stopChatTimer();
+      syncDailyEndingQuietly();
       state.screen = "menu"; state.mode = "normal";
       if (push) setHash("#menu");
       updateChrome();
@@ -854,7 +882,7 @@
         </div>
 
         <details class="appendix-fold">
-          <summary><span>附录小工具</span><span>3 项 ▾</span></summary>
+          <summary><span>附录小工具</span><span>3 项 <span class="fold-arrow" aria-hidden="true"></span></span></summary>
           <div class="appendix-grid">
             <button class="appendix-btn" id="menu-go-cards" type="button">${ICONS.cards}<span>记忆卡</span><small>${totalDue > 0 ? `待审 ${totalDue}` : "完成"}</small></button>
             <button class="appendix-btn" id="menu-go-scripts" type="button">${ICONS.quote}<span>嘴替话术</span><small>${QUESTIONS.length} 条</small></button>
@@ -1226,7 +1254,7 @@
           dateStr: today,
           rankName: ri.cur.name,
           tone,
-          accentColor: tone === "risk" ? "#d95243" : "#169887",
+          accentColor: tone === "risk" ? "#c93b2b" : "#0f4c43",
           metrics
         }
       });
@@ -1280,11 +1308,12 @@
       const isHell = state.mode === "nightshift";
       const st = isHell ? null : getCurrentStage();
       const isLast = isHell ? (state.nightIdx >= state.nightQueue.length - 1) : (state.stageQPos >= st.qIds.length - 1);
+      const isReviewMode = !isHell && Boolean(state.profile.stageRecords?.[st.id]?.cleared);
       updateChrome();
 
       const visual = isPass
-        ? `${renderHakimiStrip("hakimi-yay.jpg", !isHell && state.lastXPText === "已领过首通经验" ? "复习巩固依旧稳如老狗！" : "躲过了“好心陷阱”！铜锣敲起来～")}
-           <div class="outcome-box pass"><div class="stamp">${c.passBadge}${!isHell && state.lastXPText === "已领过首通经验" ? " · 复习模式" : ""}</div><h2 class="outcome-title"><span>${c.passEmoji}</span><span>${c.passTitle}</span></h2><p class="outcome-desc">${c.passDesc}</p></div>`
+        ? `${renderHakimiStrip("hakimi-yay.jpg", isReviewMode ? "复习巩固依旧稳如老狗！" : "躲过了“好心陷阱”！铜锣敲起来～")}
+           <div class="outcome-box pass"><div class="stamp">${c.passBadge}${isReviewMode ? " · 复习模式" : ""}</div><h2 class="outcome-title"><span>${c.passEmoji}</span><span>${c.passTitle}</span></h2><p class="outcome-desc">${c.passDesc}</p></div>`
         : `${renderKangarooCard()}
            ${renderHakimiStrip("hakimi-panic.jpg", "踩中隐蔽陷阱啦！快看看错在哪～")}
            <div class="outcome-box fail"><div class="stamp">${c.endBadge}</div><h2 class="outcome-title"><span>${c.endEmoji}</span><span>${c.endTitle}</span></h2><p class="outcome-desc">${c.endDesc}</p><span class="damage-tag">理智 -${c.hpLoss || 35} · 剩余 ${state.hp}</span></div>`;
@@ -2499,7 +2528,8 @@
     };
     document.getElementById("footer-feedback").onclick = () => openFeedbackModal(false);
 
-    // Initial Hash Deep-Link Restoration
+    // Initial silent ending backfill & Hash Deep-Link Restoration
+    syncDailyEndingQuietly();
     const initHash = location.hash || "";
     if (initHash === "#menu") renderMainMenu(false);
     else if (initHash === "#hub") renderHub(false);

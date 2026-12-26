@@ -75,7 +75,7 @@
 
     // Main journal sheet (sharp chart corners)
     ctx.fillStyle = "#fcfbf7";
-    roundRect(ctx, 44, 44, 632, 992, 16);
+    roundRect(ctx, 44, 44, 632, 992, 12);
     ctx.fill();
     ctx.strokeStyle = "#cbd3ce";
     ctx.lineWidth = 2.5;
@@ -114,7 +114,7 @@
 
     // Clinical Diagnosis Box
     ctx.fillStyle = "#fbfaf6";
-    roundRect(ctx, 84, 286, 552, 152, 24);
+    roundRect(ctx, 84, 286, 552, 152, 12);
     ctx.fill();
     ctx.strokeStyle = "#e6dcc2";
     ctx.lineWidth = 2;
@@ -174,7 +174,7 @@
 
     // Doctor's Roast / Advice
     ctx.fillStyle = "#fff8eb";
-    roundRect(ctx, 84, 686, 552, 124, 20);
+    roundRect(ctx, 84, 686, 552, 124, 12);
     ctx.fill();
     ctx.strokeStyle = "#f0dfb9";
     ctx.lineWidth = 2;
@@ -206,7 +206,7 @@
 
       if (qrImg) {
         ctx.fillStyle = "#fff";
-        roundRect(ctx, 116, 838, 134, 134, 14);
+        roundRect(ctx, 116, 838, 134, 134, 10);
         ctx.fill();
         ctx.strokeStyle = "#e0e8e5";
         ctx.lineWidth = 2;
@@ -217,7 +217,7 @@
         ctx.fillStyle = "#1d2b2f";
         ctx.font = "bold 25px sans-serif";
         ctx.fillText("扫码测测你能撑几小时不发疯", 274, 886);
-        ctx.fillStyle = "#169887";
+        ctx.fillStyle = "#0f4c43";
         ctx.font = "bold 22px sans-serif";
         ctx.fillText("doctor-game.pages.dev", 274, 924);
         ctx.fillStyle = "#8a9aa0";
@@ -227,7 +227,7 @@
         ctx.fillStyle = "#1d2b2f";
         ctx.font = "bold 24px sans-serif";
         ctx.fillText("测测你在医院生态里能撑几小时", 360, 898);
-        ctx.fillStyle = "#169887";
+        ctx.fillStyle = "#0f4c43";
         ctx.font = "bold 22px sans-serif";
         ctx.fillText("doctor-game.pages.dev", 360, 938);
       }
@@ -235,7 +235,7 @@
       ctx.fillStyle = "#1d2b2f";
       ctx.font = "bold 24px sans-serif";
       ctx.fillText("纯享无码版 · 医院生态生存留念", 360, 888);
-      ctx.fillStyle = "#169887";
+      ctx.fillStyle = "#0f4c43";
       ctx.font = "bold 22px sans-serif";
       ctx.fillText("《当医生的一天，你能忍住不发疯吗？》", 360, 930);
       ctx.fillStyle = "#8a9aa0";
