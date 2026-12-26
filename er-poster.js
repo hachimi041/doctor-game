@@ -1,7 +1,7 @@
 /* =========================================================
- * 《疯狂急诊室》720×1080「结局 / 锦旗战报分享图」纯原生 Canvas 渲染器 (v1.2.0)
+ * 《疯狂急诊室》720×1080「结局 / 锦旗战报分享图」纯原生 Canvas 渲染器 (v1.3.0)
  * - 独立隔离运行，不依赖也不修改主站 index.html / poster.js
- * - 兼容回合制像素肉鸽（layerProgress/mistakesCount/difficultyLabel/metHakimi）与旧版参数
+ * - 兼容 V2.6 评级/最佳·次优·错误/第2层加班字段与历史参数
  * - 底框优先使用 assets/er/er-flag-frame.webp，加载失败自动纯 Canvas 兜底
  * - 支持「带二维码 / 无码纯享版」一键切换（复用本地 qr-code.png）
  * ========================================================= */
@@ -232,33 +232,50 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // 4. Giant Score
-    ctx.fillStyle = "#5a6663";
-    ctx.font = "bold 17px sans-serif";
-    ctx.fillText("本局急诊得分", cx, 480);
+    // 4. Giant Grade (V2.6) or Legacy Score
+    if (data.grade) {
+      ctx.fillStyle = "#5a6663";
+      ctx.font = "bold 17px sans-serif";
+      ctx.fillText("综合值班评级", cx, 476);
 
-    ctx.fillStyle = "#0f4c43";
-    ctx.font = "bold 76px sans-serif";
-    ctx.fillText(String(data.score ?? 0), cx, 554);
+      const gCol = data.grade === "S+" ? "#6c76d9" : (data.grade === "S" ? "#b86a1f" : (data.grade === "A" ? "#0f4c43" : (data.grade === "B" ? "#23538c" : "#c93b2b")));
+      ctx.fillStyle = gCol;
+      ctx.font = "bold 82px sans-serif";
+      ctx.fillText(String(data.grade), cx, 554);
+    } else {
+      ctx.fillStyle = "#5a6663";
+      ctx.font = "bold 17px sans-serif";
+      ctx.fillText("本局急诊得分", cx, 480);
+
+      ctx.fillStyle = "#0f4c43";
+      ctx.font = "bold 76px sans-serif";
+      ctx.fillText(String(data.score ?? 0), cx, 554);
+    }
 
     // 5. Three Metric Boxes
-    const metrics = isTurnBased
+    const metrics = data.grade
       ? [
-          [String(data.layerProgress || `${data.saved ?? 0}题`), "层数进度"],
-          [`×${data.maxCombo ?? 0}`, "最高连击"],
-          [`${misses}次`, "失误次数"]
+          [String(data.bestCount ?? 0), "最佳"],
+          [String(data.okCount ?? 0), "次优"],
+          [String(misses), "错误"]
         ]
-      : (isPixel
+      : (isTurnBased
         ? [
-            [Array.isArray(data.waveStats) ? data.waveStats.join("/") : String(data.saved ?? 0), "3波稳接"],
+            [String(data.layerProgress || `${data.saved ?? 0}题`), "层数进度"],
             [`×${data.maxCombo ?? 0}`, "最高连击"],
-            [`${misses}次`, "拍桌次数"]
+            [`${misses}次`, "错误次数"]
           ]
-        : [
-            [String(data.saved ?? 0), "接诊人数"],
-            [`×${data.maxCombo ?? 0}`, "最高连击"],
-            [`Lv.${data.level ?? 1}`, "科室声望"]
-          ]);
+        : (isPixel
+          ? [
+              [Array.isArray(data.waveStats) ? data.waveStats.join("/") : String(data.saved ?? 0), "3波稳接"],
+              [`×${data.maxCombo ?? 0}`, "最高连击"],
+              [`${misses}次`, "拍桌次数"]
+            ]
+          : [
+              [String(data.saved ?? 0), "接诊人数"],
+              [`×${data.maxCombo ?? 0}`, "最高连击"],
+              [`Lv.${data.level ?? 1}`, "科室声望"]
+            ]));
     metrics.forEach((m, i) => {
       const mx = 135 + i * 154;
       ctx.fillStyle = "#fcfaf5";

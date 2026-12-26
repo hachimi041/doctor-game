@@ -7,7 +7,7 @@
   <link rel="preload" as="image" href="hakimi-yay.jpg" />
   <link rel="preload" as="image" href="hakimi-panic.jpg" />
   <link rel="preload" as="image" href="hakimi-phew.jpg" />
-  <link rel="stylesheet" href="style.css?v=2.2.1" />
+  <link rel="stylesheet" href="style.css?v=2.2.2" />
   <style>
     /* Scoped pixel-unified splash showcase (zero impact on #menu/#hub/#comments) */
     .px-avatar-wrap {
@@ -539,6 +539,16 @@
     // 更新公告记录（每次发版只需在数组最前面加一条）
     const SITE_CHANGELOG = [
       {
+        version: "V2.6",
+        date: "2026-12-27",
+        title: "5 战 3 整备路线重构 + 自愿第 2 层加班 + 演出留白与诚实结算",
+        items: [
+          "重构 8 层路线为 1-1~1-8（5 战 3 整备），新增 ★1/★2/★3 自选星级挑战与第 2 大层加班（2-1~2-8）",
+          "去超模防 2 题秒 Boss：主任指点改为手动排除错项、加厚 Boss 康复值、治疗封顶（62/58）并统一固定星币经济",
+          "新增 0.9s 演出看戏窗口（点舞台可快进），结算页改为评级（S+/S/A/B/C）与最佳/次优/错误统计"
+        ]
+      },
+      {
         version: "V2.5",
         date: "2026-12-27",
         title: "流派羁绊 + 48 卡扩充 + 护士打针演出 + 经济重平衡",
@@ -926,10 +936,10 @@
       const srs = window.SRS_ENGINE;
       const totalDue = srs ? getAllStudioDecks().reduce((n, d) => n + srs.getDeckStats(d).due, 0) : 0;
       const ri = getRankInfo(state.profile.xp);
-      let erBest = 0, erClears = 0, erEndings = 0, erStars = 0;
+      let erGrade = "-", erClears = 0, erEndings = 0, erStars = 0;
       try {
         const erRaw = JSON.parse(localStorage.getItem("crazy_er_pixel_save_v1") || "{}");
-        erBest = Number(erRaw.bestScore) || 0;
+        erGrade = erRaw.bestGrade || "-";
         erClears = Number(erRaw.clears) || 0;
         erStars = Number(erRaw.stars) || 0;
         erEndings = erRaw.endings && typeof erRaw.endings === "object" ? Object.keys(erRaw.endings).filter(k => erRaw.endings[k]).length : 0;
@@ -950,14 +960,14 @@
             <span style="font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;">✦ ${escapeHtml(String(erStars))} 星币</span>
           </div>
           <div class="er-hero-stats">
-            <span>最高分 <strong>${escapeHtml(String(erBest))}</strong></span>
+            <span>最高评级 <strong>${escapeHtml(String(erGrade))}</strong></span>
             <span>通关 <strong>${escapeHtml(String(erClears))}</strong></span>
             <span>结局 <strong>${escapeHtml(String(erEndings))}/6</strong></span>
           </div>
           <div class="er-hero-cta">开始值班 ›</div>
         </a>
 
-        <div class="clean-row-2" style="margin-top:10px;">
+        <div class="clean-row-2" style="margin-top:12px;">
           <button class="clean-pill-btn" id="menu-go-comments" type="button">${ICONS.chat}<span>吐槽墙</span></button>
           <button class="clean-pill-btn" id="menu-go-submit" type="button">${ICONS.pen}<span>关卡投稿</span></button>
         </div>

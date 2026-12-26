@@ -1,8 +1,8 @@
 /* =========================================================
- * 「疯狂急诊室 · 像素回合制肉鸽」原创数据层 (v2.5.0)
+ * 「疯狂急诊室 · 像素回合制肉鸽」原创数据层 (v2.6.0)
  * - 48 张 3 选 1 卡片（每卡 1 best / 1 ok / 1 bad，含 tier 1/2 分级）
  * - 3 大流派羁绊（抢救 / 法理 / 运营）+ 同稀有度能力卡（每卡专精 1 效果）
- * - 阶梯定价 6 节点策略树 + 专属配色 Boss + 紧缩星币经济
+ * - 阶梯定价 6 节点策略树 + 固定星币经济 + 自愿第 2 大层加班 + 星级挑战
  * - 约束：原创内容 · 角色参考：ZipZipPipe（非盈利像素二创纪念，侵权联系删除）
  * ========================================================= */
 (function () {
@@ -651,12 +651,12 @@
       missDmg: 16,
       okDmg: 0,
       coinMult: 1.0,
-      bossTarget: 210,
+      bossTarget: 220,
       clearStars: 4,
       failStars: 1,
       unlockAfter: null,
       tag: "默认开放",
-      desc: "失误 -16 · 次优无伤 · Boss 康复 210"
+      desc: "失误 -16 · 次优断连 · Boss 康复 220"
     },
     {
       id: "resident",
@@ -664,12 +664,12 @@
       missDmg: 22,
       okDmg: 6,
       coinMult: 1.2,
-      bossTarget: 250,
-      clearStars: 8,
-      failStars: 2,
+      bossTarget: 280,
+      clearStars: 7,
+      failStars: 1,
       unlockAfter: "intern",
       tag: "通关见习解锁",
-      desc: "失误 -22 · 次优 -6 断连 · Boss 康复 250"
+      desc: "失误 -22 · 次优 -6 断连 · Boss 康复 280"
     },
     {
       id: "attending",
@@ -677,64 +677,99 @@
       missDmg: 26,
       okDmg: 6,
       coinMult: 1.4,
-      bossTarget: 280,
-      clearStars: 12,
-      failStars: 2,
+      bossTarget: 340,
+      clearStars: 10,
+      failStars: 1,
       unlockAfter: "resident",
       tag: "通关住院解锁",
-      desc: "失误 -26 · 次优 -6 断连 · Boss 康复 280"
+      desc: "失误 -26 · 次优 -6 断连 · Boss 康复 340"
     }
   ];
+
+  const STAR_TIERS = {
+    1: {
+      star: 1,
+      label: "★1 常规",
+      short: "★1",
+      tierPool: 1,
+      missExtraDmg: 0,
+      okDmg: 0,
+      rewardCoins: 14,
+      desc: "基础题池 · 失误无加伤 · 次优不扣心态 · 赏金 ¥14"
+    },
+    2: {
+      star: 2,
+      label: "★2 进阶",
+      short: "★2",
+      tierPool: "mix",
+      missExtraDmg: 4,
+      okDmg: 0,
+      rewardCoins: 24,
+      desc: "混合硬核题 · 失误额外 -4 · 次优不扣心态 · 赏金 ¥24"
+    },
+    3: {
+      star: 3,
+      label: "★3 高危",
+      short: "★3",
+      tierPool: 2,
+      missExtraDmg: 8,
+      okDmg: 6,
+      rewardCoins: 38,
+      desc: "全硬核题 · 失误额外 -8 · 次优 -6 心态 · 赏金 ¥38"
+    }
+  };
 
   const NODE_TYPES = {
     clinic: { id: "clinic", name: "接诊", short: "接诊", desc: "治好 1 位患者至康复 100", icon: "clinic", badge: "常规" },
     emergency: { id: "emergency", name: "急诊抢救", short: "急诊", desc: "硬核临床题 · 赏金 +20 金币", icon: "urgent", badge: "硬核" },
+    challenge13: { id: "challenge13", name: "星级挑战", short: "星挑", desc: "自选 ★1 / ★2 / ★3 风险与赏金", icon: "star", badge: "自选" },
+    challenge23: { id: "challenge23", name: "星级挑战", short: "星挑", desc: "自选 ★2 / ★3 高阶挑战", icon: "star", badge: "高危" },
     augment: { id: "augment", name: "能力强化", short: "强化", desc: "同品阶 3 选 1 · 激活流派羁绊", icon: "zap", badge: "构筑" },
-    shop: { id: "shop", name: "商店", short: "商店", desc: "买道具、刷新或回血补给", icon: "coin", badge: "补给" },
-    lounge: { id: "lounge", name: "茶水间", short: "茶水", desc: "免费回血 +35 或升级能力卡", icon: "drop", badge: "休整" },
-    boss: { id: "boss", name: "终点 Boss", short: "Boss", desc: "危重患者连续康复总长条", icon: "boss", badge: "决战" }
+    shop: { id: "shop", name: "商店", short: "商店", desc: "买道具、刷新或回复心态补给", icon: "coin", badge: "补给" },
+    lounge: { id: "lounge", name: "茶水休整", short: "休整", desc: "二选一：回复 +35 心态 或 强化 1 次", icon: "drop", badge: "休整" },
+    boss: { id: "boss", name: "复合危重 Boss", short: "Boss", desc: "危重患者连续康复总长条", icon: "boss", badge: "决战" }
   };
 
   /* 3 大流派羁绊（凑满 2 张即激活） */
   const ARCHETYPES = {
-    rescue: { id: "rescue", name: "抢救派", color: "#c93b2b", bonus: "2件：最佳治疗额外 +8 康复" },
+    rescue: { id: "rescue", name: "抢救派", color: "#c93b2b", bonus: "2件：最佳治疗额外 +6 康复（仍受封顶限制）" },
     law: { id: "law", name: "法理派", color: "#23538c", bonus: "2件：进 Boss 额外获 1 层护盾且失误 -4" },
     ops: { id: "ops", name: "运营派", color: "#b86a1f", bonus: "2件：商店刷新减半且最佳 +5¥" }
   };
 
-  /* 能力卡瘦身：每卡仅专精 1 个核心效果 + 归属 1 个流派 */
+  /* 能力卡瘦身：每卡仅专精 1 个核心效果 + 归属 1 个流派（去超模防 2 题秒 Boss） */
   const AUGMENTS = [
     /* 银色（6 张） */
-    { id: "aug_r_heal_s", tier: "silver", arch: "rescue", name: "急救加速", icon: "zap", desc: "最佳治疗量 +15%（升级 +25%）" },
+    { id: "aug_r_heal_s", tier: "silver", arch: "rescue", name: "急救加速", icon: "zap", desc: "最佳治疗 +6 康复（升级 +10）" },
     { id: "aug_r_drip_s", tier: "silver", arch: "rescue", name: "冰美式续杯", icon: "coffee", desc: "每过 1 层回复 +6 心态（升级 +10）" },
-    { id: "aug_l_hp_s", tier: "silver", arch: "law", name: "养生保温杯", icon: "drop", desc: "最大血量（心态上限）+20（升级再 +15）" },
+    { id: "aug_l_hp_s", tier: "silver", arch: "law", name: "养生保温杯", icon: "drop", desc: "心态上限 +20（升级再 +15）" },
     { id: "aug_l_shd_s", tier: "silver", arch: "law", name: "随身录音笔", icon: "shield", desc: "立即获得 1 层护盾（升级再 +1 层）" },
     { id: "aug_o_tip_s", tier: "silver", arch: "ops", name: "好口碑", icon: "heart", desc: "每次最佳额外 +6 金币（升级 +11）" },
     { id: "aug_o_bud_s", tier: "silver", arch: "ops", name: "绩效补贴", icon: "coin", desc: "金币收入 +25%（升级 +45%）" },
     /* 金色（6 张） */
-    { id: "aug_r_crit_g", tier: "gold", arch: "rescue", name: "连击暴击", icon: "zap", desc: "连击 ≥2 时最佳治疗 +12（升级 +20）" },
-    { id: "aug_r_nurse_g", tier: "gold", arch: "rescue", name: "强化针剂", icon: "heart", desc: "护士打针效果额外 +10 康复（升级 +18）" },
+    { id: "aug_r_crit_g", tier: "gold", arch: "rescue", name: "连击暴击", icon: "zap", desc: "连击 ≥2 时最佳治疗 +8（升级 +12）" },
+    { id: "aug_r_nurse_g", tier: "gold", arch: "rescue", name: "强化针剂", icon: "heart", desc: "护士打针额外 +7 康复（升级 +12）" },
     { id: "aug_l_eth_g", tier: "gold", arch: "law", name: "清晰排除", icon: "eye", desc: "伦理/法规题划掉 1 错项（升级全题）" },
-    { id: "aug_l_dmg_g", tier: "gold", arch: "law", name: "免责护甲", icon: "shield", desc: "失误扣血永久 -30%（升级 -45%）" },
+    { id: "aug_l_dmg_g", tier: "gold", arch: "law", name: "免责护甲", icon: "shield", desc: "失误损耗心态 -30%（升级 -45%）" },
     { id: "aug_o_reroll_g", tier: "gold", arch: "ops", name: "采购折扣", icon: "coin", desc: "商店刷新费减半（升级免费）" },
-    { id: "aug_o_item_g", tier: "gold", arch: "ops", name: "道具增幅", icon: "chief", desc: "主动道具治疗/推进 +35%（升级 +60%）" },
+    { id: "aug_o_item_g", tier: "gold", arch: "ops", name: "道具增幅", icon: "chief", desc: "主动道具效果 +35%（升级 +60%）" },
     /* 彩色（6 张） */
-    { id: "aug_r_first_p", tier: "prism", arch: "rescue", name: "先发制人", icon: "zap", desc: "Boss 开局 +40 康复进度（升级 +60）" },
-    { id: "aug_r_surge_p", tier: "prism", arch: "rescue", name: "特级抢救", icon: "heart", desc: "最佳治疗量 +30%（升级 +45%）" },
+    { id: "aug_r_first_p", tier: "prism", arch: "rescue", name: "先发制人", icon: "zap", desc: "Boss 开局 +20 康复进度（升级 +30）" },
+    { id: "aug_r_surge_p", tier: "prism", arch: "rescue", name: "特级抢救", icon: "heart", desc: "最佳治疗 +11 康复（升级 +16）" },
     { id: "aug_l_all_p", tier: "prism", arch: "law", name: "慧眼排雷", icon: "eye", desc: "所有题目自动划掉 1 错项（升级并+1盾）" },
     { id: "aug_l_iron_p", tier: "prism", arch: "law", name: "钢铁心态", icon: "shield", desc: "立即获得 2 层免伤护盾（升级再 +2 层）" },
     { id: "aug_o_rich_p", tier: "prism", arch: "ops", name: "特需津贴", icon: "coin", desc: "金币收入 +50%（升级 +75%）" },
-    { id: "aug_o_hint_p", tier: "prism", arch: "ops", name: "主任指点", icon: "star", desc: "每场第 1 题标出推荐星标（升级前 2 题）" }
+    { id: "aug_o_hint_p", tier: "prism", arch: "ops", name: "主任指点", icon: "star", desc: "每局限 1 次（升级 2 次）手动排除 1 错项（Boss 最后 30% 无效）" }
   ];
 
-  /* 阶梯定价策略树：6 / 10 / 15 / 20 / 26 / 35（杜绝单局全毕业） */
+  /* 阶梯定价策略树：6 / 10 / 15 / 20 / 26 / 35（固定星币经济） */
   const SKILL_TREE = [
     { id: "sk_gold", name: "启动资金", cost: 6, icon: "coin", desc: "开局初始金币 +20" },
-    { id: "sk_hp", name: "心理韧性", cost: 10, icon: "heart", desc: "最大血量（心态上限）永久 +20" },
+    { id: "sk_hp", name: "心理韧性", cost: 10, icon: "heart", desc: "心态上限永久 +20" },
     { id: "sk_reroll", name: "星光刷新", cost: 15, icon: "zap", desc: "每局能力强化免费刷新 +1 次" },
     { id: "sk_coffee", name: "随身冰美式", cost: 20, icon: "coffee", desc: "开局主动槽自带 1 杯冰美式" },
     { id: "sk_hint", name: "星眸锦囊", cost: 26, icon: "star", desc: "每局「问哈基米」提示次数 +1" },
-    { id: "sk_stars", name: "荣誉绩效", cost: 35, icon: "boss", desc: "通关保底星币额外 +3" }
+    { id: "sk_stars", name: "荣誉绩效", cost: 35, icon: "boss", desc: "通关额外 +2 星币" }
   ];
 
   const BOSSES = [
@@ -762,12 +797,12 @@
     /* 主动道具（最多持 2 个，已去剧透！） */
     { id: "act_coffee", type: "active", name: "冰美式", price: 26, short: "回复 +30 心态值", icon: "coffee" },
     { id: "act_chief", type: "active", name: "主任代班", price: 40, short: "强力治疗 +60 康复进度", icon: "chief" },
-    { id: "act_skip", type: "active", name: "甩锅总住院", price: 24, short: "推进 +50 康复进度", icon: "skip" },
+    { id: "act_skip", type: "active", name: "甩锅总住院", price: 24, short: "普通患者 +35 / Boss +25 康复进度", icon: "skip" },
     { id: "act_rec", type: "active", name: "冷静录音笔", price: 28, short: "获得 1 层免伤护盾", icon: "rec" },
     /* 被动与即时补给 */
     { id: "pas_med", type: "passive", name: "急诊速效包", price: 22, short: "立刻回复 +25 心态值", icon: "drop" },
     { id: "pas_coin", type: "passive", name: "好评锦旗", price: 30, short: "每次「最佳」额外 +6 金币", icon: "coin" },
-    { id: "pas_maxhp", type: "passive", name: "护腰靠垫", price: 28, short: "最大血量（心态上限）+15 并回血", icon: "shield" }
+    { id: "pas_maxhp", type: "passive", name: "护腰靠垫", price: 28, short: "心态上限 +15 并回复心态", icon: "shield" }
   ];
 
   const HAKIMI_LATTE = {
@@ -795,24 +830,27 @@
   };
 
   const ENDINGS = [
-    { id: "director_happy", glyph: "★", short: "主任医师", name: "主任医师·幸福人生", badge: "完美", rar: "perfect", note: "通关且 0 失误、未用跳过道具，全科起立鼓掌！", hint: "通关且 0 失误" },
-    { id: "vice_director", glyph: "◆", short: "副主任", name: "副主任医师", badge: "优秀", rar: "good", note: "通关且失误 ≤ 2 次，稳住全场堪称科室脊梁。", hint: "通关且失误 ≤ 2 次" },
+    { id: "director_happy", glyph: "★", short: "主任医师", name: "主任医师·幸福人生", badge: "完美", rar: "perfect", note: "通关且全程零失误（0 错误 · 0 次优），全科起立鼓掌！", hint: "通关且 0 错误 0 次优" },
+    { id: "vice_director", glyph: "◆", short: "副主任", name: "副主任医师", badge: "优秀", rar: "good", note: "通关且错误 ≤ 2 次，稳住全场堪称科室脊梁。", hint: "通关且错误 ≤ 2 次" },
     { id: "buck_passer", glyph: "⇄", short: "甩锅大师", name: "甩锅艺术大师", badge: "彩蛋", rar: "easter", note: "用神秘职场技巧通关 Boss，太极宗师！", hint: "隐藏：神秘道具通关" },
     { id: "best_partner", glyph: "✦", short: "最佳搭档", name: "最佳搭档·联合值班", badge: "隐藏", rar: "partner", note: "遇到像素哈基米收下星屑拿铁并成功通关！", hint: "隐藏：商店遇拿铁通关" },
-    { id: "barely_off", glyph: "○", short: "打卡下班", name: "带伤打卡下班", badge: "普通", rar: "normal", note: "虽然桌裂了几道缝，但好歹活着打完下班卡！", hint: "通关但失误 ≥ 3 次" },
+    { id: "barely_off", glyph: "○", short: "打卡下班", name: "带伤打卡下班", badge: "普通", rar: "normal", note: "虽然桌裂了几道缝，但好歹活着打完下班卡！", hint: "通关但错误 ≥ 3 次" },
     { id: "license_revoked", glyph: "×", short: "重考规培", name: "执业证暂扣·重考规培", badge: "重开", rar: "fail", note: "心态归零，用星币点亮策略树再来挑战。", hint: "心态值归零阵亡" }
   ];
 
   const REHAB = {
     normalTarget: 100,
-    bestRange: [44, 52],
-    okRange: [20, 28],
-    badDelta: -18
+    bestRange: [42, 50],
+    okRange: [18, 26],
+    badDelta: -18,
+    bestCapNormal: 62,
+    bestCapBoss: 58
   };
 
   window.CRAZY_ER_PIXEL_DATA = {
     CARDS,
     DIFFICULTIES,
+    STAR_TIERS,
     NODE_TYPES,
     ARCHETYPES,
     AUGMENTS,
@@ -825,6 +863,9 @@
     ENDINGS,
     REHAB,
     TOTAL_LAYERS: 8,
+    ACT2_BOSS_BONUS: 60,
+    ACT2_MISS_BONUS: 5,
+    ACT2_CLEAR_STARS: 6,
     REFRESH_COST: 10,
     AUG_REFRESH_COST: 15
   };
