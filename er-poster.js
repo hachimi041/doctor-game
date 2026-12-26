@@ -1,7 +1,7 @@
 /* =========================================================
- * 《疯狂急诊室》720×1080「结局 / 锦旗战报分享图」纯原生 Canvas 渲染器 (v1.1.0)
+ * 《疯狂急诊室》720×1080「结局 / 锦旗战报分享图」纯原生 Canvas 渲染器 (v1.2.0)
  * - 独立隔离运行，不依赖也不修改主站 index.html / poster.js
- * - 兼容像素排队版 5 结局参数（endingTitle/waveStats/slamsCount/modeLabel）与旧版锦旗参数
+ * - 兼容回合制像素肉鸽（layerProgress/mistakesCount/difficultyLabel/metHakimi）与旧版参数
  * - 底框优先使用 assets/er/er-flag-frame.webp，加载失败自动纯 Canvas 兜底
  * - 支持「带二维码 / 无码纯享版」一键切换（复用本地 qr-code.png）
  * ========================================================= */
@@ -133,16 +133,18 @@
     }
 
     const cx = 360;
-    const isPixel = Array.isArray(data.waveStats) || data.slamsCount !== undefined || Boolean(data.endingTitle);
+    const isTurnBased = Boolean(data.layerProgress) || data.mistakesCount !== undefined;
+    const isPixel = isTurnBased || Array.isArray(data.waveStats) || data.slamsCount !== undefined || Boolean(data.endingTitle);
     const verdict = pickVerdict(Number(data.score) || 0, Number(data.saved) || 0, Number(data.maxCombo) || 0);
     const headline = String(data.endingTitle || data.bannerTitle || "妙手回春");
     const subNote = String(data.endingNote || data.bannerDesc || verdict.roast);
     const badgeTxt = String(data.endingBadge || data.bannerRarity || (isPixel ? "结局" : "普通"));
-    const modeLbl = String(data.modeLabel || (isPixel ? "3 波排队肉鸽" : "3 分钟速通"));
+    const modeLbl = String(data.modeLabel || (isTurnBased ? `回合制肉鸽${data.difficultyLabel ? " · " + data.difficultyLabel : ""}` : (isPixel ? "3 波排队肉鸽" : "3 分钟速通")));
     const headerPill = isPixel ? "疯狂急诊室 · 结局战报" : "疯狂急诊室 · 锦旗战报";
     const eyebrowTxt = isPixel
       ? (data.isNew ? "★ 新解锁结局 ★" : "本局达成结局")
       : (data.isNew ? "★ 新解锁锦旗 ★" : "本局获得锦旗");
+    const misses = isTurnBased ? (Number(data.mistakesCount) || 0) : (Number(data.slamsCount) || 0);
 
     // 2. Top Subtitle Pill
     ctx.fillStyle = "#e5efec";
@@ -155,6 +157,27 @@
     ctx.font = "bold 18px sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(headerPill, cx, 215);
+
+    // Optional Pixel Hakimi Easter Egg Star Corner Badge
+    if (data.metHakimi) {
+      ctx.save();
+      ctx.translate(152, 208);
+      ctx.fillStyle = "#f3f0fc";
+      ctx.fillRect(-46, -15, 92, 30);
+      ctx.strokeStyle = "#6c76d9";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-46, -15, 92, 30);
+      // Mini pixel 4-point star
+      ctx.fillStyle = "#f2c14e";
+      ctx.fillRect(-35, -7, 4, 14);
+      ctx.fillStyle = "#67c7e8";
+      ctx.fillRect(-40, -2, 14, 4);
+      ctx.fillStyle = "#3f4694";
+      ctx.font = "bold 13px sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("联合彩蛋", -20, 5);
+      ctx.restore();
+    }
 
     ctx.fillStyle = "#5a6663";
     ctx.font = "bold 17px sans-serif";
@@ -219,17 +242,23 @@
     ctx.fillText(String(data.score ?? 0), cx, 554);
 
     // 5. Three Metric Boxes
-    const metrics = isPixel
+    const metrics = isTurnBased
       ? [
-          [Array.isArray(data.waveStats) ? data.waveStats.join("/") : String(data.saved ?? 0), "3波稳接"],
+          [String(data.layerProgress || `${data.saved ?? 0}题`), "层数进度"],
           [`×${data.maxCombo ?? 0}`, "最高连击"],
-          [`${Number(data.slamsCount) || 0}次`, "拍桌次数"]
+          [`${misses}次`, "失误次数"]
         ]
-      : [
-          [String(data.saved ?? 0), "接诊人数"],
-          [`×${data.maxCombo ?? 0}`, "最高连击"],
-          [`Lv.${data.level ?? 1}`, "科室声望"]
-        ];
+      : (isPixel
+        ? [
+            [Array.isArray(data.waveStats) ? data.waveStats.join("/") : String(data.saved ?? 0), "3波稳接"],
+            [`×${data.maxCombo ?? 0}`, "最高连击"],
+            [`${misses}次`, "拍桌次数"]
+          ]
+        : [
+            [String(data.saved ?? 0), "接诊人数"],
+            [`×${data.maxCombo ?? 0}`, "最高连击"],
+            [`Lv.${data.level ?? 1}`, "科室声望"]
+          ]);
     metrics.forEach((m, i) => {
       const mx = 135 + i * 154;
       ctx.fillStyle = "#fcfaf5";
@@ -238,7 +267,7 @@
       ctx.strokeStyle = "#18211f";
       ctx.lineWidth = 2;
       ctx.stroke();
-      ctx.fillStyle = i === 2 && isPixel && Number(data.slamsCount) > 0 ? "#c93b2b" : (i === 1 ? "#c93b2b" : "#18211f");
+      ctx.fillStyle = i === 2 && isPixel && misses > 0 ? "#c93b2b" : (i === 1 ? "#c93b2b" : "#18211f");
       ctx.font = "bold 30px sans-serif";
       ctx.fillText(m[0], mx + 71, 628);
       ctx.fillStyle = "#5a6663";
@@ -248,7 +277,7 @@
 
     // 6. Verdict Pill Strip
     const stripTitle = isPixel ? `结局评定：${headline}` : `评定：${verdict.title}`;
-    const stripLine = isPixel ? (data.cleared === false ? "理智耗尽被拍碎桌，重新开诊！" : subNote) : verdict.roast;
+    const stripLine = isPixel ? (data.cleared === false ? "心态耗尽，重新构筑再开诊！" : subNote) : verdict.roast;
     ctx.fillStyle = "#fdf3d4";
     roundRect(ctx, 135, 686, 450, 68, 2);
     ctx.fill();
@@ -278,7 +307,7 @@
         ctx.textAlign = "left";
         ctx.fillStyle = "#18211f";
         ctx.font = "bold 21px sans-serif";
-        ctx.fillText("扫码 3 分钟爽一局急诊", 258, 804);
+        ctx.fillText("扫码开启回合制急诊肉鸽", 258, 804);
         ctx.fillStyle = "#0f4c43";
         ctx.font = "bold 19px sans-serif";
         ctx.fillText("doctor-game.pages.dev", 258, 832);

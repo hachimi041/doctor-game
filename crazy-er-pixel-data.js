@@ -1,8 +1,8 @@
 /* =========================================================
- * 「疯狂急诊室 · 排队肉鸽版」原创像素数据层 (v1.1.0)
- * - 文案集中存放，便于后续按需扩展
- * - 30 张极简 3 选 1 卡片（确保 3 波 21 位患者零重复，含 Boss）
- * - 新增像素哈基米彩蛋道具、互动文案与 6 结局配置
+ * 「疯狂急诊室 · 像素回合制肉鸽」原创数据层 (v2.0.0)
+ * - 无倒计时回合制策略构筑：3 难度 + 6 节点 + 12 银/金/彩能力卡 + 2 多阶段 Boss
+ * - 30 张极简 3 选 1 卡片（每卡 1 best / 1 ok / 1 bad，含 3 张热身卡）
+ * - 像素哈基米彩蛋道具、互动文案与 6 结局配置
  * - 约束：原创内容 · 角色参考：ZipZipPipe（非盈利像素二创纪念，侵权联系删除）
  * ========================================================= */
 (function () {
@@ -50,6 +50,7 @@
       tag: "昏迷低血糖",
       sub: "血糖仅 1.8",
       patientStyle: "iv",
+      isWarmup: true,
       opts: [
         { label: "静推高渗糖", tier: "best", roast: "秒醒！家属狂点赞！" },
         { label: "测生命体征", tier: "ok", roast: "稳，但糖得快推上" },
@@ -112,6 +113,7 @@
       tag: "头孢配白酒",
       sub: "面红心悸大汗",
       patientStyle: "normal",
+      isWarmup: true,
       opts: [
         { label: "停药稳循环", tier: "best", roast: "断药吸氧防低血压！" },
         { label: "急查电解质", tier: "ok", roast: "先停头孢再看化验" },
@@ -296,6 +298,7 @@
       tag: "病房空一排",
       sub: "嘴痒想夸闲",
       patientStyle: "normal",
+      isWarmup: true,
       opts: [
         { label: "闭嘴敲木鱼", tier: "best", roast: "保住玄学！120 绕道" },
         { label: "默默补病历", tier: "ok", roast: "低调发育才是王道" },
@@ -376,66 +379,129 @@
     }
   ];
 
-  const WAVES = [
-    { id: 1, name: "早班门诊", count: 6, patienceSec: 7.5, scoreMult: 1.0, coinBase: 14, color: "#0f4c43" },
-    { id: 2, name: "晚高峰爆满", count: 7, patienceSec: 6.4, scoreMult: 1.25, coinBase: 18, color: "#b86a1f" },
-    { id: 3, name: "凌晨夜班", count: 8, patienceSec: 5.4, scoreMult: 1.6, coinBase: 22, color: "#c93b2b", hasBoss: true }
+  const DIFFICULTIES = [
+    {
+      id: "intern",
+      name: "见习值班",
+      missDmg: 15,
+      coinMult: 1.0,
+      bossPhases: 3,
+      unlockAfter: null,
+      tag: "默认开放",
+      desc: "失误 -15 心态 · Boss 3 阶段 · 新手友好"
+    },
+    {
+      id: "resident",
+      name: "住院值班",
+      missDmg: 20,
+      coinMult: 1.2,
+      bossPhases: 4,
+      unlockAfter: "intern",
+      tag: "通关见习解锁",
+      desc: "失误 -20 心态 · 金币 +20% · Boss 4 阶段"
+    },
+    {
+      id: "attending",
+      name: "主治攻坚",
+      missDmg: 25,
+      coinMult: 1.4,
+      bossPhases: 4,
+      unlockAfter: "resident",
+      tag: "通关住院解锁",
+      desc: "失误 -25 心态 · 金币 +40% · Boss 4 阶段"
+    }
+  ];
+
+  const NODE_TYPES = {
+    clinic: { id: "clinic", name: "接诊", short: "接诊", desc: "2 位常规患者 · 稳步赚金币", icon: "clinic", badge: "常规" },
+    emergency: { id: "emergency", name: "急诊抢救", short: "急诊", desc: "2 位高危急诊 · 赏金 +18 金币", icon: "urgent", badge: "高赏" },
+    augment: { id: "augment", name: "能力强化", short: "强化", desc: "银 / 金 / 彩 3 选 1 构筑", icon: "zap", badge: "构筑" },
+    shop: { id: "shop", name: "商店", short: "商店", desc: "买道具、刷新或回血补给", icon: "coin", badge: "补给" },
+    lounge: { id: "lounge", name: "茶水间", short: "茶水", desc: "免费回血 +35 或升级能力卡", icon: "drop", badge: "休整" },
+    boss: { id: "boss", name: "终点 Boss", short: "Boss", desc: "复合症状多血条大患者", icon: "boss", badge: "决战" }
+  };
+
+  const AUGMENTS = [
+    /* 银色（4 张） */
+    { id: "aug_coffee_drip", tier: "silver", name: "冰美式续杯", icon: "coffee", desc: "每过 1 个节点回复 +6 心态（升级 +10）" },
+    { id: "aug_budget", tier: "silver", name: "绩效补贴", icon: "coin", desc: "金币收入 +35%（升级 +60%）" },
+    { id: "aug_tip", tier: "silver", name: "好口碑", icon: "heart", desc: "每次「最佳」额外 +8 金币（升级 +14）" },
+    { id: "aug_tea", tier: "silver", name: "养生保温杯", icon: "drop", desc: "心态上限 +20 并立刻回血 +20（升级再 +15）" },
+    /* 金色（4 张） */
+    { id: "aug_elim_ethics", tier: "gold", name: "清晰排除", icon: "eye", desc: "伦理/法规题自动划掉 1 个错误选项（升级扩展全题）" },
+    { id: "aug_double_budget", tier: "gold", name: "双倍预算", icon: "coin", desc: "金币收入 +50%（升级 +85%）" },
+    { id: "aug_calm_shield", tier: "gold", name: "冷静护盾", icon: "shield", desc: "立即获得 2 层免伤护盾（升级再 +2 层）" },
+    { id: "aug_chief_hint", tier: "gold", name: "主任指点", icon: "star", desc: "每阶段第 1 题标出推荐星标（升级扩展至每场前 2 题）" },
+    /* 彩色（4 张） */
+    { id: "aug_first_strike", tier: "prism", name: "先发制人", icon: "zap", desc: "Boss 开局直接少 1 格症状血（升级额外 +20 金币）" },
+    { id: "aug_elim_all", tier: "prism", name: "慧眼排雷", icon: "eye", desc: "所有题目自动划掉 1 个错误选项（升级再 +10 金币/题）" },
+    { id: "aug_iron_mind", tier: "prism", name: "钢铁心态", icon: "shield", desc: "失误扣血减半并立刻回血 +25（升级扣血减至 35%）" },
+    { id: "aug_lucky_shop", tier: "prism", name: "特需津贴", icon: "chief", desc: "商店/茶水间额外回血 +15 且金币 +60%（升级 +25/+90%）" }
+  ];
+
+  const BOSSES = [
+    {
+      id: "boss_sepsis",
+      name: "复合急诊重症王",
+      sub: "多重急症叠加 · 逐格清空症状血条",
+      phaseIds: ["px_boss_sepsis", "px_hyperk", "px_ahf", "px_nosign"]
+    },
+    {
+      id: "boss_media",
+      name: "热搜投诉大风暴",
+      sub: "法理沟通连环关 · 稳住心态拆招",
+      phaseIds: ["px_rec", "px_alter", "px_baidu", "px_vip"]
+    }
   ];
 
   const SHOP_ITEMS = [
     /* 主动道具（最多持 2 个） */
-    { id: "act_coffee", type: "active", name: "冰美式", price: 28, short: "回血+30 重置耐心", icon: "coffee" },
-    { id: "act_chief", type: "active", name: "主任代班", price: 42, short: "秒解当前 双倍绩效", icon: "chief" },
-    { id: "act_skip", type: "active", name: "甩锅总住院", price: 24, short: "跳过此人 不断连击", icon: "skip" },
-    { id: "act_rec", type: "active", name: "护身录音笔", price: 32, short: "本波免疫 1次拍桌", icon: "rec" },
-    /* 被动流派卡（可叠加） */
-    { id: "pas_defib", type: "passive", name: "急诊电击", price: 34, short: "连击得分 +25%", icon: "zap" },
-    { id: "pas_law", type: "passive", name: "法理盾牌", price: 36, short: "拍桌-8 反击+10¥", icon: "shield" },
-    { id: "pas_slow", type: "passive", name: "摸鱼拖延", price: 30, short: "耐心条放慢 20%", icon: "clock" },
-    { id: "pas_coin", type: "passive", name: "绩效翻倍", price: 32, short: "每题额外 +5¥", icon: "coin" },
-    { id: "pas_humid", type: "passive", name: "诊室加湿器", price: 26, short: "回血+25 上限+15", icon: "drop" }
-  ];
-
-  const TITLES = [
-    { minScore: 2200, name: "三甲镇科像素王", note: "21 人连过不慌，主任连夜递表！" },
-    { minScore: 1500, name: "急诊桌稳如山", note: "拍桌声稀少，绩效领到手软。" },
-    { minScore: 900, name: "规培抗锤主力", note: "有惊无险熬过半宿，快喝水！" },
-    { minScore: 0, name: "值班桌受害者", note: "桌子差点被拍裂，再来一把！" }
+    { id: "act_coffee", type: "active", name: "冰美式", price: 26, short: "回复 +30 心态值", icon: "coffee" },
+    { id: "act_chief", type: "active", name: "主任代班", price: 40, short: "按「最佳」解决当前题", icon: "chief" },
+    { id: "act_skip", type: "active", name: "甩锅总住院", price: 24, short: "跳过当前患者（Boss 有彩蛋）", icon: "skip" },
+    { id: "act_rec", type: "active", name: "冷静录音笔", price: 28, short: "获得 1 层免伤护盾", icon: "rec" },
+    /* 被动与即时补给 */
+    { id: "pas_med", type: "passive", name: "急诊速效包", price: 22, short: "立刻回复 +25 心态值", icon: "drop" },
+    { id: "pas_coin", type: "passive", name: "好评锦旗", price: 30, short: "每次「最佳」额外 +6 金币", icon: "coin" },
+    { id: "pas_maxhp", type: "passive", name: "护腰靠垫", price: 28, short: "心态上限 +15 并回血 +15", icon: "shield" }
   ];
 
   const HAKIMI_LATTE = {
     id: "hakimi_latte",
     type: "easter",
-    name: "四角星拿铁",
+    name: "星屑拿铁",
     price: 0,
-    short: "免费理智+20 解锁彩蛋",
+    short: "免费 +20 心态 · 彩蛋",
     icon: "star_latte"
   };
 
   const HAKIMI_LINES = [
     "联合值班的哈基米递来星屑拿铁！",
-    "异色瞳已锁定：别慌，稳住节奏！",
-    "连击冲呀，主任都在旁边偷学了。",
-    "理智见底啦？快喝口星屑拿铁回血！"
+    "慢慢选，没倒计时催你哦~",
+    "连击漂亮！主任在后面悄悄记笔记。",
+    "心态有点低？去商店找我领星屑拿铁！"
   ];
 
   const ENDINGS = [
-    { id: "director_happy", glyph: "★", short: "主任医师", name: "主任医师·幸福人生", badge: "完美", rar: "perfect", note: "0 拍桌硬核通关，未甩锅 Boss，全科起立鼓掌！", hint: "0 拍桌且未甩锅 Boss 通关" },
-    { id: "vice_director", glyph: "◆", short: "副主任", name: "副主任医师", badge: "优秀", rar: "good", note: "通关且拍桌 ≤ 2 次，稳住全场堪称科室脊梁。", hint: "通关且拍桌 ≤ 2 次" },
-    { id: "buck_passer", glyph: "⇄", short: "甩锅大师", name: "甩锅艺术大师", badge: "彩蛋", rar: "easter", note: "对最终 Boss 甩锅总住院通关，职场太极宗师！", hint: "隐藏：对 Boss 用甩锅总住院通关" },
-    { id: "best_partner", glyph: "✦", short: "最佳搭档", name: "最佳搭档·联合值班", badge: "隐藏", rar: "partner", note: "偶遇哈基米收下四角星拿铁并成功通关！", hint: "隐藏：小卖部遇四角星拿铁并通关" },
-    { id: "barely_off", glyph: "○", short: "打卡下班", name: "带伤打卡下班", badge: "普通", rar: "normal", note: "虽然桌裂了几道缝，但好歹活着打完下班卡！", hint: "通关但拍桌 ≥ 3 次" },
-    { id: "license_revoked", glyph: "×", short: "证被吊销", name: "执业证吊销，从头再来", badge: "重开", rar: "fail", note: "理智蒸发，诊桌碎成木屑，速去喝杯冰美式再来。", hint: "理智归零阵亡" }
+    { id: "director_happy", glyph: "★", short: "主任医师", name: "主任医师·幸福人生", badge: "完美", rar: "perfect", note: "通关且 0 失误、未跳过 Boss，全科起立鼓掌！", hint: "通关且 0 失误、未跳过 Boss" },
+    { id: "vice_director", glyph: "◆", short: "副主任", name: "副主任医师", badge: "优秀", rar: "good", note: "通关且失误 ≤ 2 次，稳住全场堪称科室脊梁。", hint: "通关且失误 ≤ 2 次" },
+    { id: "buck_passer", glyph: "⇄", short: "甩锅大师", name: "甩锅艺术大师", badge: "彩蛋", rar: "easter", note: "对 Boss 使用甩锅道具并通关，职场太极宗师！", hint: "隐藏：对 Boss 用甩锅道具通关" },
+    { id: "best_partner", glyph: "✦", short: "最佳搭档", name: "最佳搭档·联合值班", badge: "隐藏", rar: "partner", note: "遇到像素哈基米收下星屑拿铁并成功通关！", hint: "隐藏：商店领星屑拿铁并通关" },
+    { id: "barely_off", glyph: "○", short: "打卡下班", name: "带伤打卡下班", badge: "普通", rar: "normal", note: "虽然桌裂了几道缝，但好歹活着打完下班卡！", hint: "通关但失误 ≥ 3 次" },
+    { id: "license_revoked", glyph: "×", short: "重考规培", name: "执业证暂扣·重考规培", badge: "重开", rar: "fail", note: "心态归零，先去喝杯冰美式慢慢构筑再来。", hint: "心态值归零阵亡" }
   ];
 
   window.CRAZY_ER_PIXEL_DATA = {
     CARDS,
-    WAVES,
+    DIFFICULTIES,
+    NODE_TYPES,
+    AUGMENTS,
+    BOSSES,
     SHOP_ITEMS,
     HAKIMI_LATTE,
     HAKIMI_LINES,
     ENDINGS,
-    TITLES,
+    TOTAL_LAYERS: 8,
     REFRESH_COST: 10
   };
 })();

@@ -8,6 +8,23 @@
   <link rel="preload" as="image" href="hakimi-panic.jpg" />
   <link rel="preload" as="image" href="hakimi-phew.jpg" />
   <link rel="stylesheet" href="style.css?v=2.2.0" />
+  <style>
+    /* Scoped pixel-unified splash showcase (zero impact on #menu/#hub/#comments) */
+    .px-splash-stage {
+      display: flex; align-items: flex-end; justify-content: center; gap: 10px;
+      margin: 0 auto 12px; padding: 10px 14px 8px; max-width: 248px;
+      background: #f6f3ec; border: 2px solid #1d2422; border-radius: 0;
+      box-shadow: 3px 3px 0 #1d2422;
+    }
+    .px-splash-stage svg { shape-rendering: crispEdges; display: block; }
+    .px-splash-cta {
+      border: 2px solid #1d2422 !important; border-radius: 0 !important;
+      background: #0f4c43 !important; color: #fff !important;
+      box-shadow: 0 4px 0 #09302a !important; font-weight: 700 !important;
+      letter-spacing: 0.3px;
+    }
+    .px-splash-cta:active { transform: translateY(3px); box-shadow: 0 1px 0 #09302a !important; }
+  </style>
 </head>
 <body>
   <div class="toast" id="toast"></div>
@@ -518,6 +535,16 @@
     // 更新公告记录（每次发版只需在数组最前面加一条）
     const SITE_CHANGELOG = [
       {
+        version: "V3.0.0",
+        date: "2026-12-27",
+        title: "疯狂急诊室升级为回合制肉鸽 + 像素哈基米彩蛋",
+        items: [
+          "取消单卡催命倒计时，改为 8 层双选路线 + 银/金/彩能力强化 + 多阶段 Boss 战",
+          "新增 3 档难度解锁、原创像素哈基米彩蛋与隐藏结局（共 6 枚可收集结局）",
+          "首页门面轻量统一为清晰像素框，完整保留大厅、主线、图鉴与附录工具"
+        ]
+      },
+      {
         version: "V2.3.0",
         date: "2026-12-27",
         title: "疯狂急诊室切至像素微剧场 + 小卖部版",
@@ -687,19 +714,48 @@
       const pk = parsePKParam();
       const pkHtml = pk ? `<div class="pk-banner">⚔️ 好友「${escapeHtml(pk.name)}」向你发起接诊挑战！<br>战绩：连过 ${pk.score} 题 / 剩余理智 ${pk.hp}，敢来试试吗？</div>` : "";
 
+      const pxSquadHtml = `<div class="px-splash-stage" aria-label="像素急诊小队">
+        <svg viewBox="0 0 16 18" width="42" height="47" aria-hidden="true">
+          <rect x="2" y="0" width="2" height="3" fill="#6c76d9"/><rect x="3" y="1" width="1" height="2" fill="#f2b8d8"/>
+          <rect x="12" y="0" width="2" height="3" fill="#6c76d9"/><rect x="12" y="1" width="1" height="2" fill="#f2b8d8"/>
+          <rect x="3" y="2" width="10" height="3" fill="#6c76d9"/><rect x="2" y="4" width="2" height="5" fill="#6c76d9"/>
+          <rect x="12" y="4" width="2" height="5" fill="#a37ae8"/><rect x="2" y="9" width="2" height="4" fill="#a37ae8"/>
+          <rect x="12" y="9" width="2" height="4" fill="#c882e8"/><rect x="11" y="2" width="1" height="3" fill="#f2c14e"/>
+          <rect x="10" y="3" width="3" height="1" fill="#67c7e8"/><rect x="4" y="4" width="8" height="5" fill="#f7e7cf"/>
+          <rect x="5" y="6" width="1" height="1" fill="#e0487a"/><rect x="10" y="6" width="1" height="1" fill="#f2c14e"/>
+          <rect x="4" y="9" width="8" height="6" fill="#28305a"/><rect x="4" y="9" width="8" height="1" fill="#fbfaf4"/>
+          <rect x="5" y="15" width="2" height="3" fill="#28305a"/><rect x="9" y="15" width="2" height="3" fill="#28305a"/>
+          <rect x="13" y="11" width="2" height="3" fill="#a37ae8"/>
+        </svg>
+        <svg viewBox="0 0 16 18" width="46" height="52" aria-hidden="true">
+          <rect x="4" y="1" width="8" height="3" fill="#1d2422"/><rect x="4" y="3" width="8" height="5" fill="#f7e7cf"/>
+          <rect x="5" y="4" width="1" height="1" fill="#1d2422"/><rect x="10" y="4" width="1" height="1" fill="#1d2422"/>
+          <rect x="4" y="5" width="8" height="3" fill="#ffffff"/><rect x="3" y="8" width="10" height="7" fill="#ffffff"/>
+          <rect x="6" y="8" width="4" height="6" fill="#0f4c43"/><rect x="10" y="10" width="2" height="2" fill="#c93b2b"/>
+          <rect x="4" y="15" width="3" height="3" fill="#1d2422"/><rect x="9" y="15" width="3" height="3" fill="#1d2422"/>
+        </svg>
+        <svg viewBox="0 0 16 18" width="42" height="47" aria-hidden="true">
+          <rect x="6" y="0" width="4" height="2" fill="#c93b2b"/><rect x="7" y="0" width="2" height="1" fill="#ffe08a"/>
+          <rect x="4" y="2" width="8" height="3" fill="#1d2422"/><rect x="4" y="4" width="8" height="4" fill="#f5dec0"/>
+          <rect x="5" y="5" width="1" height="1" fill="#1d2422"/><rect x="10" y="5" width="1" height="1" fill="#1d2422"/>
+          <rect x="3" y="8" width="10" height="7" fill="#c93b2b"/><rect x="4" y="15" width="3" height="3" fill="#1d2422"/>
+          <rect x="9" y="15" width="3" height="3" fill="#1d2422"/>
+        </svg>
+      </div>`;
+
       $screen.innerHTML = `
         <div class="splash-topbar">
           <button class="btn-icon" id="splash-sound" type="button">${state.soundOn ? ICONS.soundOn : ICONS.soundOff}</button>
         </div>
         <div class="splash-wrap">
-          <div class="mascot-frame"><img src="${stickerSrcMap["hakimi-yay.jpg"]}" alt="哈基米" onerror="this.parentElement.textContent='医'" /></div>
+          ${pxSquadHtml}
           <div class="hero-tag">香草哈基米 × GEMINI</div>
           <h1 class="splash-title">当医生的一天，<br>你能忍住不发疯吗？</h1>
-          <p class="splash-sub">医院生态轻度搞笑生存游戏</p>
+          <p class="splash-sub">轻松回合制肉鸽 · 医院生态搞笑生存</p>
           <div class="splash-stat-inline loading" id="splash-hook">值班数据同步中…</div>
           ${pkHtml}
-          <a class="btn btn-primary btn-full" id="enter-crazy-er" href="crazy-er-pixel.html" style="font-size:16px;padding:14px;text-decoration:none;">
-            立刻开诊 · 疯狂急诊室
+          <a class="btn btn-primary btn-full px-splash-cta" id="enter-crazy-er" href="crazy-er-pixel.html" style="font-size:15.5px;padding:13px;text-decoration:none;">
+            开始值班 · 疯狂急诊室
           </a>
           <button class="splash-sec-link" id="enter-menu" type="button">
             医学人文与大厅 ›
@@ -883,12 +939,12 @@
         <a class="er-hero-card" id="menu-go-crazy-er" href="crazy-er-pixel.html">
           <div class="er-hero-card-top">
             <span class="er-hero-title">${ICONS.bolt}<span>疯狂急诊室</span><span class="er-entry-tag">像素版</span></span>
-            <span style="font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;">30 卡 · 小卖部</span>
+            <span style="font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;">回合制肉鸽</span>
           </div>
           <div class="er-hero-stats">
             <span>最高分 <strong>${escapeHtml(String(erBest))}</strong></span>
-            <span>连击 <strong>×${escapeHtml(String(erCombo))}</strong></span>
             <span>通关 <strong>${escapeHtml(String(erClears))}</strong></span>
+            <span>8层 · 6结局</span>
           </div>
           <div class="er-hero-cta">立刻开诊 ›</div>
         </a>
