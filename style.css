@@ -1,26 +1,26 @@
 :root {
-  --bg: #f1efe8;
-  --paper: #fcfbf7;
-  --card: #fcfbf7;
-  --surface: #f4f2eb;
-  --ink: #172321;
-  --text: #2a3735;
-  --muted: #616d6a;
-  --line: #d8dfd9;
+  --bg: #f5f5f3;
+  --paper: #ffffff;
+  --card: #ffffff;
+  --surface: #f7f8f6;
+  --ink: #1a201e;
+  --text: #2c3533;
+  --muted: #6b7471;
+  --line: #e6e8e5;
   --mint: #0f4c43;
   --mint-dark: #0a362f;
-  --mint-soft: #e6efec;
+  --mint-soft: #e7f0ee;
   --apricot: #b86a1f;
-  --apricot-soft: #f7efe2;
+  --apricot-soft: #fdf4e3;
   --coral: #c93b2b;
-  --coral-soft: #fbeee9;
-  --amber: #b36b17;
-  --amber-soft: #f9f1e1;
+  --coral-soft: #fceeed;
+  --amber: #d98a12;
+  --amber-soft: #fdf4e3;
   --blue: #23538c;
-  --blue-soft: #ebf1f8;
-  --purple-soft: #eeecf5;
-  --shadow: 0 8px 24px rgba(15, 42, 36, 0.08);
-  --shadow-sm: 0 2px 6px rgba(15, 42, 36, 0.05);
+  --blue-soft: #edf3fa;
+  --purple-soft: #f2f1fd;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.04);
   --inner-hi: inset 0 1px 0 rgba(255, 255, 255, 0.8);
   --radius: 14px;
 }
@@ -31,8 +31,6 @@ body {
   margin: 0; min-height: 100vh;
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   background-color: var(--bg);
-  background-image: linear-gradient(to bottom, rgba(15, 76, 67, 0.035) 1px, transparent 1px);
-  background-size: 100% 28px;
   color: var(--ink);
   display: flex; justify-content: center;
   padding: 14px 12px 30px;
@@ -91,8 +89,7 @@ mark.hl-red { background: #fde2de; color: #8c261b; padding: 1px 5px; border-radi
 
 /* Panel (High-contrast medical chart sheet) */
 .panel {
-  background: var(--card); border: 1px solid #c9d2cc;
-  border-top: 4px solid var(--mint);
+  background: var(--card); border: 1px solid var(--line);
   border-radius: var(--radius); box-shadow: var(--shadow);
   padding: 20px 18px; position: relative;
 }
@@ -197,27 +194,25 @@ mark.hl-red { background: #fde2de; color: #8c261b; padding: 1px 5px; border-radi
 .daily-bar-left { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 800; color: var(--coral); min-width: 0; }
 .daily-bar.done .daily-bar-left { color: var(--mint-dark); }
 .daily-bar-right { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; flex-shrink: 0; }
-/* Hero Main Game Card on #menu (Crazy ER promoted to C-spot!) */
+/* Compact Quick-Resume Bar on #menu (returns space to main site modules!) */
 .er-hero-card {
-  width: 100%; display: block; text-decoration: none;
-  background: var(--paper); border: 2px solid var(--ink);
-  border-top: 5px solid var(--mint); border-radius: 12px;
-  padding: 13px 14px; margin: 0 0 12px;
-  box-shadow: 0 4px 0 rgba(24, 33, 31, 0.16);
-  transition: transform 0.08s ease, box-shadow 0.08s ease;
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  text-decoration: none;
+  background: var(--mint-soft); border: 1px solid #c5dbd6;
+  border-radius: 14px; padding: 12px 14px; margin: 0 0 12px;
+  transition: transform 0.08s ease, background 0.14s ease;
 }
-.er-hero-card:hover { transform: translateY(-1px); }
-.er-hero-card:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(24, 33, 31, 0.16); }
-.er-hero-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-.er-hero-title { display: inline-flex; align-items: center; gap: 7px; font-size: 17px; font-weight: 700; color: var(--mint); letter-spacing: -0.2px; }
-.er-entry-tag { font-size: 10.5px; font-weight: 800; color: #fff; background: var(--coral); padding: 1px 6px; border-radius: 4px; letter-spacing: 0.4px; }
-.er-hero-stats { display: flex; gap: 12px; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+.er-hero-card:hover { background: #dceae6; }
+.er-hero-card:active { transform: scale(0.99); }
+.er-hero-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.er-hero-title { display: inline-flex; align-items: center; gap: 6px; font-size: 15.5px; font-weight: 700; color: var(--mint); }
+.er-entry-tag { font-size: 10px; font-weight: 700; color: #fff; background: var(--mint); padding: 1px 6px; border-radius: 999px; }
+.er-hero-stats { display: flex; gap: 8px; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; flex-wrap: wrap; }
 .er-hero-stats strong { color: var(--ink); }
 .er-hero-cta {
-  width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px;
-  background: var(--mint); color: #fff; border: 2px solid var(--ink);
-  border-radius: 9px; padding: 10px 14px; font-size: 14.5px; font-weight: 700;
-  box-shadow: 0 3px 0 var(--mint-dark);
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  background: var(--mint); color: #fff; border-radius: 999px;
+  padding: 7px 14px; font-size: 12.5px; font-weight: 700; white-space: nowrap;
 }
 .splash-sec-link {
   display: inline-flex; align-items: center; justify-content: center; gap: 4px;

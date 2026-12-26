@@ -6,40 +6,41 @@
   <title>疯狂急诊室 · 像素回合制肉鸽</title>
   <style>
     :root {
-      --bg: #f6f3ec;
-      --paper: #fcfaf5;
-      --wall: #e6ebe6;
-      --tile-a: #f2efe7;
-      --tile-b: #e6e3d9;
-      --ink: #1d2422;
-      --muted: #5a6663;
+      --bg: #f5f5f3;
+      --paper: #ffffff;
+      --surface: #f7f8f6;
+      --line: #e6e8e5;
+      --line-soft: #eef0ed;
+      --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.04);
+      --wall: #edf1ee;
+      --tile-a: #f4f5f2;
+      --tile-b: #e8ebe6;
+      --ink: #1a201e;
+      --muted: #6b7471;
       --er: #0f4c43;
-      --er-dark: #09302a;
-      --er-soft: #e2eeea;
+      --er-dark: #0a362f;
+      --er-soft: #e7f0ee;
       --red: #c93b2b;
-      --red-dark: #882015;
-      --red-soft: #fbece8;
-      --amber: #d99518;
-      --amber-dark: #8f5c09;
-      --amber-soft: #fdf2d3;
+      --red-dark: #a22d20;
+      --red-soft: #fceeed;
+      --amber: #d98a12;
+      --amber-dark: #a36508;
+      --amber-soft: #fdf4e3;
       --blue: #23538c;
-      --blue-soft: #ebf1f8;
+      --blue-soft: #edf3fa;
       --purple: #6c76d9;
-      --purple-dark: #3f4694;
-      --purple-soft: #f3f0fc;
+      --purple-dark: #4e56b5;
+      --purple-soft: #f2f1fd;
       --silver: #6e7b85;
-      --silver-soft: #edf1f4;
+      --silver-soft: #f1f4f6;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
     html, body {
       margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      overflow-x: hidden;
     }
     body {
-      background-image:
-        linear-gradient(to right, rgba(29,36,34,0.03) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(29,36,34,0.03) 1px, transparent 1px);
-      background-size: 16px 16px;
       display: flex; justify-content: center;
     }
     svg.px { shape-rendering: crispEdges; display: block; }
@@ -47,180 +48,218 @@
     .px-app {
       width: 100%; max-width: 460px; min-height: 100dvh;
       display: flex; flex-direction: column;
-      padding: 8px 10px 8px; position: relative; overflow: hidden;
+      padding: 6px 12px 10px; position: relative; overflow: hidden;
     }
-    .px-app.shake { animation: pxShake 0.48s steps(5); }
+    .px-app.shake { animation: pxShake 0.42s steps(5); }
     @keyframes pxShake {
       0%,100% { transform: translate(0,0); }
-      20% { transform: translate(-6px, 3px); }
-      45% { transform: translate(6px, -2px); }
-      70% { transform: translate(-4px, -2px); }
+      20% { transform: translate(-5px, 2px); }
+      45% { transform: translate(5px, -2px); }
+      70% { transform: translate(-3px, -1px); }
     }
     @media (min-width: 560px) {
       .px-app {
-        min-height: 680px; max-height: 820px; height: calc(100dvh - 16px);
-        margin: auto; padding: 10px 12px 8px;
+        min-height: 680px; max-height: 840px; height: calc(100dvh - 20px);
+        margin: auto; padding: 10px 14px 10px;
       }
     }
 
-    /* Top bar */
-    .px-top { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-bottom: 6px; flex-shrink: 0; }
-    .px-top-left, .px-top-right { display: flex; align-items: center; gap: 5px; }
-    .px-chip {
-      border: 2px solid var(--ink); background: var(--paper); color: var(--ink);
-      border-radius: 0; padding: 4px 8px; min-height: 30px;
-      font-size: 11.5px; font-weight: 700; letter-spacing: 0.3px; cursor: pointer; text-decoration: none;
-      display: inline-flex; align-items: center; gap: 4px;
-      box-shadow: 2px 2px 0 var(--ink); font-variant-numeric: tabular-nums;
-      white-space: nowrap;
+    /* Clean 44px Mini-Program Top Bar */
+    .px-top {
+      height: 44px; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 6px; flex-shrink: 0;
     }
-    .px-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
-    .px-chip.coin { background: var(--amber-soft); color: #7a4b00; }
-    .px-chip.star { background: var(--purple-soft); color: var(--purple-dark); border-color: var(--purple); }
+    .px-top-left, .px-top-right { display: flex; align-items: center; gap: 6px; min-width: 64px; }
+    .px-top-right { justify-content: flex-end; }
+    .px-top-center { flex: 1; display: flex; justify-content: center; min-width: 0; }
+    .px-chip {
+      border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+      border-radius: 999px; padding: 0 11px; height: 32px;
+      font-size: 12.5px; font-weight: 700; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      box-shadow: var(--shadow-card); font-variant-numeric: tabular-nums;
+      white-space: nowrap; transition: transform 0.08s ease, background 0.14s ease;
+    }
+    .px-chip:active { transform: scale(0.97); }
+    .px-chip.icon-only { width: 32px; padding: 0; }
+    .px-chip.route-pill {
+      background: var(--paper); border-color: #d6dcd8; color: var(--ink);
+      padding: 0 13px; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+    }
+    .px-chip.star { background: var(--paper); color: var(--ink); border-color: var(--line); }
+    .px-star-glyph { color: var(--purple); font-size: 12px; line-height: 1; }
+    .px-chip.coin { background: var(--amber-soft); color: #8a5600; border-color: #f0d7a3; }
 
-    /* Panel & buttons */
+    /* Panel & Buttons (60-30-10 clean cards) */
     .px-panel {
       flex: 1; min-height: 0; overflow-y: auto;
-      background: var(--paper); border: 3px solid var(--ink);
-      border-radius: 0; padding: 11px 12px;
-      box-shadow: 4px 4px 0 var(--ink);
+      background: var(--paper); border: 1px solid var(--line);
+      border-radius: 14px; padding: 14px;
+      box-shadow: var(--shadow-card);
       display: flex; flex-direction: column;
     }
     .px-btn {
-      width: 100%; border: 2px solid var(--ink); border-radius: 0;
-      background: var(--er); color: #fff; padding: 11px 12px;
-      font-size: 15px; font-weight: 700; letter-spacing: 0.3px; cursor: pointer;
-      box-shadow: 0 4px 0 var(--er-dark);
-      transition: transform 0.05s steps(2), box-shadow 0.05s steps(2);
+      width: 100%; min-height: 46px; border: 1px solid transparent; border-radius: 999px;
+      background: var(--er); color: #fff; padding: 11px 16px;
+      font-size: 15px; font-weight: 700; letter-spacing: 0.2px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.08s ease, background 0.14s ease;
     }
-    .px-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--er-dark); }
-    .px-btn.amber { background: var(--amber); color: var(--ink); box-shadow: 0 4px 0 var(--amber-dark); }
-    .px-btn.purple { background: var(--purple); color: #fff; box-shadow: 0 4px 0 var(--purple-dark); }
-    .px-btn.sec { background: var(--paper); color: var(--ink); box-shadow: 0 3px 0 #b8beb9; font-size: 13px; padding: 9px; }
-    .px-btn:disabled { opacity: 0.48; background: #d2d6d2; color: #5b6360; box-shadow: none; cursor: not-allowed; }
+    .px-btn:active:not(:disabled) { transform: scale(0.98); background: var(--er-dark); }
+    .px-btn.amber { background: var(--amber); color: #fff; }
+    .px-btn.amber:active:not(:disabled) { background: var(--amber-dark); }
+    .px-btn.purple {
+      background: var(--paper); color: var(--er); border: 1.5px solid var(--er);
+    }
+    .px-btn.purple:active:not(:disabled) { background: var(--er-soft); }
+    .px-btn.sec {
+      background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+      font-size: 14px; min-height: 44px; padding: 10px 14px;
+    }
+    .px-btn.sec:active:not(:disabled) { background: #eaedea; }
+    .px-btn:disabled { opacity: 0.5; background: #e6e8e5; color: #7c8582; border-color: transparent; cursor: not-allowed; }
+    .px-btn-sub {
+      font-size: 11px; font-weight: 700; background: var(--er-soft); color: var(--er);
+      padding: 1px 6px; border-radius: 999px; font-variant-numeric: tabular-nums;
+    }
 
-    /* HUD Bar */
+    /* Compact Single-Row Info Strip (replaces boxy HUD + route + synergy stack) */
+    .px-info-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: var(--paper); border: 1px solid var(--line); border-radius: 12px;
+      padding: 7px 11px; margin-bottom: 8px; flex-shrink: 0;
+      box-shadow: var(--shadow-card); font-size: 12px; font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .px-is-group { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
+    .px-is-item { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; color: var(--ink); }
+    .px-is-item .k { color: var(--muted); font-size: 11px; }
+    .px-is-item.red { color: var(--red); }
+    .px-is-item.coin { color: #8a5600; }
+    .px-is-item.combo { color: var(--er); }
+
+    /* Legacy HUD grid kept sleek for transition screens */
     .px-hud {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
-      margin-bottom: 5px; flex-shrink: 0; font-variant-numeric: tabular-nums;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      margin-bottom: 8px; flex-shrink: 0; font-variant-numeric: tabular-nums;
     }
     .px-stat {
-      background: var(--paper); border: 2px solid var(--ink); border-radius: 0;
-      padding: 3px 4px; text-align: center; box-shadow: 2px 2px 0 rgba(29,36,34,0.16);
+      background: var(--paper); border: 1px solid var(--line); border-radius: 12px;
+      padding: 6px 4px; text-align: center; box-shadow: var(--shadow-card);
     }
-    .px-stat-k { font-size: 9.5px; font-weight: 700; letter-spacing: 0.3px; color: var(--muted); line-height: 1.1; }
-    .px-stat-v { font-size: 13.5px; font-weight: 700; color: var(--ink); line-height: 1.25; }
+    .px-stat-k { font-size: 10px; font-weight: 700; color: var(--muted); line-height: 1.2; }
+    .px-stat-v { font-size: 13.5px; font-weight: 700; color: var(--ink); line-height: 1.3; }
     .px-stat-v.red { color: var(--red); }
 
-    /* Full 8-Layer Transparent Route Bar (x-1 ~ x-8) */
+    /* Route grid (shown cleanly inside modal) */
     .px-route {
-      display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px;
-      background: var(--paper); border: 2px solid var(--ink); border-radius: 0;
-      padding: 4px; margin-bottom: 5px; flex-shrink: 0; font-variant-numeric: tabular-nums;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      padding: 4px 0; font-variant-numeric: tabular-nums;
     }
     .px-lnode {
-      border: 2px solid #c3cac4; background: var(--bg); color: var(--muted);
-      padding: 2px 0; text-align: center; font-size: 9px; font-weight: 700;
-      line-height: 1.15; white-space: nowrap; overflow: hidden;
+      border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+      border-radius: 10px; padding: 7px 4px; text-align: center; font-size: 12px; font-weight: 700;
+      line-height: 1.25; white-space: nowrap;
     }
-    .px-lnode-idx { display: block; font-size: 8px; opacity: 0.78; line-height: 1.05; }
-    .px-lnode.done { border-color: var(--er); background: var(--er); color: #fff; }
-    .px-lnode.now { border-color: var(--ink); background: var(--amber-soft); color: var(--ink); }
-    .px-lnode.boss { border-color: var(--red); background: var(--red-soft); color: var(--red); }
-    .px-lnode.boss.now { background: var(--red); color: #fff; }
-    .px-lnode.n-augment { border-color: var(--purple); color: var(--purple-dark); }
-    .px-lnode.n-shop { border-color: var(--amber-dark); color: #7a4b00; }
-    .px-lnode.n-lounge { border-color: var(--blue); color: var(--blue); }
-    .px-lnode.n-challenge13, .px-lnode.n-challenge23 { border-color: var(--red); color: var(--red); }
-    .px-lnode.done.n-augment, .px-lnode.done.n-shop, .px-lnode.done.n-lounge,
-    .px-lnode.done.n-challenge13, .px-lnode.done.n-challenge23 { border-color: var(--er); color: #fff; }
+    .px-lnode-idx { display: block; font-size: 10px; opacity: 0.78; }
+    .px-lnode.done { border-color: #b7d3cc; background: var(--er-soft); color: var(--er); }
+    .px-lnode.now { border: 1.5px solid var(--er); background: var(--er); color: #fff; }
+    .px-lnode.boss { border-color: #ecc0bb; background: var(--red-soft); color: var(--red); }
+    .px-lnode.boss.now { border-color: var(--red); background: var(--red); color: #fff; }
+    .px-lnode.n-augment { border-color: #d6dce6; }
+    .px-lnode.n-shop { border-color: #eedbb4; }
+    .px-lnode.n-lounge { border-color: #c8d8ea; }
 
-    /* Archetype Synergy Strip */
-    .px-syn-strip {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
-      margin-bottom: 5px; flex-shrink: 0;
+    /* Synergy modal cards */
+    .px-syn-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+      padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .px-syn-chip {
-      border: 2px solid #c3cac4; background: var(--bg); color: var(--muted);
-      padding: 2px 5px; text-align: center; font-size: 10px; font-weight: 700;
-      white-space: nowrap; cursor: pointer;
+    .px-syn-card.active { border: 1.5px solid var(--er); background: var(--er-soft); }
+    .px-syn-count {
+      font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: var(--paper); border: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums;
     }
-    .px-syn-chip.active.rescue { border-color: var(--red); background: var(--red-soft); color: var(--red); }
-    .px-syn-chip.active.law { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
-    .px-syn-chip.active.ops { border-color: var(--amber-dark); background: var(--amber-soft); color: #7a4b00; }
+    .px-syn-card.active .px-syn-count { background: var(--er); color: #fff; border-color: var(--er); }
 
-    /* Onboarding Tip */
-    .px-tip-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      background: #fff8e1; border: 2px solid var(--amber-dark); border-radius: 0;
-      padding: 4px 8px; margin-bottom: 5px; flex-shrink: 0;
-      font-size: 11px; font-weight: 700; color: #6e4506; cursor: pointer;
+    /* Hakimi Partner Circular Avatar (reusing root JPGs with crisp pixel fallback!) */
+    .px-hk-ava {
+      position: relative; display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 50%; background: #fff; border: 2px solid var(--purple);
+      overflow: hidden; flex-shrink: 0;
+    }
+    .px-hk-ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .px-hk-ava .px-hk-fb { display: none; width: 82%; height: 82%; align-items: center; justify-content: center; }
+    .px-hk-ava.fallback img { display: none; }
+    .px-hk-ava.fallback .px-hk-fb { display: flex; }
+    .px-hk-ava-wrap { position: relative; display: inline-flex; flex-shrink: 0; }
+    .px-hk-star-dot {
+      position: absolute; right: -3px; bottom: -2px;
+      width: 16px; height: 16px; border-radius: 50%;
+      background: #fff; border: 1.5px solid var(--purple); color: var(--purple);
+      font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+      line-height: 1;
     }
 
-    /* 4-Scene Pixel Micro-Theater */
+    /* 4-Scene Pixel Micro-Theater (clean rounded inset frame) */
     .px-stage-wrap {
-      flex: 0 0 auto; height: 204px;
-      background: var(--wall); border: 3px solid var(--ink); border-radius: 0;
-      box-shadow: 3px 3px 0 var(--ink);
-      position: relative; overflow: hidden; margin-bottom: 6px;
+      flex: 0 0 auto; height: 186px;
+      background: var(--wall); border: 1px solid #dce1dd; border-radius: 12px;
+      position: relative; overflow: hidden; margin-bottom: 10px;
       display: flex; flex-direction: column;
     }
-    @media (max-height: 760px) { .px-stage-wrap { height: 184px; } }
+    @media (max-height: 760px) { .px-stage-wrap { height: 166px; } }
     .px-stage-wall { flex: 1; position: relative; overflow: hidden; }
-    /* Scene 1: Clinic (green-white) */
     .px-stage-wrap.scene-clinic .px-stage-wall {
-      background: linear-gradient(to bottom, #e6ece8 0 64%, #b8cfc5 64% 69%, #d2e0d9 69% 100%);
+      background: linear-gradient(to bottom, #edf2ef 0 64%, #cfe0d8 64% 68%, #e1ebe6 68% 100%);
     }
-    /* Scene 2: Emergency (warm coral monitor wall) */
     .px-stage-wrap.scene-emergency .px-stage-wall {
-      background: linear-gradient(to bottom, #f7e6e1 0 62%, #d89f94 62% 68%, #ebd0c8 68% 100%);
+      background: linear-gradient(to bottom, #f8ece8 0 62%, #e2b8ae 62% 67%, #f0dbd5 67% 100%);
     }
-    /* Scene 3: Ward / Lounge (cool blue-white curtains) */
     .px-stage-wrap.scene-lounge .px-stage-wall {
       background:
-        repeating-linear-gradient(to right, rgba(35,83,140,0.08) 0 18px, transparent 18px 36px),
-        linear-gradient(to bottom, #e7eef6 0 64%, #abc2d9 64% 69%, #d2e0ee 69% 100%);
+        repeating-linear-gradient(to right, rgba(35,83,140,0.05) 0 20px, transparent 20px 40px),
+        linear-gradient(to bottom, #eef3f8 0 64%, #c2d4e6 64% 68%, #dce7f2 68% 100%);
     }
-    /* Scene 4: Boss (night shift spotlight hall) */
     .px-stage-wrap.scene-boss .px-stage-wall {
       background:
-        linear-gradient(125deg, transparent 28%, rgba(255,224,138,0.14) 28% 58%, transparent 58%),
+        linear-gradient(125deg, transparent 28%, rgba(255,224,138,0.12) 28% 58%, transparent 58%),
         linear-gradient(to bottom, var(--boss-bg-top, #28181b) 0 66%, var(--boss-bg-bot, #3d2226) 66% 100%);
     }
     .px-stage-wrap.scene-boss .px-floor {
       background-color: #2f2a2d;
       background-image:
-        linear-gradient(45deg, #242022 25%, transparent 25%),
-        linear-gradient(-45deg, #242022 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #242022 75%),
-        linear-gradient(-45deg, transparent 75%, #242022 75%);
+        linear-gradient(45deg, #262225 25%, transparent 25%),
+        linear-gradient(-45deg, #262225 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #262225 75%),
+        linear-gradient(-45deg, transparent 75%, #262225 75%);
+      border-top-color: #1f1b1d;
     }
     .px-stage-wrap.scene-boss .px-ecg-strip { display: none; }
     .px-ecg-strip {
       position: absolute; left: 0; right: 0; bottom: 16px; height: 2px;
-      background: rgba(201,59,43,0.35); display: none;
+      background: rgba(201,59,43,0.22); display: none;
     }
     .px-stage-wrap.scene-emergency .px-ecg-strip { display: block; }
 
     .px-wall-sign {
       position: absolute; top: 8px; left: 8px;
-      background: var(--er); color: #fff; border: 2px solid var(--ink); border-radius: 0;
-      padding: 2px 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.3px;
-      box-shadow: 2px 2px 0 var(--ink);
+      background: rgba(15, 76, 67, 0.9); color: #fff; border-radius: 6px;
+      padding: 2px 8px; font-size: 10.5px; font-weight: 700;
     }
-    .px-wall-sign.emergency { background: var(--red); }
+    .px-wall-sign.emergency { background: rgba(201, 59, 43, 0.92); }
     .px-wall-sign.boss { background: var(--boss-accent, #c93b2b); }
-    .px-wall-cross { position: absolute; top: 8px; left: 49%; transform: translateX(-50%); width: 18px; height: 18px; }
-    .px-wall-clock { position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; }
+    .px-wall-cross { position: absolute; top: 9px; left: 50%; transform: translateX(-50%); width: 14px; height: 14px; opacity: 0.5; }
+    .px-wall-clock { display: none; }
 
-    /* Continuous Rehab Progress Bar */
+    /* Continuous Rehab Progress Bar (soft pill bar inside stage) */
     .px-rehab-box {
-      position: absolute; top: 34px; right: 8px; width: 158px; z-index: 8;
-      background: var(--paper); border: 2px solid var(--ink); padding: 3px 6px;
-      box-shadow: 2px 2px 0 rgba(29,36,34,0.18);
+      position: absolute; top: 8px; right: 8px; width: 152px; z-index: 8;
+      background: rgba(255,255,255,0.92); border: 1px solid #d5dcd8; border-radius: 10px;
+      padding: 4px 7px;
     }
-    .px-rehab-track { height: 10px; background: #e8e3d8; border: 2px solid var(--ink); overflow: hidden; }
-    .px-rehab-fill { height: 100%; background: var(--red); transition: width 0.28s steps(6), background-color 0.24s ease; }
+    .px-rehab-track { height: 7px; background: #eaedea; border-radius: 999px; overflow: hidden; }
+    .px-rehab-fill { height: 100%; background: var(--red); border-radius: 999px; transition: width 0.28s ease, background-color 0.24s ease; }
     .px-rehab-fill.mid { background: var(--amber); }
     .px-rehab-fill.high { background: var(--er); }
     .px-rehab-lbl {
@@ -231,7 +270,7 @@
 
     /* Checkerboard pixel floor */
     .px-floor {
-      height: 54px; position: relative; flex-shrink: 0;
+      height: 50px; position: relative; flex-shrink: 0;
       background-color: var(--tile-a);
       background-image:
         linear-gradient(45deg, var(--tile-b) 25%, transparent 25%),
@@ -240,31 +279,19 @@
         linear-gradient(-45deg, transparent 75%, var(--tile-b) 75%);
       background-size: 24px 24px;
       background-position: 0 0, 0 12px, 12px -12px, -12px 0;
-      border-top: 2px solid var(--ink);
+      border-top: 1px solid #d6dcd8;
     }
 
     /* Characters with crisp integer idle animations */
     .px-doctor-slot {
-      position: absolute; left: 8px; bottom: 14px; width: 60px; height: 68px; z-index: 5;
+      position: absolute; left: 10px; bottom: 12px; width: 58px; height: 66px; z-index: 5;
       animation: pxDocIdle 1.8s steps(2) infinite alternate;
     }
     @keyframes pxDocIdle { from { transform: translateY(0); } to { transform: translateY(-2px); } }
-    .px-doctor-slot.fever {
-      outline: 2px solid var(--amber); outline-offset: 2px;
-      background: rgba(242, 193, 78, 0.16);
-    }
-    .px-doctor-slot.fever::before,
-    .px-doctor-slot.fever::after {
-      content: ""; position: absolute; width: 6px; height: 6px;
-      background: var(--amber); border: 2px solid var(--ink);
-      animation: pxStarBlink 0.6s steps(2) infinite alternate;
-    }
-    .px-doctor-slot.fever::before { top: -8px; left: 4px; }
-    .px-doctor-slot.fever::after { top: -4px; right: -4px; animation-delay: 0.3s; }
-    @keyframes pxStarBlink { from { opacity: 1; } to { opacity: 0.3; } }
+    .px-doctor-slot.fever { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 6px; }
 
     .px-hakimi-slot {
-      position: absolute; left: 96px; bottom: 56px; width: 42px; height: 48px; z-index: 6;
+      position: absolute; left: 96px; bottom: 52px; width: 42px; height: 48px; z-index: 6;
       cursor: pointer;
     }
     .px-hakimi-slot.idle { animation: pxHakimiIdle 2.0s steps(2) infinite alternate; }
@@ -276,13 +303,13 @@
 
     .px-hk-bubble {
       position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
-      background: var(--purple-soft); color: var(--purple-dark);
-      border: 2px solid var(--purple); padding: 1px 5px; font-size: 9.5px; font-weight: 700;
+      background: #fff; color: var(--purple-dark);
+      border: 1px solid var(--purple); border-radius: 999px;
+      padding: 1px 7px; font-size: 9.5px; font-weight: 700;
       white-space: nowrap; pointer-events: none; z-index: 12;
-      box-shadow: 2px 2px 0 rgba(63,70,148,0.2);
     }
 
-    .px-desk-slot { position: absolute; left: 54px; bottom: 6px; width: 86px; height: 54px; z-index: 6; }
+    .px-desk-slot { position: absolute; left: 56px; bottom: 5px; width: 84px; height: 52px; z-index: 6; }
     .px-desk-slot.slam { animation: pxDeskSlam 0.56s steps(5); }
     @keyframes pxDeskSlam {
       0%,100% { transform: translate(0, 0); }
@@ -291,14 +318,14 @@
       75% { transform: translate(3px, 2px); }
     }
     .px-shield-flag {
-      position: absolute; left: 10px; bottom: 86px; z-index: 9;
-      background: var(--blue); color: #fff; border: 2px solid var(--ink);
-      padding: 1px 6px; font-size: 9.5px; font-weight: 700; box-shadow: 2px 2px 0 var(--ink);
+      position: absolute; left: 10px; bottom: 80px; z-index: 9;
+      background: var(--blue); color: #fff; border-radius: 999px;
+      padding: 1px 7px; font-size: 9.5px; font-weight: 700;
     }
 
     /* Slide-in Pixel Nurse giving a shot! */
     .px-nurse-actor {
-      position: absolute; left: 120px; bottom: 12px; width: 48px; height: 54px;
+      position: absolute; left: 122px; bottom: 10px; width: 48px; height: 54px;
       z-index: 11; opacity: 0; pointer-events: none; transform: translateX(-48px);
     }
     .px-nurse-actor.anim-inject { animation: pxNurseInject 0.86s steps(8) forwards; }
@@ -320,26 +347,26 @@
     }
     .px-skip-cue {
       position: absolute; left: 8px; top: 32px; z-index: 18;
-      background: var(--ink); color: #ffe08a; border: 2px solid #ffe08a;
-      padding: 1px 6px; font-size: 9.5px; font-weight: 700;
+      background: rgba(26,32,30,0.88); color: #fff; border-radius: 999px;
+      padding: 2px 8px; font-size: 9.5px; font-weight: 700;
       opacity: 0; pointer-events: none;
     }
     .px-stage-wrap.anim-playing { cursor: pointer; }
     .px-stage-wrap.anim-playing .px-skip-cue { opacity: 1; }
     .px-opts.anim-dim, .px-items-row.anim-dim, .px-chief-bar.anim-dim {
-      opacity: 0.42; pointer-events: none;
+      opacity: 0.45; pointer-events: none;
     }
 
     /* Patient Queue with idle pacing */
     .px-queue {
-      position: absolute; left: 170px; right: 6px; bottom: 10px; height: 92px;
+      position: absolute; left: 174px; right: 6px; bottom: 9px; height: 88px;
       display: flex; align-items: flex-end; gap: 6px; z-index: 7;
     }
     .px-patient {
-      position: relative; width: 58px; height: 66px; flex-shrink: 0;
+      position: relative; width: 56px; height: 64px; flex-shrink: 0;
       animation: pxPatIdle 2.4s steps(4) infinite;
     }
-    .px-patient.boss { width: 72px; height: 82px; }
+    .px-patient.boss { width: 70px; height: 80px; }
     @keyframes pxPatIdle {
       0%,100% { transform: translate(0, 0); }
       25% { transform: translate(2px, -2px); }
@@ -348,15 +375,15 @@
     }
 
     .px-float-num {
-      position: absolute; top: -24px; left: 50%; transform: translateX(-50%);
-      background: var(--paper); border: 2px solid var(--ink);
-      padding: 1px 6px; font-size: 11px; font-weight: 700; white-space: nowrap;
+      position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
+      background: #fff; border: 1px solid var(--line); border-radius: 999px;
+      padding: 1px 8px; font-size: 11px; font-weight: 700; white-space: nowrap;
       z-index: 14; pointer-events: none;
       animation: pxFloatUp 0.85s steps(6) forwards;
     }
-    .px-float-num.best { background: var(--er); color: #fff; }
-    .px-float-num.ok { background: var(--amber-soft); color: #7a4b00; border-color: var(--amber-dark); }
-    .px-float-num.bad { background: var(--red); color: #fff; }
+    .px-float-num.best { background: var(--er); color: #fff; border-color: var(--er); }
+    .px-float-num.ok { background: var(--amber-soft); color: #8a5600; border-color: #eed49b; }
+    .px-float-num.bad { background: var(--red); color: #fff; border-color: var(--red); }
     @keyframes pxFloatUp {
       0% { opacity: 1; transform: translate(-50%, 4px); }
       75% { opacity: 1; transform: translate(-50%, -16px); }
@@ -387,342 +414,350 @@
       100% { transform: translate(0, 0); }
     }
 
-    /* Short Red Hit Flash on Wrong Answer (zero spoiler reveal!) */
     .px-hit-flash {
       position: absolute; inset: 0; background: var(--red); opacity: 0; pointer-events: none; z-index: 20;
     }
     .px-hit-flash.fire { animation: pxRedFlash 0.28s ease-out; }
-    @keyframes pxRedFlash { 0% { opacity: 0.38; } 100% { opacity: 0; } }
+    @keyframes pxRedFlash { 0% { opacity: 0.32; } 100% { opacity: 0; } }
 
     .px-roast-bar {
-      position: absolute; left: 8px; right: 8px; bottom: 4px;
+      position: absolute; left: 8px; right: 8px; bottom: 5px;
       text-align: center; pointer-events: none; z-index: 15;
     }
     .px-roast-pill {
       display: inline-block; font-size: 11px; font-weight: 700;
-      padding: 2px 8px; border: 2px solid var(--ink);
-      background: var(--ink); color: #ffe08a; box-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+      padding: 2px 10px; border-radius: 999px;
+      background: rgba(26,32,30,0.9); color: #ffe7a8;
     }
     .px-roast-pill.bad { background: var(--red); color: #fff; }
     .px-roast-pill.good { background: var(--er); color: #fff; }
 
-    /* Battle Card & Options */
-    .px-battle { flex: 1; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+    /* Battle Card & Spacious Options */
+    .px-battle { flex: 1; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
     .px-card {
-      background: var(--paper); border: 2px solid var(--ink);
-      border-left: 6px solid var(--er); border-radius: 0;
-      padding: 10px 12px; box-shadow: 3px 3px 0 var(--ink);
+      background: var(--paper); border: 1px solid var(--line);
+      border-radius: 14px; padding: 14px 16px;
+      box-shadow: var(--shadow-card);
       display: flex; flex-direction: column; justify-content: center;
-      flex: 1; min-height: 88px;
+      flex: 1; min-height: 98px;
     }
-    .px-card[data-kind="急诊红线"] { border-left-color: var(--red); }
-    .px-card[data-kind="用药避坑"] { border-left-color: var(--amber); }
-    .px-card[data-kind="伦理法规"] { border-left-color: var(--blue); }
-    .px-card[data-kind="医院生态"] { border-left-color: var(--er); }
-    .px-card.is-boss { background: #fff6e8; border-color: var(--red); border-left-width: 8px; }
+    .px-card.is-boss { border: 1.5px solid #ebbdb7; background: #fffbfa; }
     .px-card-meta {
-      display: flex; justify-content: space-between; align-items: center; gap: 6px;
-      font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; font-variant-numeric: tabular-nums;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 8px; font-variant-numeric: tabular-nums;
     }
+    .px-card-meta-left { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; min-width: 0; }
+    .px-card-meta-right { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .px-kind-tag {
-      display: inline-block; padding: 1px 6px; border: 2px solid var(--ink);
-      font-size: 10px; font-weight: 700; background: var(--er-soft); color: var(--er);
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; background: var(--er-soft); color: var(--er);
     }
     .px-card[data-kind="急诊红线"] .px-kind-tag { background: var(--red-soft); color: var(--red); }
-    .px-card[data-kind="用药避坑"] .px-kind-tag { background: var(--amber-soft); color: #7a4b00; }
+    .px-card[data-kind="用药避坑"] .px-kind-tag { background: var(--amber-soft); color: #8a5600; }
     .px-card[data-kind="伦理法规"] .px-kind-tag { background: var(--blue-soft); color: var(--blue); }
     .px-tier-pill {
-      display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 5px;
-      border: 2px solid var(--amber-dark); background: var(--amber-soft); color: #7a4b00; margin-left: 4px;
+      display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      background: var(--amber-soft); color: #8a5600;
     }
-    .px-tier-pill.t3 {
-      border-color: var(--red); background: var(--red-soft); color: var(--red);
-    }
+    .px-tier-pill.t3 { background: var(--red-soft); color: var(--red); }
     .px-golden-strip {
-      display: flex; align-items: center; gap: 6px; margin-bottom: 4px;
-      font-size: 10px; font-weight: 700; color: #7a4b00;
+      display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+      font-size: 11px; font-weight: 700; color: #8a5600;
     }
     .px-golden-track {
-      flex: 1; height: 6px; background: #ece8dc; border: 2px solid var(--amber-dark); overflow: hidden;
+      flex: 1; height: 5px; background: #edece8; border-radius: 999px; overflow: hidden;
     }
     .px-golden-fill {
-      height: 100%; width: 100%; background: var(--amber);
+      height: 100%; width: 100%; background: var(--amber); border-radius: 999px;
       transition: width 8s linear;
     }
     .px-golden-strip.expired { color: var(--muted); }
-    .px-golden-strip.expired .px-golden-track { border-color: #c3cac4; }
     .px-golden-strip.expired .px-golden-fill { width: 0% !important; transition: none; }
-    .px-card-tag { font-size: 24px; font-weight: 700; letter-spacing: 0.3px; line-height: 1.2; color: var(--ink); margin: 0 0 4px; }
+    .px-card-tag { font-size: 24px; font-weight: 700; line-height: 1.25; color: var(--ink); margin: 0 0 6px; }
     .px-card-sub {
       display: inline-block; align-self: flex-start;
-      background: var(--bg); border-left: 3px solid var(--ink);
-      padding: 2px 8px; font-size: 12.5px; font-weight: 700; color: var(--ink);
+      background: var(--surface); border-radius: 8px;
+      padding: 4px 10px; font-size: 13px; font-weight: 700; color: var(--muted);
     }
 
-    /* 3 Option Buttons */
-    .px-opts { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+    /* 3 Spacious Option Buttons */
+    .px-opts { display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; }
     .px-opt-btn {
-      width: 100%; min-height: 49px; padding: 8px 12px;
+      width: 100%; min-height: 54px; padding: 10px 14px;
       background: var(--paper); color: var(--ink);
-      border: 2px solid var(--ink); border-radius: 0;
-      box-shadow: 0 4px 0 var(--ink);
-      font-size: 15.5px; font-weight: 700; letter-spacing: 0.3px; cursor: pointer;
-      display: flex; align-items: center; gap: 9px; text-align: left;
-      transition: transform 0.05s steps(2), box-shadow 0.05s steps(2);
+      border: 1px solid var(--line); border-radius: 14px;
+      box-shadow: var(--shadow-card);
+      font-size: 15.5px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; gap: 11px; text-align: left;
+      transition: transform 0.08s ease, border-color 0.14s ease, background 0.14s ease;
     }
-    .px-opt-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+    .px-opt-btn:active:not(:disabled) { transform: scale(0.985); border-color: var(--er); }
     .px-opt-key {
-      width: 24px; height: 24px; flex-shrink: 0;
-      border: 2px solid var(--ink); background: var(--bg);
+      width: 26px; height: 26px; flex-shrink: 0; border-radius: 50%;
+      background: var(--surface); color: var(--muted); border: 1px solid var(--line);
       display: inline-flex; align-items: center; justify-content: center;
-      font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+      font-size: 12.5px; font-weight: 700;
     }
     .px-opt-hint {
-      margin-left: auto; font-size: 10px; font-weight: 700;
-      background: var(--purple-soft); color: var(--purple-dark); border: 2px solid var(--purple);
-      padding: 1px 5px; white-space: nowrap;
+      margin-left: auto; font-size: 11px; font-weight: 700;
+      background: var(--er-soft); color: var(--er); border-radius: 999px;
+      padding: 2px 8px; white-space: nowrap;
     }
-    .px-opt-btn.hit-best { background: var(--er); color: #fff; box-shadow: 0 4px 0 var(--er-dark); }
-    .px-opt-btn.hit-best .px-opt-key { background: #fff; color: var(--er); }
-    .px-opt-btn.hit-ok { background: var(--amber); color: var(--ink); box-shadow: 0 4px 0 var(--amber-dark); }
-    .px-opt-btn.hit-bad { background: var(--red); color: #fff; box-shadow: 0 4px 0 var(--red-dark); }
-    .px-opt-btn.hit-bad .px-opt-key { background: #fff; color: var(--red); }
+    .px-opt-btn.hit-best { background: var(--er); color: #fff; border-color: var(--er); }
+    .px-opt-btn.hit-best .px-opt-key { background: #fff; color: var(--er); border-color: #fff; }
+    .px-opt-btn.hit-ok { background: var(--amber); color: #fff; border-color: var(--amber); }
+    .px-opt-btn.hit-ok .px-opt-key { background: #fff; color: var(--amber-dark); border-color: #fff; }
+    .px-opt-btn.hit-bad { background: var(--red); color: #fff; border-color: var(--red); }
+    .px-opt-btn.hit-bad .px-opt-key { background: #fff; color: var(--red); border-color: #fff; }
     .px-opt-btn.eliminated {
-      background: #eceae3; color: #8c9491; border-style: dashed; border-color: #adb4b0;
+      background: var(--surface); color: #9ea6a3; border: 1px dashed #d3d7d3;
       box-shadow: none; text-decoration: line-through; cursor: not-allowed;
     }
 
-    /* Action Bar */
-    .px-items-row { display: grid; grid-template-columns: 1fr 1fr 0.92fr; gap: 5px; flex-shrink: 0; }
+    /* Clean 4-button Bottom Action Bar (2 items + synergy + hint) */
+    .px-items-row { display: grid; grid-template-columns: 1fr 1fr 0.78fr 0.96fr; gap: 6px; flex-shrink: 0; }
     .px-item-slot {
       min-height: 40px; padding: 4px 6px;
-      border: 2px dashed #aab3ae; background: #e9e7df; color: var(--muted);
-      border-radius: 0; font-size: 11px; font-weight: 700;
-      display: flex; align-items: center; justify-content: center; gap: 4px;
-      cursor: default; white-space: nowrap;
+      border: 1px dashed #d5d9d5; background: var(--surface); color: var(--muted);
+      border-radius: 12px; font-size: 11.5px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; gap: 3px;
+      cursor: default; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .px-item-slot.filled {
-      border: 2px solid var(--ink); background: var(--amber-soft); color: var(--ink);
-      box-shadow: 0 3px 0 var(--amber-dark); cursor: pointer;
+      border: 1.5px solid var(--er); background: var(--er-soft); color: var(--er);
+      cursor: pointer;
     }
-    .px-item-slot.filled:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--amber-dark); }
+    .px-item-slot.filled:active { transform: scale(0.97); }
+    .px-item-slot.syn-btn {
+      border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+      cursor: pointer; box-shadow: var(--shadow-card);
+    }
+    .px-item-slot.syn-btn.has-act { border-color: var(--er); color: var(--er); }
     .px-item-slot.ask-hk {
-      border: 2px solid var(--purple); background: var(--purple-soft); color: var(--purple-dark);
-      box-shadow: 0 3px 0 var(--purple-dark); cursor: pointer;
+      border: 1.5px solid var(--er); background: var(--paper); color: var(--er);
+      cursor: pointer;
     }
     .px-item-slot.ask-hk:disabled {
-      border: 2px dashed #b9b6cb; background: #efedf4; color: #8e8aa0; box-shadow: none; cursor: not-allowed;
+      border: 1px solid var(--line); background: var(--surface); color: #9aa3a0; cursor: not-allowed;
     }
 
     /* Transition Overview, Augments, Shop & Lounge */
     .px-node-banner {
       width: 100%; text-align: left; cursor: pointer;
-      background: var(--bg); border: 2px solid var(--ink); border-left: 6px solid var(--er); border-radius: 0;
-      padding: 11px 12px; display: flex; align-items: center; gap: 11px;
-      box-shadow: 3px 3px 0 var(--ink);
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+      padding: 13px; display: flex; align-items: center; gap: 12px;
+      box-shadow: var(--shadow-card);
     }
-    .px-node-banner[data-node="emergency"] { border-left-color: var(--red); background: var(--red-soft); }
-    .px-node-banner[data-node="augment"] { border-left-color: var(--purple); background: var(--purple-soft); }
-    .px-node-banner[data-node="shop"] { border-left-color: var(--amber); background: var(--amber-soft); }
-    .px-node-banner[data-node="lounge"] { border-left-color: var(--blue); background: var(--blue-soft); }
-    .px-node-banner[data-node="boss"] { border-left-color: var(--red); background: #fff0eb; }
+    .px-node-banner[data-node="boss"] { border: 1.5px solid #e9bcb6; background: var(--red-soft); }
     .px-node-ico {
-      width: 40px; height: 40px; border: 2px solid var(--ink); background: var(--paper);
+      width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper);
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .px-node-tag {
-      font-size: 10px; font-weight: 700; padding: 1px 5px;
-      border: 2px solid var(--ink); background: var(--paper); color: var(--ink); margin-left: 5px;
+      font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px;
+      background: var(--er-soft); color: var(--er); margin-left: 6px;
     }
     .px-info-box {
-      background: var(--bg); border: 2px solid var(--ink); padding: 8px 10px; margin: 8px 0;
-      font-size: 11.5px; line-height: 1.5; font-weight: 700; color: var(--ink);
+      background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+      padding: 10px 12px; margin: 10px 0;
+      font-size: 12px; line-height: 1.55; font-weight: 700; color: var(--ink);
     }
-    .px-info-box small { display: block; color: var(--muted); font-size: 10.5px; margin-top: 2px; }
+    .px-info-box small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+
     /* Chief manual elimination & Star Challenge & Grade Stamp */
     .px-chief-bar { flex-shrink: 0; }
     .px-chief-btn {
-      width: 100%; border: 2px solid var(--purple); background: var(--purple-soft); color: var(--purple-dark);
-      padding: 5px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+      width: 100%; min-height: 36px; border: 1.5px solid var(--er); background: var(--er-soft); color: var(--er);
+      border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
       display: flex; align-items: center; justify-content: center; gap: 5px;
-      box-shadow: 0 2px 0 var(--purple-dark);
     }
-    .px-chief-btn:disabled { border-style: dashed; border-color: #b9b6cb; background: #efedf4; color: #8e8aa0; box-shadow: none; cursor: not-allowed; }
+    .px-chief-btn:disabled { border: 1px solid var(--line); background: var(--surface); color: #9aa3a0; cursor: not-allowed; }
     .px-star-door {
       width: 100%; text-align: left; cursor: pointer;
-      border: 2px solid var(--ink); border-left: 6px solid var(--er); border-radius: 0;
-      background: var(--er-soft); padding: 11px 12px;
+      border: 1px solid var(--line); border-radius: 14px;
+      background: var(--paper); padding: 13px 14px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      box-shadow: 3px 3px 0 var(--ink);
+      box-shadow: var(--shadow-card); transition: border-color 0.14s ease, transform 0.08s ease;
     }
-    .px-star-door.s2 { border-left-color: var(--amber-dark); background: var(--amber-soft); }
-    .px-star-door.s3 { border-left-color: var(--red); background: var(--red-soft); }
-    .px-star-door:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .px-star-door:active { transform: scale(0.985); }
+    .px-star-door.s2 { border-color: #eed6a4; background: #fffbf2; }
+    .px-star-door.s3 { border-color: #ecc0bb; background: #fff7f6; }
     .px-grade-stamp {
       display: inline-flex; align-items: center; justify-content: center;
-      min-width: 74px; height: 74px; padding: 0 12px;
-      border: 3px solid var(--ink); background: var(--er-soft); color: var(--er);
-      font-size: 40px; font-weight: 700; box-shadow: 4px 4px 0 var(--ink);
-      margin: 4px auto 8px; font-variant-numeric: tabular-nums;
+      min-width: 78px; height: 78px; padding: 0 14px; border-radius: 20px;
+      border: 2px solid var(--er); background: var(--er-soft); color: var(--er);
+      font-size: 38px; font-weight: 700; margin: 4px auto 8px; font-variant-numeric: tabular-nums;
     }
-    .px-grade-stamp.g-sp { background: var(--purple-soft); color: var(--purple-dark); border-color: var(--purple); }
-    .px-grade-stamp.g-s { background: var(--amber-soft); color: #7a4b00; border-color: var(--amber-dark); }
+    .px-grade-stamp.g-sp { background: var(--er); color: #fff; border-color: var(--er); }
+    .px-grade-stamp.g-s { background: var(--amber-soft); color: #8a5600; border-color: var(--amber); }
     .px-grade-stamp.g-a { background: var(--er-soft); color: var(--er); border-color: var(--er); }
     .px-grade-stamp.g-b { background: var(--blue-soft); color: var(--blue); border-color: var(--blue); }
     .px-grade-stamp.g-c { background: var(--red-soft); color: var(--red); border-color: var(--red); }
+
+    .px-partner-strip {
+      display: flex; align-items: center; gap: 10px; text-align: left;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+      padding: 9px 12px; margin-bottom: 10px;
+    }
+    .px-partner-name { font-size: 11px; font-weight: 700; color: var(--purple-dark); }
+    .px-partner-text { font-size: 12.5px; font-weight: 700; color: var(--ink); line-height: 1.4; }
+
     .px-panel-foot {
-      margin-top: auto; padding-top: 8px; border-top: 2px dashed #c8cdc7;
+      margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line-soft);
       font-size: 11px; font-weight: 700; color: var(--muted);
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
 
-    .px-aug-list { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 10px; }
+    .px-aug-list { display: flex; flex-direction: column; gap: 9px; margin: 10px 0 12px; }
     .px-aug-card {
       width: 100%; text-align: left; cursor: pointer;
-      border: 2px solid var(--ink); border-left: 6px solid var(--silver); border-radius: 0;
-      background: var(--silver-soft); padding: 10px 12px;
-      display: flex; align-items: center; gap: 10px; box-shadow: 3px 3px 0 var(--ink);
+      border: 1px solid var(--line); border-radius: 14px;
+      background: var(--paper); padding: 12px 13px;
+      display: flex; align-items: center; gap: 11px; box-shadow: var(--shadow-card);
     }
-    .px-aug-card.gold { border-left-color: var(--amber); background: var(--amber-soft); }
-    .px-aug-card.prism { border-left-color: var(--purple); background: var(--purple-soft); }
-    .px-aug-card:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .px-aug-card.gold { border-color: #eed6a4; background: #fffcf5; }
+    .px-aug-card.prism { border-color: #b7d3cc; background: var(--er-soft); }
+    .px-aug-card:active { transform: scale(0.985); }
     .px-arch-tag {
-      display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 5px;
-      border: 2px solid var(--ink); background: var(--paper); margin-left: 4px;
+      display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+      background: var(--surface); color: var(--muted); margin-left: 5px;
     }
-    .px-arch-tag.rescue { color: var(--red); border-color: var(--red); }
-    .px-arch-tag.law { color: var(--blue); border-color: var(--blue); }
-    .px-arch-tag.ops { color: #7a4b00; border-color: var(--amber-dark); }
+    .px-arch-tag.rescue { color: var(--red); background: var(--red-soft); }
+    .px-arch-tag.law { color: var(--blue); background: var(--blue-soft); }
+    .px-arch-tag.ops { color: #8a5600; background: var(--amber-soft); }
 
-    .px-shop-grid { display: flex; flex-direction: column; gap: 7px; margin: 8px 0 10px; }
+    .px-shop-grid { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 12px; }
     .px-shop-card {
-      background: var(--bg); border: 2px solid var(--ink);
-      padding: 9px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      box-shadow: 2px 2px 0 rgba(29,36,34,0.16);
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+      padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .px-shop-card.bought { opacity: 0.5; }
-    .px-shop-card.easter { background: var(--purple-soft); border-color: var(--purple); }
-    .px-shop-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .px-shop-card.bought { opacity: 0.52; }
+    .px-shop-card.easter { background: var(--purple-soft); border-color: #c9c7f2; }
+    .px-shop-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .px-shop-ico {
-      width: 34px; height: 34px; border: 2px solid var(--ink); background: var(--paper);
+      width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper);
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .px-shop-name { font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 4px; }
+    .px-shop-name { font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .px-shop-type {
-      font-size: 9.5px; font-weight: 700; padding: 1px 4px; border: 2px solid var(--ink);
-      background: var(--amber-soft); color: #7a4b00;
+      font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+      background: var(--amber-soft); color: #8a5600;
     }
     .px-shop-type.passive { background: var(--er-soft); color: var(--er); }
-    .px-shop-type.easter { background: #e6e0fa; color: var(--purple-dark); border-color: var(--purple-dark); }
+    .px-shop-type.easter { background: #e8e6fb; color: var(--purple-dark); }
     .px-shop-desc { font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 2px; }
     .px-buy-btn {
-      border: 2px solid var(--ink); background: var(--er); color: #fff;
-      border-radius: 0; padding: 7px 9px; font-size: 11.5px; font-weight: 700;
-      cursor: pointer; white-space: nowrap; box-shadow: 0 3px 0 var(--er-dark); font-variant-numeric: tabular-nums;
+      border: 1px solid transparent; background: var(--er); color: #fff;
+      border-radius: 999px; padding: 7px 12px; font-size: 12px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; font-variant-numeric: tabular-nums;
     }
-    .px-buy-btn.free { background: var(--purple); box-shadow: 0 3px 0 var(--purple-dark); }
-    .px-buy-btn.swap { background: var(--amber); color: var(--ink); box-shadow: 0 3px 0 var(--amber-dark); }
-    .px-buy-btn:disabled { background: #c9cfcb; color: #5b6360; box-shadow: none; cursor: not-allowed; }
+    .px-buy-btn.free { background: var(--purple); }
+    .px-buy-btn.swap { background: var(--amber); color: #fff; }
+    .px-buy-btn:disabled { background: #e3e6e3; color: #8a9390; cursor: not-allowed; }
     .px-shop-actions { display: grid; grid-template-columns: 1fr 1.5fr; gap: 8px; margin-top: auto; }
 
     /* Home */
+    .px-home-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
     .px-home-hero {
-      border: 2px solid var(--ink); background: var(--wall);
-      padding: 6px 8px; margin: 4px 0 8px; position: relative;
-      display: flex; align-items: flex-end; justify-content: center; gap: 6px; height: 82px;
-      background-image: linear-gradient(to bottom, #e6ece8 0 68%, #c0d2ca 68% 74%, #e6e3d9 74% 100%);
+      border: 1px solid #dce1dd; border-radius: 12px; background: var(--wall);
+      padding: 6px 8px; margin: 0 0 12px; position: relative;
+      display: flex; align-items: flex-end; justify-content: center; gap: 6px; height: 86px;
+      background-image: linear-gradient(to bottom, #edf2ef 0 68%, #cfe0d8 68% 72%, #f4f5f2 72% 100%);
     }
-    .px-diff-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 5px; }
+    .px-diff-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 7px; }
     .px-diff-btn {
-      border: 2px solid var(--ink); background: var(--bg); color: var(--ink);
-      padding: 6px 4px; text-align: center; cursor: pointer; font-size: 12px; font-weight: 700;
+      border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink);
+      padding: 9px 4px; text-align: center; cursor: pointer; font-size: 12.5px; font-weight: 700;
+      transition: background 0.14s ease, border-color 0.14s ease;
     }
-    .px-diff-btn.active { background: var(--er); color: #fff; box-shadow: 2px 2px 0 var(--ink); }
-    .px-diff-btn.locked { background: #eae7de; color: #8c9491; border-style: dashed; border-color: #adb4b0; }
+    .px-diff-btn.active { background: var(--er); color: #fff; border-color: var(--er); }
+    .px-diff-btn.locked { background: #f3f4f2; color: #9aa3a0; border-style: dashed; }
     .px-diff-desc {
-      font-size: 10.5px; font-weight: 700; color: var(--muted); text-align: center;
-      background: var(--bg); border: 2px solid var(--ink); padding: 4px 6px; margin-bottom: 7px;
+      font-size: 11px; font-weight: 700; color: var(--muted); text-align: center;
+      background: var(--surface); border-radius: 10px; padding: 6px 8px; margin-bottom: 10px;
     }
-    .px-summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 0 0 7px; font-variant-numeric: tabular-nums; }
-    .px-sum-box { background: var(--bg); border: 2px solid var(--ink); padding: 5px 4px; text-align: center; }
-    .px-sum-v { font-size: 16px; font-weight: 700; }
-    .px-sum-k { font-size: 10px; font-weight: 700; color: var(--muted); }
-    .px-ending-strip { background: var(--bg); border: 2px solid var(--ink); padding: 6px 7px; margin-bottom: 7px; }
-    .px-ending-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; margin-bottom: 5px; }
-    .px-ending-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+    .px-summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 10px; font-variant-numeric: tabular-nums; }
+    .px-sum-box { background: var(--surface); border: 1px solid var(--line-soft); border-radius: 12px; padding: 8px 4px; text-align: center; }
+    .px-sum-v { font-size: 17px; font-weight: 700; color: var(--ink); }
+    .px-sum-k { font-size: 10.5px; font-weight: 700; color: var(--muted); margin-top: 1px; }
+    .px-ending-strip { background: var(--surface); border: 1px solid var(--line-soft); border-radius: 12px; padding: 9px 10px; margin-bottom: 12px; }
+    .px-ending-head { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 700; margin-bottom: 7px; }
+    .px-ending-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .px-ending-badge {
-      border: 2px solid #aab3ae; background: #edeae1; color: var(--muted);
-      padding: 4px 3px; text-align: center; cursor: pointer;
+      border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--muted);
+      padding: 6px 4px; text-align: center; cursor: pointer;
       display: flex; align-items: center; justify-content: center; gap: 3px;
-      font-size: 10.5px; font-weight: 700; white-space: nowrap;
+      font-size: 11px; font-weight: 700; white-space: nowrap;
     }
-    .px-ending-badge.unlocked { border-color: var(--ink); background: var(--er-soft); color: var(--er); box-shadow: 2px 2px 0 rgba(29,36,34,0.2); }
-    .px-ending-badge.unlocked.rar-perfect { background: var(--amber-soft); color: #7a4b00; border-color: var(--amber-dark); }
-    .px-ending-badge.unlocked.rar-easter { background: var(--blue-soft); color: var(--blue); border-color: var(--blue); }
-    .px-ending-badge.unlocked.rar-partner { background: var(--purple-soft); color: var(--purple-dark); border-color: var(--purple); }
-    .px-ending-badge.unlocked.rar-fail { background: var(--red-soft); color: var(--red); border-color: var(--red); }
+    .px-ending-badge.unlocked { border-color: #b7d3cc; background: var(--er-soft); color: var(--er); }
+    .px-ending-badge.unlocked.rar-perfect { background: var(--amber-soft); color: #8a5600; border-color: #eed49b; }
+    .px-ending-badge.unlocked.rar-easter { background: var(--blue-soft); color: var(--blue); border-color: #c6d7eb; }
+    .px-ending-badge.unlocked.rar-partner { background: var(--purple-soft); color: var(--purple-dark); border-color: #c9c7f2; }
+    .px-ending-badge.unlocked.rar-fail { background: var(--red-soft); color: var(--red); border-color: #ecc0bb; }
 
     .px-star-box {
-      background: var(--purple-soft); border: 2px solid var(--purple);
-      padding: 7px 10px; margin-bottom: 8px; font-size: 12px; font-weight: 700;
-      color: var(--purple-dark); font-variant-numeric: tabular-nums;
+      background: var(--er-soft); border: 1px solid #c5dbd6; border-radius: 12px;
+      padding: 8px 12px; margin-bottom: 10px; font-size: 12.5px; font-weight: 700;
+      color: var(--er); font-variant-numeric: tabular-nums;
     }
-    .px-replay { margin-top: 8px; background: var(--bg); border: 2px solid var(--ink); padding: 7px 9px; text-align: left; }
-    .px-replay summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; }
+    .px-replay { margin-top: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 9px 11px; text-align: left; }
+    .px-replay summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; }
     .px-replay summary::-webkit-details-marker { display: none; }
     .px-replay summary::after { content: "▾"; color: var(--muted); }
     .px-replay[open] summary::after { content: "▴"; }
-    .px-replay-list { margin-top: 6px; display: flex; flex-direction: column; gap: 5px; max-height: 150px; overflow-y: auto; }
-    .px-replay-item { background: var(--paper); border: 2px solid var(--ink); border-left: 4px solid var(--red); padding: 6px 8px; font-size: 11px; line-height: 1.4; }
+    .px-replay-list { margin-top: 7px; display: flex; flex-direction: column; gap: 6px; max-height: 150px; overflow-y: auto; }
+    .px-replay-item { background: var(--paper); border: 1px solid var(--line); border-left: 3px solid var(--red); border-radius: 8px; padding: 7px 9px; font-size: 11.5px; line-height: 1.45; }
 
     .px-toast {
-      position: absolute; top: 8px; left: 50%; transform: translateX(-50%) translateY(-6px);
-      max-width: calc(100% - 176px); overflow: hidden; text-overflow: ellipsis;
-      opacity: 0; pointer-events: none; z-index: 95;
-      background: var(--ink); color: #ffe08a; border: 2px solid #ffe08a;
-      padding: 3px 8px; font-size: 11px; font-weight: 700; white-space: nowrap;
+      position: fixed; top: 54px; left: 50%; transform: translateX(-50%) translateY(-8px);
+      max-width: calc(100vw - 40px); overflow: hidden; text-overflow: ellipsis;
+      opacity: 0; pointer-events: none; z-index: 160;
+      background: rgba(26,32,30,0.92); color: #fff; border-radius: 999px;
+      padding: 6px 14px; font-size: 12px; font-weight: 700; white-space: nowrap;
       transition: opacity 0.16s ease, transform 0.16s ease;
     }
     .px-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* Solid dark mask modals */
+    /* Solid dark mask modals (opaque tint, zero blur) */
     .px-mask, .er-mask {
-      position: fixed; inset: 0; background: rgba(16, 26, 24, 0.7);
-      display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 120;
+      position: fixed; inset: 0; background: rgba(20, 26, 24, 0.56);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 140;
     }
     .er-modal {
-      width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto;
-      background: var(--paper); border: 3px solid var(--ink); padding: 13px; box-shadow: 4px 4px 0 var(--ink);
+      width: 100%; max-width: 400px; max-height: 88vh; overflow-y: auto;
+      background: var(--paper); border: 1px solid var(--line); border-radius: 16px;
+      padding: 16px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
     }
     .er-chip-btn {
-      border: 2px solid var(--ink); background: var(--bg); color: var(--ink);
-      padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+      border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink);
+      padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .er-btn-primary {
-      width: 100%; border: 2px solid var(--ink); background: var(--er); color: #fff;
-      font-weight: 700; box-shadow: 0 3px 0 var(--er-dark); cursor: pointer;
+      width: 100%; border: none; border-radius: 999px; background: var(--er); color: #fff;
+      font-weight: 700; cursor: pointer;
     }
-    .px-skill-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 10px 0; }
-    .px-skill-card { background: var(--bg); border: 2px solid var(--ink); padding: 8px; display: flex; flex-direction: column; gap: 4px; text-align: left; }
-    .px-skill-card.owned { background: var(--purple-soft); border-color: var(--purple); }
-    .px-foot { text-align: center; font-size: 10px; color: var(--muted); margin-top: 5px; flex-shrink: 0; line-height: 1.35; }
+    .px-skill-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 4px; }
+    .px-skill-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 5px; text-align: left; }
+    .px-skill-card.owned { background: var(--er-soft); border-color: #b7d3cc; }
+    .px-foot { text-align: center; font-size: 10px; color: var(--muted); margin-top: 6px; flex-shrink: 0; line-height: 1.4; }
   </style>
 </head>
 <body>
   <main class="px-app" id="app">
     <div class="px-toast" id="px-toast"></div>
-    <div class="px-top">
-      <div class="px-top-left">
-        <a class="px-chip" href="index.html#menu">‹ 主站</a>
-        <span class="px-chip star" id="top-star">✦ 0</span>
+    <div class="px-top" id="px-top">
+      <div class="px-top-left" id="top-left">
+        <a class="px-chip" href="index.html#menu">‹ 大厅</a>
+      </div>
+      <div class="px-top-center" id="top-center">
+        <span class="px-chip star" id="top-star"><span class="px-star-glyph">✦</span><span>0</span></span>
       </div>
       <div class="px-top-right">
-        <span class="px-chip coin" id="top-coin">¥0</span>
-        <button class="px-chip" id="btn-mute" type="button">音开</button>
+        <button class="px-chip icon-only" id="btn-mute" type="button" aria-label="切换音效"></button>
       </div>
     </div>
     <div id="view" style="flex:1;display:flex;flex-direction:column;min-height:0;"></div>
-    <div class="px-foot">原创像素绘制 · 角色参考：ZipZipPipe（非盈利像素二创纪念，侵权联系删除） · 娱乐简化机制，仅供参考，不构成正式医疗建议</div>
+    <div class="px-foot">V2.8 · 94卡 · 角色参考：ZipZipPipe（非盈利二创纪念，侵权联系删除） · 娱乐简化机制，不构成正式医疗建议</div>
   </main>
 
   <div id="modal-root"></div>
@@ -1000,15 +1035,145 @@
 
       const $view = document.getElementById("view");
       const $app = document.getElementById("app");
-      const $coin = document.getElementById("top-coin");
-      const $star = document.getElementById("top-star");
+      const $topLeft = document.getElementById("top-left");
+      const $topCenter = document.getElementById("top-center");
       const $mute = document.getElementById("btn-mute");
       let run = null;
 
-      function updateTopChrome() {
-        $mute.textContent = save.soundOn ? "音开" : "静音";
-        $coin.textContent = `¥${run ? run.coins : 0}`;
-        $star.textContent = `✦ ${save.stars}`;
+      const SPEAKER_ON_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+      const SPEAKER_OFF_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>';
+      const HAKIMI_IMG = { yay: "hakimi-yay.jpg", panic: "hakimi-panic.jpg", phew: "hakimi-phew.jpg" };
+      const OPT_LETTERS = ["A", "B", "C"];
+
+      function hakimiAvatarHtml(mood = "yay", size = 40, withStar = false) {
+        const src = HAKIMI_IMG[mood] || HAKIMI_IMG.yay;
+        const pxMood = mood === "panic" ? "panic" : (mood === "yay" ? "cheer" : "idle");
+        const core = `<span class="px-hk-ava" style="width:${size}px;height:${size}px;">
+          <img src="${src}" alt="哈基米" onerror="this.parentElement.classList.add('fallback');" />
+          <span class="px-hk-fb">${hakimiPixelSvg(pxMood)}</span>
+        </span>`;
+        return withStar
+          ? `<span class="px-hk-ava-wrap">${core}<span class="px-hk-star-dot" aria-hidden="true">✦</span></span>`
+          : core;
+      }
+
+      function getCurrentRouteLabel() {
+        if (!run) return "";
+        const nid = run.currentNode;
+        const starCfg = getCurStarCfg();
+        const shortName = (nid === "boss")
+          ? "Boss"
+          : (starCfg ? starCfg.short : (DATA.NODE_TYPES[nid] ? DATA.NODE_TYPES[nid].short : "接诊"));
+        return `${run.act}-${run.layer} · ${shortName} ▾`;
+      }
+
+      function updateTopChrome(mode = null) {
+        $mute.innerHTML = save.soundOn ? SPEAKER_ON_SVG : SPEAKER_OFF_SVG;
+        const isSettlement = mode === "settlement";
+        if (!run || isSettlement) {
+          $topLeft.innerHTML = `<a class="px-chip" href="index.html#menu">‹ 大厅</a>`;
+          $topCenter.innerHTML = `<span class="px-chip star" id="top-star"><span class="px-star-glyph">✦</span><span>${save.stars}</span></span>`;
+        } else {
+          $topLeft.innerHTML = `<button class="px-chip" id="btn-run-exit" type="button">‹ 退出</button>`;
+          $topCenter.innerHTML = `<button class="px-chip route-pill" id="btn-route-pill" type="button">${esc(getCurrentRouteLabel())}</button>`;
+          document.getElementById("btn-run-exit").onclick = () => { sfx("tap"); openExitConfirmModal(); };
+          document.getElementById("btn-route-pill").onclick = () => { sfx("tap"); openRouteModal(); };
+        }
+      }
+
+      function renderInfoStrip() {
+        if (!run) return "";
+        const isLowHp = run.hp <= 35;
+        return `<div class="px-info-strip">
+          <div class="px-is-group">
+            <span class="px-is-item ${isLowHp ? "red" : ""}" id="is-hp"><span class="k">心态</span> <strong id="h-hp">${run.hp}/${run.maxHp}</strong></span>
+            <span class="px-is-item coin"><span class="k">金币</span> <strong>¥${run.coins}</strong></span>
+          </div>
+          <div class="px-is-group">
+            <span class="px-is-item"><span class="k">盾</span> <strong id="h-shd">${run.shields}</strong></span>
+            <span class="px-is-item combo"><span class="k">连击</span> <strong id="h-combo">×${run.combo}</strong></span>
+          </div>
+        </div>`;
+      }
+
+      function openExitConfirmModal() {
+        const root = document.getElementById("modal-root");
+        root.innerHTML = `<div class="er-mask" id="ex-mask"><div class="er-modal" style="max-width:320px;text-align:center;">
+          <h3 style="margin:0 0 6px;font-size:17px;font-weight:700;">退出本局？</h3>
+          <p style="margin:0 0 16px;font-size:13px;color:var(--muted);line-height:1.5;">当前进度不会结算星币，确认返回选难度页？</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button class="px-btn sec" id="ex-stay" type="button">继续值班</button>
+            <button class="px-btn" id="ex-leave" type="button">退出本局</button>
+          </div>
+        </div></div>`;
+        const close = () => { root.innerHTML = ""; };
+        document.getElementById("ex-stay").onclick = () => { sfx("tap"); close(); };
+        document.getElementById("ex-mask").onclick = e => { if (e.target.id === "ex-mask") close(); };
+        document.getElementById("ex-leave").onclick = () => {
+          sfx("tap");
+          clearAnimTimer();
+          clearEmergTimer();
+          close();
+          renderHome();
+        };
+      }
+
+      function openRouteModal() {
+        if (!run) return;
+        const root = document.getElementById("modal-root");
+        const nodesHtml = run.plan.map((nid, idx) => {
+          const i = idx + 1;
+          const isBoss = nid === "boss";
+          return `<div class="px-lnode n-${esc(nid)} ${i < run.layer ? "done" : ""} ${i === run.layer ? "now" : ""} ${isBoss ? "boss" : ""}"><span class="px-lnode-idx">${run.act}-${i}</span>${esc(DATA.NODE_TYPES[nid].short)}</div>`;
+        }).join("");
+        const ownedAugTxt = run.augments.length ? run.augments.map(a => `${AUG_MAP[a.id].name}${a.level >= 2 ? "★+" : ""}`).join("、") : "暂无";
+        root.innerHTML = `<div class="er-mask" id="rt-mask"><div class="er-modal">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 style="margin:0;font-size:16px;font-weight:700;">第 ${run.act} 大层路线</h3>
+            <button class="er-chip-btn" id="rt-close" type="button">关闭</button>
+          </div>
+          <div class="px-route">${nodesHtml}</div>
+          <div class="px-info-box" style="margin-bottom:0;">
+            <div>心态 ${run.hp}/${run.maxHp} · 金币 ¥${run.coins} · 护盾 ${run.shields} · 连击 ×${run.combo}</div>
+            <small>已获能力：${esc(ownedAugTxt)}</small>
+            <small>${esc(run.diff.name)}${run.act === 2 ? " · 第2层加班（失误+5 / 次优-6）" : ""} · 提示剩 ${run.hintsLeft} 次</small>
+          </div>
+        </div></div>`;
+        const close = () => { root.innerHTML = ""; };
+        document.getElementById("rt-close").onclick = close;
+        document.getElementById("rt-mask").onclick = e => { if (e.target.id === "rt-mask") close(); };
+      }
+
+      function openSynergyModal() {
+        if (!run) return;
+        const root = document.getElementById("modal-root");
+        const cnt = getArchCounts();
+        const cardsHtml = Object.values(DATA.ARCHETYPES).map(ar => {
+          const n = cnt[ar.id] || 0;
+          const act = n >= 2;
+          return `<div class="px-syn-card ${act ? "active" : ""}">
+            <div style="min-width:0;">
+              <div style="font-size:14px;font-weight:700;">${esc(ar.name)}</div>
+              <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${esc(ar.bonus)}</div>
+            </div>
+            <span class="px-syn-count">${n}/2${act ? " 已激活" : ""}</span>
+          </div>`;
+        }).join("");
+        const ownedAugTxt = run.augments.length ? run.augments.map(a => `${AUG_MAP[a.id].name}${a.level >= 2 ? "★+" : ""}`).join("、") : "暂无能力卡（可在强化层获得）";
+        root.innerHTML = `<div class="er-mask" id="syn-mask"><div class="er-modal">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 style="margin:0;font-size:16px;font-weight:700;">流派羁绊</h3>
+            <button class="er-chip-btn" id="syn-close" type="button">关闭</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">${cardsHtml}</div>
+          <div class="px-info-box" style="margin-bottom:0;">
+            <div>当前能力（${run.augments.length} 张）</div>
+            <small>${esc(ownedAugTxt)}</small>
+          </div>
+        </div></div>`;
+        const close = () => { root.innerHTML = ""; };
+        document.getElementById("syn-close").onclick = close;
+        document.getElementById("syn-mask").onclick = e => { if (e.target.id === "syn-mask") close(); };
       }
 
       /* ---- Archetype Synergy & Augment Helpers (1 Effect Per Card!) ---- */
@@ -1098,23 +1263,8 @@
       }
       function clearRoast() { if (run) { run.roast = ""; run.roastKind = ""; } }
 
-      function renderSynStrip() {
-        const cnt = getArchCounts();
-        const html = Object.values(DATA.ARCHETYPES).map(ar => {
-          const n = cnt[ar.id] || 0;
-          const act = n >= 2;
-          return `<button class="px-syn-chip ${esc(ar.id)} ${act ? "active" : ""}" data-syn="${esc(ar.id)}" type="button">${esc(ar.name)} ${n}/2${act ? "✓" : ""}</button>`;
-        }).join("");
-        return `<div class="px-syn-strip">${html}</div>`;
-      }
-      function bindSynStrip() {
-        $view.querySelectorAll(".px-syn-chip").forEach(btn => {
-          btn.onclick = () => {
-            const ar = DATA.ARCHETYPES[btn.dataset.syn];
-            if (ar) { sfx("tap"); toast(`${ar.name} ${ar.bonus}`); }
-          };
-        });
-      }
+      function renderSynStrip() { return ""; }
+      function bindSynStrip() {}
 
       /* ---- Skill Tree Modal ---- */
       function openSkillTreeModal() {
@@ -1130,15 +1280,15 @@
                 <strong style="font-size:12.5px;">${esc(sk.name)}</strong>
               </div>
               <div style="font-size:10.5px;color:var(--muted);line-height:1.35;min-height:28px;">${esc(sk.desc)}</div>
-              <button class="px-buy-btn ${owned ? "" : "free"}" data-sk="${esc(sk.id)}" type="button" ${owned || !canBuy ? "disabled" : ""} style="width:100%;padding:5px;font-size:11px;">${owned ? "已点亮" : `✦ ${sk.cost} 点亮`}</button>
+              <button class="px-buy-btn" data-sk="${esc(sk.id)}" type="button" ${owned || !canBuy ? "disabled" : ""} style="width:100%;padding:6px;font-size:11.5px;">${owned ? "已点亮" : `✦ ${sk.cost} 点亮`}</button>
             </div>`;
           }).join("");
           root.innerHTML = `<div class="er-mask" id="sk-mask"><div class="er-modal">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-              <h3 style="margin:0;font-size:16px;font-weight:700;">哈基米策略树</h3>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <h3 style="margin:0;font-size:16px;font-weight:700;">策略树</h3>
               <button class="er-chip-btn" id="sk-close" type="button">关闭</button>
             </div>
-            <div style="font-size:12px;font-weight:700;color:var(--purple-dark);background:var(--purple-soft);border:2px solid var(--purple);padding:5px 8px;">星币：✦ ${save.stars}（阶梯定价 6→35，慢慢养成）</div>
+            <div style="font-size:12px;font-weight:700;color:var(--er);background:var(--er-soft);border-radius:10px;padding:7px 10px;"><span class="px-star-glyph">✦</span> 星币 ${save.stars}（阶梯定价 6→35）</div>
             <div class="px-skill-grid">${cardsHtml}</div>
           </div></div>`;
           document.getElementById("sk-close").onclick = () => { root.innerHTML = ""; renderHome(); };
@@ -1205,9 +1355,13 @@
 
         $view.innerHTML = `
           <section class="px-panel">
-            <div style="font-size:11px;font-weight:700;color:var(--er);letter-spacing:0.5px;">V2.7 回合制策略肉鸽 · ${DATA.CARDS.length} 卡池</div>
-            <h1 style="margin:2px 0 2px;font-size:23px;font-weight:700;letter-spacing:0.3px;">疯狂急诊室</h1>
-            <p style="margin:0 0 5px;font-size:11.5px;color:var(--muted);font-weight:700;">三档题库 · 波浪Boss · 急诊黄金奖励窗</p>
+            <div class="px-home-head">
+              ${hakimiAvatarHtml("yay", 44, true)}
+              <div style="min-width:0;">
+                <h1 style="margin:0;font-size:22px;font-weight:700;line-height:1.2;">疯狂急诊室</h1>
+                <p style="margin:3px 0 0;font-size:11.5px;color:var(--muted);font-weight:700;">香草哈基米 × 哈基米(Gemini) 联合值班</p>
+              </div>
+            </div>
             <div class="px-home-hero">
               <div style="width:40px;height:46px;animation:pxHakimiIdle 2s steps(2) infinite alternate;">${hakimiPixelSvg("idle")}</div>
               <div style="width:46px;height:52px;animation:pxDocIdle 1.8s steps(2) infinite alternate;">${doctorSvg(false)}</div>
@@ -1226,9 +1380,9 @@
               <div class="px-ending-head"><span>6 结局图鉴</span><span style="color:var(--er);">点徽章看线索</span></div>
               <div class="px-ending-grid">${endingBadgesHtml}</div>
             </div>
-            <div style="display:grid;grid-template-columns:1fr 1.45fr;gap:7px;margin-top:auto;">
-              <button class="px-btn purple" id="btn-skill" type="button" style="font-size:13px;padding:11px 6px;">策略树 (✦${save.stars}·${skillOwned}/6)</button>
-              <button class="px-btn" id="btn-start" type="button" style="font-size:14.5px;padding:11px 8px;">开始值班 ›</button>
+            <div style="display:grid;grid-template-columns:1fr 1.45fr;gap:8px;margin-top:auto;">
+              <button class="px-btn purple" id="btn-skill" type="button">策略树 <span class="px-btn-sub">${skillOwned}/6</span></button>
+              <button class="px-btn" id="btn-start" type="button">开始值班</button>
             </div>
           </section>`;
 
@@ -1467,23 +1621,16 @@
         }).join("");
 
         $view.innerHTML = `
-          <div class="px-hud">
-            <div class="px-stat"><div class="px-stat-k">层数</div><div class="px-stat-v">${run.act}-${run.layer}</div></div>
-            <div class="px-stat"><div class="px-stat-k">心态值</div><div class="px-stat-v ${run.hp <= 35 ? "red" : ""}">${run.hp}/${run.maxHp}</div></div>
-            <div class="px-stat"><div class="px-stat-k">护盾</div><div class="px-stat-v">${run.shields}层</div></div>
-            <div class="px-stat"><div class="px-stat-k">金币</div><div class="px-stat-v">¥${run.coins}</div></div>
-          </div>
-          ${renderRouteBar()}
-          ${renderSynStrip()}
+          ${renderInfoStrip()}
           <section class="px-panel">
-            <div style="font-size:11px;font-weight:700;color:var(--red);">${run.act}-${run.layer} · 自选星级挑战</div>
-            <h2 style="margin:4px 0 3px;font-size:20px;font-weight:700;">选择本层接诊风险</h2>
-            <p style="margin:0 0 8px;font-size:11.5px;color:var(--muted);font-weight:700;">星级越高题越硬、失误越痛，但赏金更高。</p>
-            <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px;">${doorsHtml}</div>
+            <div style="font-size:11.5px;font-weight:700;color:var(--red);">${run.act}-${run.layer} · 自选星级挑战</div>
+            <h2 style="margin:4px 0 4px;font-size:21px;font-weight:700;">选择接诊风险</h2>
+            <p style="margin:0 0 12px;font-size:12px;color:var(--muted);font-weight:700;">星级越高题越硬，赏金越高。</p>
+            <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:8px;">${doorsHtml}</div>
             ${renderBuildSummaryBox()}
             <div class="px-panel-foot">
               <span>凑齐 2 张同流派激活羁绊</span>
-              <span>无倒计时慢慢选</span>
+              <span>不限时</span>
             </div>
           </section>`;
         bindSynStrip();
@@ -1544,9 +1691,9 @@
 
         const optsHtml = run.curOpts.map((o, i) => {
           const elim = Boolean(run.disabledOpts[i]);
-          const star = showStar && i === bestIdx && !elim ? `<span class="px-opt-hint">★推荐</span>` : "";
+          const star = showStar && i === bestIdx && !elim ? `<span class="px-opt-hint">推荐</span>` : "";
           return `<button class="px-opt-btn ${elim ? "eliminated" : ""}" data-oi="${i}" type="button" ${elim ? "disabled" : ""}>
-            <span class="px-opt-key">${i + 1}</span><span>${esc(o.label)}</span>${star}
+            <span class="px-opt-key">${OPT_LETTERS[i] || i + 1}</span><span>${esc(o.label)}</span>${star}
           </button>`;
         }).join("");
 
@@ -1555,46 +1702,37 @@
         const hasWrongLeft = run.curOpts.some((o, i) => o.tier === "bad" && !run.disabledOpts[i]);
         const chiefDisabled = bossLocked30 || (run.chiefElimCharges || 0) <= 0 || !hasWrongLeft;
         const chiefLabel = bossLocked30
-          ? "主任指点（Boss 最后 30% 无效）"
+          ? "Boss末段禁用"
           : ((run.chiefElimCharges || 0) <= 0
-            ? "主任指点（本局次数已用完）"
+            ? "已用完"
             : (!hasWrongLeft
-              ? "主任指点（本题无可排除错项）"
-              : `主任指点：手动排除 1 错项（剩 ${run.chiefElimCharges}）`));
+              ? "无可排除"
+              : `排除错项 · ${run.chiefElimCharges}`));
         const chiefBarHtml = hasChiefAug ? `<div class="px-chief-bar" id="px-chief-bar"><button class="px-chief-btn" id="btn-chief-elim" type="button" ${chiefDisabled ? "disabled" : ""}>${esc(chiefLabel)}</button></div>` : "";
 
         const slotsHtml = [0, 1].map(idx => {
           const aid = run.actives[idx];
-          if (!aid) return `<button class="px-item-slot" type="button" disabled>道具 ${idx + 1}·空</button>`;
+          if (!aid) return `<button class="px-item-slot" type="button" disabled>槽 ${idx + 1}</button>`;
           const it = DATA.SHOP_ITEMS.find(x => x.id === aid);
-          return `<button class="px-item-slot filled" data-slot="${idx}" type="button">${itemSvg(it.icon, 16)}<span>${esc(it.name)}</span></button>`;
+          return `<button class="px-item-slot filled" data-slot="${idx}" type="button">${itemSvg(it.icon, 14)}<span>${esc(it.name)}</span></button>`;
         }).join("");
-        const askBtn = `<button class="px-item-slot ask-hk" id="btn-ask-hk" type="button" ${run.hintsLeft > 0 && !run.hintActiveNow ? "" : "disabled"}>✦问哈基米(${run.hintsLeft})</button>`;
+        const synCnt = getArchCounts();
+        const hasActiveSyn = Object.values(synCnt).some(n => n >= 2);
+        const synBtnHtml = `<button class="px-item-slot syn-btn ${hasActiveSyn ? "has-act" : ""}" id="btn-open-syn" type="button">羁绊 ▾</button>`;
+        const askBtn = `<button class="px-item-slot ask-hk" id="btn-ask-hk" type="button" ${run.hintsLeft > 0 && !run.hintActiveNow ? "" : "disabled"}>提示 · ${run.hintsLeft}</button>`;
+        const partnerMood = (isLowHp || run.roastKind === "bad") ? "panic" : (run.hintActiveNow ? "phew" : "yay");
 
         $view.innerHTML = `
-          <div class="px-hud">
-            <div class="px-stat"><div class="px-stat-k">${run.act === 2 ? "加班层" : "层数"}</div><div class="px-stat-v">${run.act}-${run.layer}</div></div>
-            <div class="px-stat"><div class="px-stat-k">心态值</div><div class="px-stat-v ${isLowHp ? "red" : ""}" id="h-hp">${run.hp}/${run.maxHp}</div></div>
-            <div class="px-stat"><div class="px-stat-k">护盾</div><div class="px-stat-v" id="h-shd">${run.shields}层</div></div>
-            <div class="px-stat"><div class="px-stat-k">连击</div><div class="px-stat-v" id="h-combo">×${run.combo}</div></div>
-          </div>
-          ${renderRouteBar()}
-          ${renderSynStrip()}
+          ${renderInfoStrip()}
 
           <div class="px-stage-wrap ${sceneCls} ${isFever ? "fever" : ""}" id="px-stage" style="${bossVars}">
             <div class="px-hit-flash" id="px-hit-flash"></div>
-            <div class="px-skip-cue">点击舞台跳过 ›</div>
+            <div class="px-skip-cue">点击跳过 ›</div>
             <div class="px-stage-wall">
               <div class="px-ecg-strip"></div>
               <div class="px-wall-sign ${isBoss ? "boss" : ((run.currentNode === "emergency" || isStarHard) ? "emergency" : "")}">${esc(stageSign)}</div>
               <svg class="px px-wall-cross" viewBox="0 0 11 11" aria-hidden="true">
-                <rect x="0" y="0" width="11" height="11" fill="#fbfaf4"/><rect x="0" y="0" width="11" height="1" fill="#1d2422"/>
-                <rect x="0" y="10" width="11" height="1" fill="#1d2422"/><rect x="0" y="0" width="1" height="11" fill="#1d2422"/>
-                <rect x="10" y="0" width="1" height="11" fill="#1d2422"/><rect x="4" y="2" width="3" height="7" fill="#c93b2b"/><rect x="2" y="4" width="7" height="3" fill="#c93b2b"/>
-              </svg>
-              <svg class="px px-wall-clock" viewBox="0 0 13 13" aria-hidden="true">
-                <rect x="2" y="0" width="9" height="13" fill="#1d2422"/><rect x="0" y="2" width="13" height="9" fill="#1d2422"/>
-                <rect x="2" y="2" width="9" height="9" fill="#fbfaf4"/><rect x="6" y="3" width="1" height="4" fill="#1d2422"/><rect x="6" y="6" width="3" height="1" fill="#c93b2b"/>
+                <rect x="0" y="0" width="11" height="11" fill="#fbfaf4"/><rect x="4" y="2" width="3" height="7" fill="#c93b2b"/><rect x="2" y="4" width="7" height="3" fill="#c93b2b"/>
               </svg>
               <div class="px-rehab-box">
                 <div class="px-rehab-track"><div class="px-rehab-fill ${rehabColorClass(pct)}" id="px-rehab-fill" style="width:${pct}%"></div></div>
@@ -1620,15 +1758,15 @@
             <div class="px-card ${isBoss ? "is-boss" : ""}" data-kind="${esc(c.kind)}">
               ${goldenHtml}
               <div class="px-card-meta">
-                <span><span class="px-kind-tag">${esc(c.kind)}</span>${tierBadgeHtml}${starCfg ? `<span class="px-tier-pill">${esc(starCfg.short)}</span>` : ""}</span>
-                <span>${esc(run.diff.name)}${run.act === 2 ? "·加班" : ""} · 不限时</span>
+                <span class="px-card-meta-left"><span class="px-kind-tag">${esc(c.kind)}</span>${tierBadgeHtml}${starCfg ? `<span class="px-tier-pill">${esc(starCfg.short)}</span>` : ""}</span>
+                <span class="px-card-meta-right"><span>不限时</span><span id="px-card-hk">${hakimiAvatarHtml(partnerMood, 28, false)}</span></span>
               </div>
               <h2 class="px-card-tag">${esc(c.tag)}</h2>
               <div class="px-card-sub">${esc(c.sub)}</div>
             </div>
             ${chiefBarHtml}
             <div class="px-opts" id="px-opts">${optsHtml}</div>
-            <div class="px-items-row" id="px-items-row">${slotsHtml}${askBtn}</div>
+            <div class="px-items-row" id="px-items-row">${slotsHtml}${synBtnHtml}${askBtn}</div>
           </div>`;
 
         bindSynStrip();
@@ -1673,6 +1811,8 @@
             renderEncounter();
           };
         }
+        const synBtnEl = document.getElementById("btn-open-syn");
+        if (synBtnEl) synBtnEl.onclick = () => { sfx("tap"); openSynergyModal(); };
         const askEl = document.getElementById("btn-ask-hk");
         if (askEl) {
           askEl.onclick = () => {
@@ -1777,6 +1917,11 @@
           fn();
         }, delayMs);
       }
+      function setCardPartnerMood(mood) {
+        const slot = document.getElementById("px-card-hk");
+        if (slot) slot.innerHTML = hakimiAvatarHtml(mood, 28, false);
+      }
+
       function setHakimiBubble(text) {
         if (!run) return;
         run.hakimiSay = text;
@@ -1860,6 +2005,7 @@
           run.roastKind = "good";
           if (inGolden) toast(`黄金抢救窗口 +${gBonus}¥`);
           setHakimiBubble(inGolden ? "黄金窗口到手！" : (discharged ? "好耶满康复！" : "打针超稳！"));
+          setCardPartnerMood("yay");
           sfx(discharged ? "discharge" : "heal", run.combo);
           playFeedback("best", `+${heal}!`, discharged, true);
           scheduleAfterTurn(discharged, discharged ? 950 : 900);
@@ -1879,6 +2025,7 @@
           run.roast = okDmg > 0 ? `次优 -${okDmg} 心态（断连）` : `次优断连：${opt.roast}`;
           run.roastKind = "";
           setHakimiBubble(okDmg > 0 ? `次优 -${okDmg}` : "稳住，断连啦");
+          setCardPartnerMood("phew");
           sfx(discharged ? "discharge" : "ok");
           playFeedback("ok", `次优 +${heal}`, discharged, false);
           scheduleAfterTurn(discharged, discharged ? 920 : 880);
@@ -1901,6 +2048,7 @@
             run.hp = Math.max(0, run.hp - dmg);
             run.roast = `错误 -${dmg} 心态（结算可看复盘）`; run.roastKind = "bad";
             setHakimiBubble("哎呀拍桌了！");
+            setCardPartnerMood("panic");
           }
           sfx("slam");
           playFeedback("bad", `恶化 ${DATA.REHAB.badDelta}`, false, false);
@@ -1943,29 +2091,22 @@
         sfx("clear");
         const nextBossTarget = run.diff.bossTarget + DATA.ACT2_BOSS_BONUS;
         $view.innerHTML = `
-          <div class="px-hud">
-            <div class="px-stat"><div class="px-stat-k">进度</div><div class="px-stat-v">1-8 ✓</div></div>
-            <div class="px-stat"><div class="px-stat-k">心态值</div><div class="px-stat-v ${run.hp <= 35 ? "red" : ""}">${run.hp}/${run.maxHp}</div></div>
-            <div class="px-stat"><div class="px-stat-k">护盾</div><div class="px-stat-v">${run.shields}层</div></div>
-            <div class="px-stat"><div class="px-stat-k">金币</div><div class="px-stat-v">¥${run.coins}</div></div>
-          </div>
-          ${renderSynStrip()}
+          ${renderInfoStrip()}
           <section class="px-panel" style="text-align:center;">
-            <div style="font-size:11.5px;font-weight:700;color:var(--er);">第 1 大层通关！</div>
-            <h2 style="margin:4px 0 4px;font-size:22px;font-weight:700;">打卡下班，还是加班？</h2>
-            <p style="margin:0 0 10px;font-size:11.5px;color:var(--muted);font-weight:700;">当前战绩：最佳 ${run.bestCount} · 次优 ${run.okCount} · 错误 ${run.mistakes.length}</p>
-            <div class="px-info-box" style="text-align:left;">
-              <div>加班进入第 2 大层（2-1 ~ 2-8）：</div>
-              <small>• 保留现有能力卡、心态与金币（当前 ${run.augments.length} 张能力）</small>
-              <small>• 全线优先硬核题、强化供给更克制、失误额外 +${DATA.ACT2_MISS_BONUS}</small>
-              <small>• 次优额外 -6 心态、Boss 康复目标提升至 ${nextBossTarget}</small>
-              <small>• 通关第 2 大层拿 <strong>S+ 评级</strong> 与额外 <strong>+${DATA.ACT2_CLEAR_STARS} 星币 ✦</strong></small>
+            <div style="font-size:12px;font-weight:700;color:var(--er);">第 1 大层通关</div>
+            <h2 style="margin:6px 0 4px;font-size:22px;font-weight:700;">继续加班，还是结算？</h2>
+            <p style="margin:0 0 12px;font-size:12.5px;color:var(--muted);font-weight:700;">当前战绩：最佳 ${run.bestCount} · 次优 ${run.okCount} · 错误 ${run.mistakes.length}</p>
+            <div class="px-info-box" style="text-align:left;margin-bottom:16px;">
+              <div>继续加班（2-1 ~ 2-8）：</div>
+              <small>• 保留现有能力卡、心态与金币（当前 ${run.augments.length} 张）</small>
+              <small>• 优先高危题、失误额外 +${DATA.ACT2_MISS_BONUS}、次优 -6 心态</small>
+              <small>• Boss 目标提升至 ${nextBossTarget}，通关拿 S+ 与 +${DATA.ACT2_CLEAR_STARS} 星币</small>
             </div>
-            <button class="px-btn amber" id="btn-act2" type="button" style="margin-bottom:10px;">加班再闯（2-1 ~ 2-8） ›</button>
-            <button class="px-btn" id="btn-clock-out" type="button">打卡下班（立即结算）</button>
+            <button class="px-btn amber" id="btn-act2" type="button" style="margin-bottom:10px;">继续加班</button>
+            <button class="px-btn" id="btn-clock-out" type="button">直接结算</button>
             <div class="px-panel-foot">
-              <span>${esc(run.diff.name)} · 固定星币奖励</span>
-              <span>无倒计时</span>
+              <span>${esc(run.diff.name)}</span>
+              <span>不限时</span>
             </div>
           </section>`;
         bindSynStrip();
@@ -1980,30 +2121,23 @@
         const desc = nextNid === "boss" ? `${run.boss.name} · 危重康复 ${getBossTarget()}` : nextNode.desc;
 
         $view.innerHTML = `
-          <div class="px-hud">
-            <div class="px-stat"><div class="px-stat-k">层数</div><div class="px-stat-v">${run.act}-${run.layer}</div></div>
-            <div class="px-stat"><div class="px-stat-k">心态值</div><div class="px-stat-v ${run.hp <= 35 ? "red" : ""}">${run.hp}/${run.maxHp}</div></div>
-            <div class="px-stat"><div class="px-stat-k">护盾</div><div class="px-stat-v">${run.shields}层</div></div>
-            <div class="px-stat"><div class="px-stat-k">金币</div><div class="px-stat-v">¥${run.coins}</div></div>
-          </div>
-          ${renderRouteBar()}
-          ${renderSynStrip()}
+          ${renderInfoStrip()}
           <section class="px-panel">
-            <div style="font-size:11px;font-weight:700;color:var(--er);">${run.act}-${run.layer} 完成 · 整备出发</div>
-            <h2 style="margin:4px 0 6px;font-size:21px;font-weight:700;">下一站：${esc(nextNode.name)}</h2>
+            <div style="font-size:11.5px;font-weight:700;color:var(--er);">${run.act}-${run.layer} 完成</div>
+            <h2 style="margin:4px 0 10px;font-size:21px;font-weight:700;">下一站：${esc(nextNode.name)}</h2>
             <button class="px-node-banner" data-node="${esc(nextNid)}" type="button">
-              <div class="px-node-ico">${itemSvg(nextNode.icon, 24)}</div>
+              <div class="px-node-ico">${itemSvg(nextNode.icon, 22)}</div>
               <div style="min-width:0;flex:1;">
                 <div style="font-size:15px;font-weight:700;">${esc(nextNode.name)}<span class="px-node-tag">${esc(nextNode.badge)}</span></div>
-                <div style="font-size:11.5px;color:var(--muted);font-weight:700;margin-top:3px;">${esc(desc)}</div>
+                <div style="font-size:12px;color:var(--muted);font-weight:700;margin-top:3px;">${esc(desc)}</div>
               </div>
-              <span style="font-weight:700;">›</span>
+              <span style="font-weight:700;color:var(--muted);">›</span>
             </button>
             ${renderBuildSummaryBox()}
-            <button class="px-btn" id="btn-next-node" type="button" style="margin-top:6px;">前往 ${run.act}-${run.layer + 1} ${esc(nextNode.name)} ›</button>
+            <button class="px-btn" id="btn-next-node" type="button" style="margin-top:6px;">前往${esc(nextNode.short)}</button>
             <div class="px-panel-foot">
-              <span>凑齐 2 张同流派激活羁绊</span>
-              <span>无倒计时慢慢选</span>
+              <span>点顶部节点可看全路线</span>
+              <span>不限时</span>
             </div>
           </section>`;
         bindSynStrip();
@@ -2046,19 +2180,18 @@
           </button>`).join("");
 
         $view.innerHTML = `
-          ${renderRouteBar()}
-          ${renderSynStrip()}
+          ${renderInfoStrip()}
           <section class="px-panel">
-            <div style="font-size:11px;font-weight:700;color:var(--purple-dark);">${run.act}-${run.layer} · 本轮：${esc(tLbl)}色强化（同品阶 3 选 1）</div>
-            <h2 style="margin:4px 0 3px;font-size:20px;font-weight:700;">选择 1 项能力卡</h2>
-            <p style="margin:0 0 6px;font-size:11.5px;color:var(--muted);font-weight:700;">每卡专精 1 个效果；凑齐 2 张同流派激活羁绊。</p>
+            <div style="font-size:11.5px;font-weight:700;color:var(--er);">${run.act}-${run.layer} · ${esc(tLbl)}色强化</div>
+            <h2 style="margin:4px 0 4px;font-size:21px;font-weight:700;">选 1 张能力卡</h2>
+            <p style="margin:0 0 4px;font-size:12px;color:var(--muted);font-weight:700;">凑齐 2 张同流派激活羁绊。</p>
             <div class="px-aug-list">${cardsHtml}</div>
             <div class="px-shop-actions">
               <button class="px-btn sec" id="aug-refresh" type="button" ${canReroll ? "" : "disabled"}>${esc(rerollTxt)}</button>
               <button class="px-btn amber" id="aug-skip" type="button">折现 +25¥</button>
             </div>
             <div class="px-panel-foot">
-              <span>金币 ¥${run.coins} · 护盾 ${run.shields}</span>
+              <span>金币 ¥${run.coins} · 盾 ${run.shields}</span>
               <span>已持 ${run.augments.length} 张</span>
             </div>
           </section>`;
@@ -2123,11 +2256,11 @@
         }).join("");
 
         $view.innerHTML = `
-          ${renderRouteBar()}
+          ${renderInfoStrip()}
           <section class="px-panel">
-            <div style="font-size:11px;font-weight:700;color:var(--er);">${run.act}-${run.layer} · 医院商店</div>
-            <h2 style="margin:4px 0 3px;font-size:20px;font-weight:700;">补给小卖部</h2>
-            <p style="margin:0 0 6px;font-size:11.5px;color:var(--muted);font-weight:700;">金币 <strong style="color:var(--ink);">¥${run.coins}</strong> · 心态 <strong>${run.hp}/${run.maxHp}</strong> · 道具 <strong>${run.actives.length}/2</strong></p>
+            <div style="font-size:11.5px;font-weight:700;color:var(--er);">${run.act}-${run.layer} · 补给站</div>
+            <h2 style="margin:4px 0 4px;font-size:21px;font-weight:700;">医院小卖部</h2>
+            <p style="margin:0 0 4px;font-size:12px;color:var(--muted);font-weight:700;">道具槽 <strong>${run.actives.length}/2</strong> · ${fullSlots ? "点商品可替换" : "运营派刷新减半"}</p>
             <div class="px-shop-grid">
               ${cardsHtml}
               <div class="px-shop-card ${run.shopHealBought ? "bought" : ""}">
@@ -2143,11 +2276,11 @@
             </div>
             <div class="px-shop-actions">
               <button class="px-btn sec" id="shop-refresh" type="button" ${run.coins < refCost ? "disabled" : ""}>刷新 ${refCost === 0 ? "免费" : `¥${refCost}`}</button>
-              <button class="px-btn" id="shop-next" type="button">离开商店 ›</button>
+              <button class="px-btn" id="shop-next" type="button">离开商店</button>
             </div>
             <div class="px-panel-foot">
-              <span>${fullSlots ? "主动槽已满，点商品可替换" : "运营派 2 件享刷新减半"}</span>
-              <span>金币仅用于本局消费</span>
+              <span>${fullSlots ? "主动槽已满" : "不限时挑选"}</span>
+              <span>金币仅本局消费</span>
             </div>
           </section>`;
 
@@ -2190,10 +2323,10 @@
         const upgTarget = upgradable[0] ? AUG_MAP[upgradable[0].id] : null;
 
         $view.innerHTML = `
-          ${renderRouteBar()}
-          <div class="px-stage-wrap scene-lounge" style="height:122px;margin-bottom:8px;">
+          ${renderInfoStrip()}
+          <div class="px-stage-wrap scene-lounge" style="height:122px;margin-bottom:10px;">
             <div class="px-stage-wall">
-              <div class="px-wall-sign" style="background:var(--blue);">茶水间 · 休整</div>
+              <div class="px-wall-sign" style="background:rgba(35,83,140,0.9);">茶水间 · 休整</div>
             </div>
             <div class="px-floor" style="height:40px;"></div>
             <div class="px-hakimi-slot idle" style="left:28px;bottom:14px;">${hakimiPixelSvg("idle")}</div>
@@ -2201,7 +2334,7 @@
             <div class="px-desk-slot" style="left:140px;bottom:6px;">${deskSvg()}</div>
           </div>
           <section class="px-panel">
-            <h2 style="margin:2px 0 4px;font-size:20px;font-weight:700;">挑 1 项免费休整</h2>
+            <h2 style="margin:2px 0 6px;font-size:20px;font-weight:700;">挑 1 项免费休整</h2>
             <div class="px-aug-list">
               <button class="px-aug-card" id="lounge-heal" type="button" style="border-left-color:var(--er);background:var(--er-soft);">
                 <div class="px-shop-ico">${itemSvg("drop", 22)}</div>
@@ -2296,7 +2429,16 @@
         const ending = ENDING_MAP[gotPartner ? "best_partner" : perfEndingId];
         sfx(cleared ? "clear" : "slam");
         run = null;
-        updateTopChrome();
+        updateTopChrome("settlement");
+
+        const partnerMood = gotPartner ? "yay" : (cleared ? (wrongCount === 0 && snap.okCount === 0 ? "yay" : "phew") : "panic");
+        const partnerLine = gotPartner
+          ? "收下了星屑拿铁还顺利通关，我们是急诊室最佳搭档！"
+          : (!cleared
+            ? "这班确实太难熬啦，先歇口气，点策略树补点装备再来！"
+            : (wrongCount === 0 && snap.okCount === 0
+              ? "全对零次优通关！主任看了都想给你涨绩效！"
+              : "稳住节奏顺利打卡下班啦，错题记得复盘哦~"));
 
         const unlockedCount = ENDINGS.filter(e => save.endings[e.id]).length;
         const isTrueZeroMistake = cleared && wrongCount === 0 && snap.okCount === 0;
@@ -2321,22 +2463,31 @@
 
         $view.innerHTML = `
           <section class="px-panel" style="text-align:center;">
-            <div style="font-size:11.5px;font-weight:700;color:${cleared ? "var(--er)" : "var(--red)"};">${isNewEnding ? `★ 新解锁结局（${unlockedCount}/${ENDINGS.length}）` : `本局结局（已解锁 ${unlockedCount}/${ENDINGS.length}）`}</div>
+            <div class="px-partner-strip">
+              ${hakimiAvatarHtml(partnerMood, 40, gotPartner)}
+              <div style="min-width:0;">
+                <div class="px-partner-name">哈基米 · 搭档评语</div>
+                <div class="px-partner-text">${esc(partnerLine)}</div>
+              </div>
+            </div>
+            <div style="font-size:11.5px;font-weight:700;color:${cleared ? "var(--er)" : "var(--red)"};">${isNewEnding ? `新解锁结局（${unlockedCount}/${ENDINGS.length}）` : `本局结局（${unlockedCount}/${ENDINGS.length}）`}</div>
             <div class="px-grade-stamp ${gradeClass(grade)}">${esc(grade)}</div>
-            <div style="display:inline-block;background:${ending.rar === "partner" ? "var(--purple-soft)" : (cleared ? "var(--amber-soft)" : "var(--red-soft)")};border:2px solid ${ending.rar === "partner" ? "var(--purple)" : "var(--ink)"};padding:4px 12px;font-size:14px;font-weight:700;margin:0 auto 4px;">${esc(ending.name)}</div>
-            <div style="font-size:11px;color:var(--muted);margin-bottom:7px;line-height:1.4;">${esc(snap.diffName)} · ${cleared ? "通关" : "止步"} ${snap.act}-${snap.layer} · ${esc(ending.note)}</div>
+            <div style="display:inline-block;background:${ending.rar === "partner" ? "var(--purple-soft)" : (cleared ? "var(--amber-soft)" : "var(--red-soft)")};border:1px solid ${ending.rar === "partner" ? "#c9c7f2" : (cleared ? "#eed49b" : "#ecc0bb")};border-radius:999px;padding:4px 14px;font-size:13.5px;font-weight:700;margin:0 auto 5px;">${esc(ending.name)}</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-bottom:9px;line-height:1.4;">${esc(snap.diffName)} · ${cleared ? "通关" : "止步"} ${snap.act}-${snap.layer} · ${esc(ending.note)}</div>
             <div class="px-star-box">
-              <div>固定奖励：<strong>+${snap.totalStarsEarned} 星币 ✦</strong>（${esc(starParts)}）</div>
+              <div>固定奖励：+${snap.totalStarsEarned} 星币 <span class="px-star-glyph">✦</span>（${esc(starParts)}）</div>
               <div style="font-size:10.5px;color:var(--muted);margin-top:2px;">金币仅用于本局商店消费</div>
             </div>
             <div class="px-summary-grid">
               <div class="px-sum-box"><div class="px-sum-v" style="color:var(--er);">${snap.bestCount}</div><div class="px-sum-k">最佳</div></div>
-              <div class="px-sum-box"><div class="px-sum-v" style="color:#8f5c09;">${snap.okCount}</div><div class="px-sum-k">次优</div></div>
+              <div class="px-sum-box"><div class="px-sum-v" style="color:#8a5600;">${snap.okCount}</div><div class="px-sum-k">次优</div></div>
               <div class="px-sum-box"><div class="px-sum-v" style="color:${wrongCount ? "var(--red)" : "var(--er)"};">${wrongCount}</div><div class="px-sum-k">错误</div></div>
             </div>
-            <button class="px-btn amber" id="btn-poster" type="button" style="margin-bottom:10px;">生成结局战报图</button>
-            <button class="px-btn" id="btn-again" type="button" style="margin-bottom:10px;">返回选难度与策略树</button>
-            <a class="px-btn sec" href="index.html#menu" style="display:block;text-decoration:none;text-align:center;">‹ 返回大厅</a>
+            <button class="px-btn" id="btn-again" type="button" style="margin-bottom:8px;">再开一局</button>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button class="px-btn amber" id="btn-poster" type="button" style="font-size:13.5px;min-height:42px;">分享战报</button>
+              <a class="px-btn sec" href="index.html#menu" style="text-decoration:none;min-height:42px;">返回大厅</a>
+            </div>
             ${replayHtml}
           </section>`;
 

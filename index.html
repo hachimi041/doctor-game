@@ -7,31 +7,31 @@
   <link rel="preload" as="image" href="hakimi-yay.jpg" />
   <link rel="preload" as="image" href="hakimi-panic.jpg" />
   <link rel="preload" as="image" href="hakimi-phew.jpg" />
-  <link rel="stylesheet" href="style.css?v=2.2.2" />
+  <link rel="stylesheet" href="style.css?v=2.3.0" />
   <style>
-    /* Scoped pixel-unified splash showcase (zero impact on #menu/#hub/#comments) */
+    /* Scoped mini-program splash showcase */
     .px-avatar-wrap {
-      position: relative; width: 88px; height: 88px; margin: 0 auto 12px;
+      position: relative; width: 84px; height: 84px; margin: 0 auto 14px;
     }
     .px-avatar-frame {
-      width: 88px; height: 88px; background: #f6f3ec;
-      border: 2px solid #1d2422; border-radius: 0;
-      box-shadow: 3px 3px 0 #1d2422; overflow: hidden;
+      width: 84px; height: 84px; background: #ffffff;
+      border: 2px solid #6c76d9; border-radius: 50%;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06); overflow: hidden;
     }
     .px-avatar-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .px-avatar-star {
-      position: absolute; top: -8px; right: -8px; width: 22px; height: 22px;
-      background: #f3f0fc; border: 2px solid #1d2422;
-      display: flex; align-items: center; justify-content: center;
+      position: absolute; bottom: 0; right: 0; width: 24px; height: 24px;
+      border-radius: 50%; background: #ffffff; border: 2px solid #6c76d9;
+      color: #6c76d9; font-size: 12px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; line-height: 1;
     }
-    .px-avatar-star svg { shape-rendering: crispEdges; display: block; }
     .px-splash-cta {
-      border: 2px solid #1d2422 !important; border-radius: 0 !important;
+      border: none !important; border-radius: 999px !important;
       background: #0f4c43 !important; color: #fff !important;
-      box-shadow: 0 4px 0 #09302a !important; font-weight: 700 !important;
-      letter-spacing: 0.3px;
+      box-shadow: none !important; font-weight: 700 !important;
+      min-height: 48px !important;
     }
-    .px-splash-cta:active { transform: translateY(3px); box-shadow: 0 1px 0 #09302a !important; }
+    .px-splash-cta:active { transform: scale(0.985); }
   </style>
 </head>
 <body>
@@ -539,6 +539,16 @@
     // 更新公告记录（每次发版只需在数组最前面加一条）
     const SITE_CHANGELOG = [
       {
+        version: "V2.8",
+        date: "2026-12-27",
+        title: "小程序清爽视觉统一 + 哈基米搭档头像 + 94 卡 3 档题库",
+        items: [
+          "疯狂急诊室升级为清爽 60-30-10 小程序风格，收拢顶栏路线与羁绊弹窗，放大选项呼吸感",
+          "融入现有哈基米搭档圆形头像（随心态/提示切换，断网自动回退像素形象）并修复分层返回逻辑",
+          "主站首页与大厅同步精简，将空间还给医学人文 14 题、夜班一命、结局图鉴与吐槽墙"
+        ]
+      },
+      {
         version: "V2.6",
         date: "2026-12-27",
         title: "5 战 3 整备路线重构 + 自愿第 2 层加班 + 演出留白与诚实结算",
@@ -750,14 +760,7 @@
 
       const avatarHtml = `<div class="px-avatar-wrap">
         <div class="px-avatar-frame"><img src="${stickerSrcMap["hakimi-yay.jpg"]}" alt="哈基米" onerror="this.parentElement.textContent='医'" /></div>
-        <div class="px-avatar-star" aria-hidden="true">
-          <svg viewBox="0 0 9 9" width="14" height="14">
-            <rect x="4" y="0" width="1" height="9" fill="#6c76d9"/>
-            <rect x="0" y="4" width="9" height="1" fill="#67c7e8"/>
-            <rect x="3" y="3" width="3" height="3" fill="#f2c14e"/>
-            <rect x="4" y="4" width="1" height="1" fill="#ffffff"/>
-          </svg>
-        </div>
+        <div class="px-avatar-star" aria-hidden="true">✦</div>
       </div>`;
 
       $screen.innerHTML = `
@@ -772,10 +775,10 @@
           <div class="splash-stat-inline loading" id="splash-hook">回合制像素肉鸽 · 公益免费</div>
           ${pkHtml}
           <a class="btn btn-primary btn-full px-splash-cta" id="enter-crazy-er" href="crazy-er-pixel.html" style="font-size:15.5px;padding:13px;text-decoration:none;">
-            开始值班 · 疯狂急诊室
+            开始值班
           </a>
-          <button class="splash-sec-link" id="enter-menu" type="button">
-            医学人文与大厅 ›
+          <button class="splash-sec-link" id="enter-menu" type="button" style="border-radius:999px;">
+            更多玩法 ›
           </button>
           <div class="legal-inline">
             <a href="javascript:void(0)" id="open-legal">免责与版权</a> · 公益免费 · 无广告
@@ -955,43 +958,48 @@
         </div>
 
         <a class="er-hero-card" id="menu-go-crazy-er" href="crazy-er-pixel.html">
-          <div class="er-hero-card-top">
-            <span class="er-hero-title">${ICONS.bolt}<span>疯狂急诊室</span><span class="er-entry-tag">像素版</span></span>
-            <span style="font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;">✦ ${escapeHtml(String(erStars))} 星币</span>
+          <div class="er-hero-left">
+            <span style="display:inline-flex;width:36px;height:36px;border-radius:50%;overflow:hidden;border:2px solid #6c76d9;flex-shrink:0;background:#fff;">
+              <img src="${stickerSrcMap["hakimi-yay.jpg"]}" alt="哈基米" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.parentElement.style.display='none'" />
+            </span>
+            <div style="min-width:0;">
+              <div class="er-hero-title"><span>疯狂急诊室</span><span class="er-entry-tag">94卡</span></div>
+              <div class="er-hero-stats">
+                <span>评级 <strong>${escapeHtml(String(erGrade))}</strong></span>
+                <span>结局 <strong>${escapeHtml(String(erEndings))}/6</strong></span>
+                <span>✦ <strong>${escapeHtml(String(erStars))}</strong></span>
+              </div>
+            </div>
           </div>
-          <div class="er-hero-stats">
-            <span>最高评级 <strong>${escapeHtml(String(erGrade))}</strong></span>
-            <span>通关 <strong>${escapeHtml(String(erClears))}</strong></span>
-            <span>结局 <strong>${escapeHtml(String(erEndings))}/6</strong></span>
-          </div>
-          <div class="er-hero-cta">开始值班 ›</div>
+          <div class="er-hero-cta">续玩 ›</div>
         </a>
 
-        <div class="clean-row-2" style="margin-top:12px;">
+        <div class="clean-grid-2">
+          <button class="clean-tile secondary-main" id="menu-go-game" type="button">
+            <div class="clean-tile-top">${ICONS.play}<span class="clean-tile-num">${clearedCount}/${STAGES.length}</span></div>
+            <div><div class="clean-tile-name">医学人文主线</div><div class="clean-tile-tag">${QUESTIONS.length} 题深度</div></div>
+          </button>
+          <button class="clean-tile hell" id="menu-go-night" type="button">
+            <div class="clean-tile-top">${ICONS.flame}<span class="clean-tile-num">${state.profile.nightBest || 0}</span></div>
+            <div><div class="clean-tile-name">夜班一命</div><div class="clean-tile-tag">最佳连胜</div></div>
+          </button>
+          <button class="clean-tile" id="menu-open-endings" type="button">
+            <div class="clean-tile-top">${ICONS.trophy}<span class="clean-tile-num">${endStats.unlocked}/${endStats.total}</span></div>
+            <div><div class="clean-tile-name">结局图鉴</div><div class="clean-tile-tag">已解锁</div></div>
+          </button>
+          <button class="clean-tile" id="menu-open-profile" type="button">
+            <div class="clean-tile-top">${ICONS.user}<span class="clean-tile-num">${state.profile.xp}</span></div>
+            <div><div class="clean-tile-name">个人档案</div><div class="clean-tile-tag">EXP</div></div>
+          </button>
+        </div>
+
+        <div class="clean-row-2">
           <button class="clean-pill-btn" id="menu-go-comments" type="button">${ICONS.chat}<span>吐槽墙</span></button>
           <button class="clean-pill-btn" id="menu-go-submit" type="button">${ICONS.pen}<span>关卡投稿</span></button>
         </div>
 
         <details class="appendix-fold">
-          <summary><span>更多：深度剧情与小工具</span><span>7 项 <span class="fold-arrow" aria-hidden="true"></span></span></summary>
-          <div class="clean-grid-2" style="margin-top:8px;">
-            <button class="clean-tile secondary-main" id="menu-go-game" type="button">
-              <div class="clean-tile-top">${ICONS.play}<span class="clean-tile-num">${clearedCount}/${STAGES.length}</span></div>
-              <div><div class="clean-tile-name">医学人文主线</div><div class="clean-tile-tag">${QUESTIONS.length} 题深度</div></div>
-            </button>
-            <button class="clean-tile hell" id="menu-go-night" type="button">
-              <div class="clean-tile-top">${ICONS.flame}<span class="clean-tile-num">${state.profile.nightBest || 0}</span></div>
-              <div><div class="clean-tile-name">夜班一命</div><div class="clean-tile-tag">最佳连胜</div></div>
-            </button>
-            <button class="clean-tile" id="menu-open-endings" type="button">
-              <div class="clean-tile-top">${ICONS.trophy}<span class="clean-tile-num">${endStats.unlocked}/${endStats.total}</span></div>
-              <div><div class="clean-tile-name">结局图鉴</div><div class="clean-tile-tag">已解锁</div></div>
-            </button>
-            <button class="clean-tile" id="menu-open-profile" type="button">
-              <div class="clean-tile-top">${ICONS.user}<span class="clean-tile-num">${state.profile.xp}</span></div>
-              <div><div class="clean-tile-name">个人档案</div><div class="clean-tile-tag">EXP</div></div>
-            </button>
-          </div>
+          <summary><span>更多小工具</span><span>3 项 <span class="fold-arrow" aria-hidden="true"></span></span></summary>
           <div class="appendix-grid" style="margin-top:8px;">
             <button class="appendix-btn" id="menu-go-cards" type="button">${ICONS.cards}<span>记忆卡</span><small>${totalDue > 0 ? `待审 ${totalDue}` : "完成"}</small></button>
             <button class="appendix-btn" id="menu-go-scripts" type="button">${ICONS.quote}<span>嘴替话术</span><small>${QUESTIONS.length} 条</small></button>
