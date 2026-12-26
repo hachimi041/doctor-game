@@ -7,7 +7,7 @@
   <link rel="preload" as="image" href="hakimi-yay.jpg" />
   <link rel="preload" as="image" href="hakimi-panic.jpg" />
   <link rel="preload" as="image" href="hakimi-phew.jpg" />
-  <link rel="stylesheet" href="style.css?v=2.0.0" />
+  <link rel="stylesheet" href="style.css?v=2.1.0" />
 </head>
 <body>
   <div class="toast" id="toast"></div>
@@ -43,7 +43,7 @@
   <script src="srs.js?v=1.2.1"></script>
   <script src="relax.js?v=2.0.0"></script>
   <script src="endings.js?v=2.0.0"></script>
-  <script src="poster.js?v=2.0.0"></script>
+  <script src="poster.js?v=2.1.0"></script>
   <script>
     /* ========= 0. PRELOAD & PIN DECODED STICKERS (Zero flash, never GC'd!) ========= */
     const STICKERS = ["hakimi-yay.jpg", "hakimi-panic.jpg", "hakimi-phew.jpg"];
@@ -63,6 +63,32 @@
       window._preloadedImgs.push(img);
     });
     const _qrPre = new Image(); _qrPre.src = "qr-code.png"; window._preloadedImgs.push(_qrPre);
+
+    /* ========= 0.5 INLINE SVG LINE ICONS (Crisp, uniform, zero emoji soup) ========= */
+    const svgIco = (path, cls = "ico") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+    const ICONS = {
+      play: svgIco('<polygon points="6 4 20 12 6 20 6 4"/>', "ico-lg"),
+      flame: svgIco('<path d="M12 2c.5 4-3 6-3 10a5 5 0 0 0 10 0c0-3-2-5-2-7-1 2-2 2.5-3 3 1-2 .5-4-2-6Z"/>', "ico-lg"),
+      trophy: svgIco('<path d="M6 4h12v5a6 6 0 0 1-12 0V4Z"/><path d="M6 6H4v2a3 3 0 0 0 3 3M18 6h2v2a3 3 0 0 1-3 3M12 15v4M8 20h8"/>', "ico-lg"),
+      user: svgIco('<circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/>', "ico-lg"),
+      chat: svgIco('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/>'),
+      pen: svgIco('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'),
+      cards: svgIco('<rect x="3" y="5" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/>'),
+      quote: svgIco('<path d="M7 7h10M7 12h7M7 17h5"/><rect x="3" y="3" width="18" height="18" rx="2"/>'),
+      coffee: svgIco('<path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v3M10 2v3M14 2v3"/>'),
+      cal: svgIco('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'),
+      soundOn: svgIco('<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>'),
+      soundOff: svgIco('<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="m22 9-6 6M16 9l6 6"/>'),
+      stage1: svgIco('<path d="M12 3v18M3 12h18"/><rect x="4" y="4" width="16" height="16" rx="3"/>', "tile-svg"),
+      stage2: svgIco('<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>', "tile-svg"),
+      stage3: svgIco('<path d="m16 16 3-8 3 8c-.9.7-1.9 1-3 1s-2.1-.3-3-1Z"/><path d="m2 16 3-8 3 8c-.9.7-1.9 1-3 1s-2.1-.3-3-1Z"/><path d="M7 21h10M12 3v18M3 7h18"/>', "tile-svg"),
+      stage4: svgIco('<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>', "tile-svg"),
+      stage5: svgIco('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', "tile-svg"),
+      stage6: svgIco('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>', "tile-svg"),
+      hell: svgIco('<path d="M12 2c.5 4-3 6-3 10a5 5 0 0 0 10 0c0-3-2-5-2-7-1 2-2 2.5-3 3 1-2 .5-4-2-6Z"/>', "tile-svg"),
+      submit: svgIco('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>', "tile-svg")
+    };
+    const STAGE_ICON_MAP = { 1: ICONS.stage1, 2: ICONS.stage2, 3: ICONS.stage3, 4: ICONS.stage4, 5: ICONS.stage5, 6: ICONS.stage6 };
 
     /* ========= 1. CONFIG ========= */
     const OVERRIDE_KEY = "doctor_game_custom_data_v7";
@@ -235,12 +261,12 @@
       let parts = [];
       if (q1 && q1.attempts >= 1) {
         const trap = 100 - Math.round((q1.correct / q1.attempts) * 100);
-        parts.push(`全网 ${trap}% 的人在第 1 题踩雷`);
+        parts.push(`第 1 题踩雷率 ${trap}%`);
       }
-      if (liveVisitCount != null && liveVisitCount > 0) parts.push(`已有 ${liveVisitCount} 次接诊`);
+      if (liveVisitCount != null && liveVisitCount > 0) parts.push(`${liveVisitCount} 次接诊`);
       if (parts.length) {
         el.textContent = parts.join(" · ");
-        el.classList.add("ready");
+        el.classList.remove("loading");
       }
     }
 
@@ -486,6 +512,16 @@
     // 更新公告记录（每次发版只需在数组最前面加一条）
     const SITE_CHANGELOG = [
       {
+        version: "V1.3-Clean",
+        date: "2026-12-26",
+        title: "病历夹视觉去 AI 味 + 极简一屏值班大厅",
+        items: [
+          "重构病历夹高对比排版：墨绿 #0f4c43 + 红章 #c93b2b + 统一线性 SVG 图标",
+          "值班大厅极致砍字，今日值班一题收为单行胶囊点击弹窗，390px 一屏直达全部核心入口",
+          "修复夜班地狱诊断书剩余理智恒为 0 与非破纪录提示文案错判，消除首页统计空白跳动"
+        ]
+      },
+      {
         version: "V2.0.0",
         date: "2026-12-26",
         title: "医学风味轻度搞笑生存游戏 + 结局图鉴与诊断书",
@@ -617,20 +653,20 @@
 
       $screen.innerHTML = `
         <div class="splash-topbar">
-          <button class="btn-icon" id="splash-sound" type="button">${state.soundOn ? "🔊 音效开" : "🔇 已静音"}</button>
+          <button class="btn-icon" id="splash-sound" type="button">${state.soundOn ? ICONS.soundOn : ICONS.soundOff}</button>
         </div>
         <div class="splash-wrap">
           <div class="mascot-frame"><img src="${stickerSrcMap["hakimi-yay.jpg"]}" alt="哈基米" onerror="this.parentElement.textContent='医'" /></div>
-          <div class="hero-tag">香草哈基米 × 哈基米（Gemini）联合制作</div>
+          <div class="hero-tag">香草哈基米 × GEMINI</div>
           <h1 class="splash-title">当医生的一天，你能忍住不发疯吗？</h1>
-          <p class="splash-sub">医院生态轻度搞笑生存游戏 · 看看你能撑几小时不发疯</p>
+          <p class="splash-sub">医院生态轻度搞笑生存游戏</p>
+          <div class="splash-stat-inline loading" id="splash-hook">值班数据同步中…</div>
           ${pkHtml}
-          <div class="splash-hook-slot"><div class="hook-pill" id="splash-hook">&nbsp;</div></div>
           <button class="btn btn-primary btn-full" id="enter-menu" type="button" style="font-size:16px;padding:14px;">
             开始值班
           </button>
           <div class="legal-inline">
-            点击进入即视为同意 <a href="javascript:void(0)" id="open-legal">《免责与版权说明》</a> · 公益免费 · 无广告
+            <a href="javascript:void(0)" id="open-legal">免责与版权</a> · 公益免费 · 无广告
           </div>
           ${buildChangelogHtml()}
         </div>`;
@@ -638,7 +674,7 @@
       updateSplashHook();
       document.getElementById("splash-sound").onclick = e => {
         state.soundOn = !state.soundOn; saveSoundPref(state.soundOn);
-        e.currentTarget.textContent = state.soundOn ? "🔊 音效开" : "🔇 已静音";
+        e.currentTarget.innerHTML = state.soundOn ? ICONS.soundOn : ICONS.soundOff;
         if (state.soundOn) playSound("click");
       };
       document.getElementById("open-legal").onclick = () => openLegalModal();
@@ -667,53 +703,100 @@
       try { localStorage.setItem(DAILY_KEY, JSON.stringify(obj)); } catch {}
     }
 
-    function buildDailyCardHtml() {
+    function openDailyModal() {
       const q = getDailyQuestion();
-      if (!q) return "";
+      if (!q) return;
       const today = getTodayLocalYmd();
       const done = loadDailyState(today, q.id);
       const letters = ["A", "B", "C", "D"];
       const plainNarrator = String(q.narrator || "").replace(/<[^>]+>/g, "");
 
+      let bodyHtml = "";
       if (!done) {
         const opts = q.choices.map((c, i) => `
           <button class="daily-opt" data-didx="${i}" type="button">
             <span class="daily-opt-key">${letters[i]}</span>
             <span>${escapeHtml(c.text)}</span>
           </button>`).join("");
-        return `
-          <div class="daily-card" id="daily-card">
-            <div class="daily-head">
-              <span class="stamp-tag daily">今日值班</span>
-              <span class="daily-meta">${escapeHtml(today)} · ${escapeHtml(q.dept)}</span>
-            </div>
-            <h3 class="daily-title">${escapeHtml(q.title)}</h3>
-            <p class="daily-case">${escapeHtml(plainNarrator)}</p>
-            <div class="daily-choices">${opts}</div>
-          </div>`;
-      }
-
-      const chosen = q.choices[done.chosenIdx] || q.choices.find(c => c.correct);
-      const rightChoice = q.choices.find(c => c.correct);
-      const isRight = Boolean(done.isRight);
-      return `
-        <div class="daily-card" id="daily-card">
-          <div class="daily-head">
+        bodyHtml = `
+          <div class="daily-meta" style="margin-bottom:6px;">${escapeHtml(today)} · ${escapeHtml(q.dept)}</div>
+          <h3 class="daily-title" style="font-size:16.5px;">${escapeHtml(q.title)}</h3>
+          <p class="daily-case">${escapeHtml(plainNarrator)}</p>
+          <div class="daily-choices">${opts}</div>`;
+      } else {
+        const chosen = q.choices[done.chosenIdx] || q.choices.find(c => c.correct);
+        const rightChoice = q.choices.find(c => c.correct);
+        const isRight = Boolean(done.isRight);
+        bodyHtml = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <span class="stamp-tag ${isRight ? "pass" : "risk"}">${isRight ? "今日免锤" : "高危踩雷"}</span>
             <span class="daily-meta">${escapeHtml(today)} · ${escapeHtml(q.dept)}</span>
           </div>
-          <h3 class="daily-title">${escapeHtml(q.title)}</h3>
+          <h3 class="daily-title" style="font-size:16px;">${escapeHtml(q.title)}</h3>
           <div class="daily-result ${isRight ? "pass" : "fail"}">
-            <div style="font-weight:700;margin-bottom:3px;">${isRight ? "你避开了这个陷阱" : `你踩雷了：${escapeHtml(chosen?.endTitle || "再留意下沟通边界")}`}</div>
-            <div style="color:var(--muted);font-size:12.5px;">${isRight ? escapeHtml((q.card?.examPoint || "")) : `稳妥做法：${escapeHtml(rightChoice?.text || "")}`}</div>
+            <div style="font-weight:700;margin-bottom:3px;">${isRight ? "避开了这个坑" : escapeHtml(chosen?.endTitle || "踩雷了")}</div>
+            <div style="color:var(--muted);font-size:12.5px;">${isRight ? escapeHtml(q.card?.examPoint || "") : `正解：${escapeHtml(rightChoice?.text || "")}`}</div>
           </div>
           <div id="daily-stat-box">${buildStatBarHtml(liveQStats[q.id], isRight)}</div>
           ${getHotCommentForStage(q.stage)}
           <div class="daily-actions">
-            <button class="btn btn-secondary" id="daily-go-script" type="button">查看话术</button>
-            <button class="btn btn-primary" id="daily-go-comment" type="button">去本关吐槽</button>
+            <button class="btn btn-secondary" id="daily-go-script" type="button">话术</button>
+            <button class="btn btn-primary" id="daily-go-comment" type="button">吐槽</button>
+          </div>`;
+      }
+
+      $modalRoot.innerHTML = `
+        <div class="modal-mask" id="modal-mask"><div class="modal-card">
+          <div class="modal-head">
+            <h3 class="modal-title">今日值班一题</h3>
+            <button class="btn-icon" id="close-modal" type="button">关闭</button>
           </div>
-        </div>`;
+          ${bodyHtml}
+        </div></div>`;
+
+      const close = () => { $modalRoot.innerHTML = ""; };
+      document.getElementById("close-modal").onclick = close;
+      document.getElementById("modal-mask").onclick = e => { if (e.target.id === "modal-mask") close(); };
+
+      $modalRoot.querySelectorAll(".daily-opt").forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.didx);
+          const isRight = Boolean(q.choices[idx]?.correct);
+          saveDailyState({ date: today, qId: q.id, chosenIdx: idx, isRight });
+          unlockEnding("first_daily");
+          playSound(isRight ? "tongren" : "fail");
+          recordGlobalAnswer(q.id, isRight).then(s => {
+            const box = document.getElementById("daily-stat-box");
+            if (box && s) box.innerHTML = buildStatBarHtml(s, isRight);
+          });
+          openDailyModal();
+          if (state.screen === "menu") renderMainMenu(false);
+        };
+      });
+      const dgScript = document.getElementById("daily-go-script");
+      if (dgScript) dgScript.onclick = () => { close(); playSound("click"); state.scriptFilter = q.stage; renderScriptsPage(); };
+      const dgComment = document.getElementById("daily-go-comment");
+      if (dgComment) dgComment.onclick = () => { close(); playSound("click"); state.commentsReturn = "menu"; state.selectedTag = `#第${q.stage}关`; renderCommentsPage(`第 ${q.stage} 关`); };
+    }
+
+    function buildDailyBarHtml() {
+      const q = getDailyQuestion();
+      if (!q) return "";
+      const done = loadDailyState(getTodayLocalYmd(), q.id);
+      if (!done) {
+        return `
+          <button class="daily-bar" id="menu-open-daily" type="button">
+            <span class="daily-bar-left">${ICONS.cal}<span>今日值班一题</span></span>
+            <span class="daily-bar-right">待接诊 ›</span>
+          </button>`;
+      }
+      const stat = liveQStats[q.id];
+      const rateTxt = stat && stat.attempts ? `全网 ${Math.round((stat.correct / stat.attempts) * 100)}% 答对` : (done.isRight ? "已免锤" : "已踩雷");
+      return `
+        <button class="daily-bar done" id="menu-open-daily" type="button">
+          <span class="daily-bar-left">${ICONS.cal}<span>${done.isRight ? "今日免锤" : "今日踩雷"}</span></span>
+          <span class="daily-bar-right">${escapeHtml(rateTxt)} ›</span>
+        </button>`;
     }
 
     function renderMainMenu(push = true) {
@@ -724,101 +807,67 @@
 
       const rec = state.profile.stageRecords || {};
       const clearedCount = STAGES.filter(s => rec[s.id]?.cleared).length;
-      const gameBadge = clearedCount > 0
-        ? `<span class="studio-pill mastered">已通 ${clearedCount}/${STAGES.length}</span>`
-        : `<span class="studio-pill">6 大关卡</span>`;
-
+      const endStats = window.ENDINGS_SYSTEM ? window.ENDINGS_SYSTEM.getStats(state.profile) : { unlocked: 0, total: 10 };
       const srs = window.SRS_ENGINE;
-      const decks = getAllStudioDecks();
-      const totalDue = srs ? decks.reduce((n, d) => n + srs.getDeckStats(d).due, 0) : 0;
-      const cardBadge = totalDue > 0
-        ? `<span class="studio-pill due">待复习 ${totalDue}</span>`
-        : `<span class="studio-pill">已完成</span>`;
-
+      const totalDue = srs ? getAllStudioDecks().reduce((n, d) => n + srs.getDeckStats(d).due, 0) : 0;
       const ri = getRankInfo(state.profile.xp);
+
       $screen.innerHTML = `
-        <div class="hub-header">
+        <div class="hub-header" style="align-items:center;">
           <div>
             <h2 class="hub-title">值班大厅</h2>
-            <p class="hub-sub">游客模式 · 进度仅存本机${liveVisitCount ? ` · <span style="white-space:nowrap;">已接诊 ${liveVisitCount} 次</span>` : ""}</p>
+            <p class="hub-sub" style="margin-top:1px;">${escapeHtml(ri.cur.name)}${liveVisitCount ? ` · <span style="white-space:nowrap;">${liveVisitCount} 次接诊</span>` : ""}</p>
           </div>
-          <div style="display:flex;gap:6px;align-items:center;">
-            <button class="btn-icon" id="menu-open-endings" type="button">${escapeHtml(getEndingBadgeText())}</button>
-            <button class="btn-icon" id="menu-open-profile" type="button">档案</button>
-            <button class="btn-icon" id="menu-back-splash" type="button">‹ 首页</button>
+          <button class="btn-icon" id="menu-back-splash" type="button">首页</button>
+        </div>
+
+        ${buildDailyBarHtml()}
+
+        <div class="clean-grid-2">
+          <button class="clean-tile primary" id="menu-go-game" type="button">
+            <div class="clean-tile-top">${ICONS.play}<span class="clean-tile-num">${clearedCount}/${STAGES.length}</span></div>
+            <div><div class="clean-tile-name">主线闯关</div><div class="clean-tile-tag">${QUESTIONS.length} 题</div></div>
+          </button>
+          <button class="clean-tile hell" id="menu-go-night" type="button">
+            <div class="clean-tile-top">${ICONS.flame}<span class="clean-tile-num">${state.profile.nightBest || 0}</span></div>
+            <div><div class="clean-tile-name">夜班一命</div><div class="clean-tile-tag">最佳连胜</div></div>
+          </button>
+          <button class="clean-tile" id="menu-open-endings" type="button">
+            <div class="clean-tile-top">${ICONS.trophy}<span class="clean-tile-num">${endStats.unlocked}/${endStats.total}</span></div>
+            <div><div class="clean-tile-name">结局图鉴</div><div class="clean-tile-tag">已解锁</div></div>
+          </button>
+          <button class="clean-tile" id="menu-open-profile" type="button">
+            <div class="clean-tile-top">${ICONS.user}<span class="clean-tile-num">${state.profile.xp}</span></div>
+            <div><div class="clean-tile-name">个人档案</div><div class="clean-tile-tag">EXP</div></div>
+          </button>
+        </div>
+
+        <div class="clean-row-2">
+          <button class="clean-pill-btn" id="menu-go-comments" type="button">${ICONS.chat}<span>吐槽</span></button>
+          <button class="clean-pill-btn" id="menu-go-submit" type="button">${ICONS.pen}<span>投稿</span></button>
+        </div>
+
+        <details class="appendix-fold">
+          <summary><span>附录小工具</span><span>3 项 ▾</span></summary>
+          <div class="appendix-grid">
+            <button class="appendix-btn" id="menu-go-cards" type="button">${ICONS.cards}<span>记忆卡</span><small>${totalDue > 0 ? `待审 ${totalDue}` : "完成"}</small></button>
+            <button class="appendix-btn" id="menu-go-scripts" type="button">${ICONS.quote}<span>嘴替话术</span><small>${QUESTIONS.length} 条</small></button>
+            <button class="appendix-btn" id="menu-go-relax" type="button">${ICONS.coffee}<span>歇会儿</span><small>木鱼·奶蛙</small></button>
           </div>
-        </div>
-
-        <div class="menu-list" style="margin-bottom:4px;">
-          <button class="menu-card" id="menu-go-game" type="button" style="border-left:4px solid var(--mint);">
-            <span class="menu-idx">主线</span>
-            <div class="menu-body">
-              <div class="menu-title-row">
-                <span class="menu-title">医院生存闯关</span>
-                ${gameBadge}
-              </div>
-              <div class="menu-desc">6 大科室名场面 · 共 ${QUESTIONS.length} 道“好心办坏事”陷阱<br>含「夜班地狱」一命挑战与多结局收集</div>
-            </div>
-            <span class="menu-arrow">›</span>
-          </button>
-        </div>
-
-        ${buildDailyCardHtml()}
-
-        <div class="menu-appendix-label"><span>附录 / 摸鱼小工具</span></div>
-        <div class="menu-appendix-grid">
-          <button class="menu-tool-btn" id="menu-go-cards" type="button">
-            <span>记忆卡</span>
-            <span class="menu-tool-sub">${totalDue > 0 ? `待复习 ${totalDue}` : "已完成"}</span>
-          </button>
-          <button class="menu-tool-btn" id="menu-go-scripts" type="button">
-            <span>嘴替话术</span>
-            <span class="menu-tool-sub">${QUESTIONS.length} 条速查</span>
-          </button>
-          <button class="menu-tool-btn" id="menu-go-relax" type="button">
-            <span>歇 2 分钟</span>
-            <span class="menu-tool-sub">木鱼·奶蛙</span>
-          </button>
-        </div>
-
-        <div class="menu-sub-row">
-          <button class="menu-sub-btn" id="menu-go-comments" type="button">吐槽聊天室</button>
-          <button class="menu-sub-btn" id="menu-go-submit" type="button">投稿名场面</button>
-          <button class="menu-sub-btn" id="menu-go-feedback" type="button">反馈建议</button>
-        </div>
-        <div class="menu-relax-note">当前职称：${escapeHtml(ri.cur.name)} · 免费无广告 · 医学知识仅作彩蛋吐槽</div>`;
+        </details>`;
       animatePanel();
 
-      const dailyQ = getDailyQuestion();
-      $screen.querySelectorAll(".daily-opt").forEach(btn => {
-        btn.onclick = () => {
-          if (!dailyQ) return;
-          const idx = Number(btn.dataset.didx);
-          const isRight = Boolean(dailyQ.choices[idx]?.correct);
-          saveDailyState({ date: getTodayLocalYmd(), qId: dailyQ.id, chosenIdx: idx, isRight });
-          unlockEnding("first_daily");
-          playSound(isRight ? "tongren" : "fail");
-          recordGlobalAnswer(dailyQ.id, isRight).then(s => {
-            const box = document.getElementById("daily-stat-box");
-            if (box && s && state.screen === "menu") box.innerHTML = buildStatBarHtml(s, isRight);
-          });
-          renderMainMenu(false);
-        };
-      });
-      const dgScript = document.getElementById("daily-go-script");
-      if (dgScript && dailyQ) dgScript.onclick = () => { playSound("click"); state.scriptFilter = dailyQ.stage; renderScriptsPage(); };
-      const dgComment = document.getElementById("daily-go-comment");
-      if (dgComment && dailyQ) dgComment.onclick = () => { playSound("click"); state.commentsReturn = "menu"; state.selectedTag = `#第${dailyQ.stage}关`; renderCommentsPage(`第 ${dailyQ.stage} 关`); };
-
-      document.getElementById("menu-open-endings").onclick = () => openEndingsModal();
-      document.getElementById("menu-open-profile").onclick = () => openProfileModal();
+      const dailyBtn = document.getElementById("menu-open-daily");
+      if (dailyBtn) dailyBtn.onclick = () => { playSound("click"); openDailyModal(); };
       document.getElementById("menu-back-splash").onclick = () => { playSound("click"); renderSplash(); };
       document.getElementById("menu-go-game").onclick = () => { playSound("click"); renderHub(); };
-      document.getElementById("menu-go-cards").onclick = () => { playSound("click"); studioState.tab = "decks"; studioState.activeDeckId = null; renderCardsStudio(); };
-      document.getElementById("menu-go-scripts").onclick = () => { playSound("click"); state.scriptFilter = 0; renderScriptsPage(); };
+      document.getElementById("menu-go-night").onclick = () => startNightShift();
+      document.getElementById("menu-open-endings").onclick = () => openEndingsModal();
+      document.getElementById("menu-open-profile").onclick = () => openProfileModal();
       document.getElementById("menu-go-comments").onclick = () => { playSound("click"); state.commentsReturn = "menu"; renderCommentsPage("总评区"); };
       document.getElementById("menu-go-submit").onclick = () => { state.selectedFbTag = "#新关卡投稿"; openFeedbackModal(true); };
-      document.getElementById("menu-go-feedback").onclick = () => openFeedbackModal(false);
+      document.getElementById("menu-go-cards").onclick = () => { playSound("click"); studioState.tab = "decks"; studioState.activeDeckId = null; renderCardsStudio(); };
+      document.getElementById("menu-go-scripts").onclick = () => { playSound("click"); state.scriptFilter = 0; renderScriptsPage(); };
       document.getElementById("menu-go-relax").onclick = () => { playSound("click"); renderRelax(); };
     }
 
@@ -932,38 +981,37 @@
         const r = rec[st.id];
         return `
           <button class="stage-tile ${r?.perfect ? "perfect" : r ? "cleared" : ""}" type="button" data-stage="${st.id}">
-            <div class="tile-top"><span class="tile-num">${st.id}</span><span>${r?.perfect ? "👑 满分" : r ? "📖 复习" : ""}</span></div>
-            <div class="tile-emoji">${st.emoji}</div>
-            <div><div class="tile-name">${escapeHtml(st.name)}</div><div class="tile-sub">${escapeHtml(st.shortDesc || "")}</div></div>
+            <div class="tile-top"><span class="tile-num">${st.id}</span><span>${r?.perfect ? "满分" : r ? "复习" : ""}</span></div>
+            <div class="tile-emoji">${STAGE_ICON_MAP[st.id] || ICONS.stage1}</div>
+            <div><div class="tile-name">${escapeHtml(st.name)}</div></div>
           </button>`;
       }).join("");
 
       const specialTiles = `
         <button class="stage-tile special-hell" type="button" id="tile-nightshift">
-          <div class="tile-top"><span class="tile-num">挑战</span><span>${state.profile.nightBest ? `最佳${state.profile.nightBest}` : "一命"}</span></div>
-          <div class="tile-emoji">🔥</div>
-          <div><div class="tile-name">夜班地狱</div><div class="tile-sub">随机一命连闯</div></div>
+          <div class="tile-top"><span class="tile-num">一命</span><span>${state.profile.nightBest ? `${state.profile.nightBest}` : ""}</span></div>
+          <div class="tile-emoji">${ICONS.hell}</div>
+          <div><div class="tile-name">夜班一命</div></div>
         </button>
         <button class="stage-tile special-submit" type="button" id="tile-submit">
-          <div class="tile-top"><span class="tile-num">共创</span><span>✨</span></div>
-          <div class="tile-emoji">📮</div>
-          <div><div class="tile-name">投稿窒息瞬间</div><div class="tile-sub">入选署名你的ID</div></div>
+          <div class="tile-top"><span class="tile-num">共创</span><span></span></div>
+          <div class="tile-emoji">${ICONS.submit}</div>
+          <div><div class="tile-name">投稿</div></div>
         </button>`;
 
       const finaleBtn = clearedCount >= STAGES.length
-        ? `<button class="btn btn-primary btn-full" id="open-finale" type="button" style="margin-bottom:10px;">📜 结业诊断书 &amp; 战报海报</button>`
+        ? `<button class="btn btn-primary btn-full" id="open-finale" type="button" style="margin-bottom:10px;">结业诊断书</button>`
         : "";
 
       $screen.innerHTML = `
-        <div class="hub-header">
+        <div class="hub-header" style="align-items:center;">
           <div>
-            <h2 class="hub-title">医患沟通小游戏</h2>
-            <p class="hub-sub">已通关 ${clearedCount} / ${STAGES.length} · 已通关关卡可点入复习</p>
+            <h2 class="hub-title">主线闯关 <span style="font-size:13px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums;">${clearedCount}/${STAGES.length}</span></h2>
           </div>
           <div style="display:flex;gap:6px;align-items:center;">
             <button class="btn-icon" id="hub-open-endings" type="button">${escapeHtml(getEndingBadgeText())}</button>
             <button class="btn-icon" id="hub-open-profile" type="button">档案</button>
-            <button class="btn-icon" id="hub-back-menu" type="button">‹ 功能</button>
+            <button class="btn-icon" id="hub-back-menu" type="button">‹ 大厅</button>
           </div>
         </div>
 
@@ -1148,9 +1196,10 @@
       let tone = "pass";
       if (scene === "gameover") {
         tone = "risk";
+        const realHp = String(Math.max(0, state.hp));
         metrics = opts.isHell
-          ? [[`0`, "剩余理智"], [`${opts.streak || 0}`, "夜班连胜"], [`${state.profile.deaths}`, "累计挨锤"]]
-          : [[`0`, "剩余理智"], [`${state.runDeaths}`, "本局挨锤"], [`第${state.currentStageId}关`, "阵亡科室"]];
+          ? [[realHp, "剩余理智"], [`${opts.streak || 0}`, "夜班连胜"], [`${state.profile.deaths}`, "累计挨锤"]]
+          : [[realHp, "剩余理智"], [`${state.runDeaths}`, "本局挨锤"], [`第${state.currentStageId}关`, "阵亡科室"]];
       } else if (scene === "reward") {
         tone = opts.isPerfect ? "pass" : "neutral";
         metrics = [[`${state.hp}`, "剩余理智"], [`${state.stageFails}`, "本关挨锤"], [opts.isPerfect ? "满分" : "通关", "本关评价"]];
@@ -1180,38 +1229,43 @@
     function renderGameOver(q, choice) {
       state.screen = "gameover"; updateChrome();
       const isHell = state.mode === "nightshift";
-      if (isHell && state.nightIdx > (state.profile.nightBest || 0)) {
+      const prevBest = state.profile.nightBest || 0;
+      const isNewBest = isHell && state.nightIdx > prevBest;
+      if (isNewBest) {
         state.profile.nightBest = state.nightIdx; saveProfile(state.profile);
         addXP(Math.min(120, state.nightIdx * 15), "刷新夜班纪录！");
       }
       unlockEnding("runaway_midnight");
       if (isHell && state.nightIdx >= 5) unlockEnding("night_survivor");
       const endingId = q.id === 1 ? "yellow_robe" : [6, 10, 11].includes(q.id) ? "medical_dept_tea" : "runaway_midnight";
+      const hellTip = isNewBest
+        ? `新纪录！连闯 ${state.profile.nightBest} 题`
+        : `本局连闯 ${state.nightIdx} 题（历史最佳 ${prevBest} 题）`;
 
       $screen.innerHTML = `
         ${renderKangarooCard(isHell ? `“夜班止步于第 ${state.nightIdx + 1} 题！<br>已连闯 ${state.nightIdx} 题，天亮了快回去补觉～”` : `“理智值归零，触发【连夜跑路】结局！<br>请假调休一天再战吧～”`)}
-        ${renderHakimiStrip("hakimi-panic.jpg", isHell ? `最高纪录已刷新为连闯 ${state.profile.nightBest || 0} 题！` : "情绪彻底崩溃啦！先领张诊断书留念～")}
+        ${renderHakimiStrip("hakimi-panic.jpg", isHell ? hellTip : "情绪彻底崩溃啦！先领张诊断书留念～")}
         <div class="outcome-box fail">
           <div class="stamp">${isHell ? "夜班结束 · 连夜跑路" : "GAME OVER · 理智归零"}</div>
           <h2 class="outcome-title"><span>${choice.endEmoji}</span><span>${choice.endTitle}</span></h2>
           <p class="outcome-desc">${choice.endDesc}</p>
         </div>
         <div id="live-q-stat">${buildStatBarHtml(liveQStats[q.id], false)}</div>
-        <button class="btn btn-primary btn-full" id="go-poster" type="button" style="margin-bottom:9px;">生成「值班精神状态诊断书」分享卡</button>
-        <details class="summary-item" style="margin-bottom:12px;"><summary><span>👀 查看本题【复盘小卡片】</span><span>▾</span></summary><div style="margin-top:10px;">${renderRxCard(q.card)}</div></details>
+        <button class="btn btn-primary btn-full" id="go-poster" type="button" style="margin-bottom:9px;">生成诊断书分享卡</button>
+        <details class="summary-item" style="margin-bottom:12px;"><summary><span>查看本题复盘</span><span>▾</span></summary><div style="margin-top:10px;">${renderRxCard(q.card)}</div></details>
         <div class="action-row" style="margin-bottom:9px;">
-          <button class="btn btn-amber" id="go-retry" type="button">🔄 ${isHell ? "再战夜班" : "满血重开本关"}</button>
-          <button class="btn btn-secondary" id="go-hub" type="button">🏠 返回选关</button>
+          <button class="btn btn-amber" id="go-retry" type="button">${isHell ? "再战夜班" : "重开本关"}</button>
+          <button class="btn btn-secondary" id="go-hub" type="button">返回选关</button>
         </div>
-        ${isHell ? `<button class="btn btn-secondary btn-full" id="hell-pk" type="button">⚔️ 生成好友 PK 挑战链接</button>` : ""}
-        <button class="ugc-prompt-btn" id="go-ugc-submit" type="button">遇过更离谱的医院名场面？投稿变下期特别关（署名你的 ID）</button>`;
+        ${isHell ? `<button class="btn btn-secondary btn-full" id="hell-pk" type="button">复制 PK 链接</button>` : ""}
+        <button class="ugc-prompt-btn" id="go-ugc-submit" type="button">投稿名场面变下期特别关（署名你的 ID）</button>`;
       animatePanel(true);
       document.getElementById("go-poster").onclick = () => openDiagnosisPoster("gameover", { isHell, streak: state.nightIdx, endingId });
       document.getElementById("go-retry").onclick = () => isHell ? startNightShift() : startStage(state.currentStageId);
       document.getElementById("go-hub").onclick = () => { playSound("click"); renderHub(); };
       document.getElementById("go-ugc-submit").onclick = () => { state.selectedFbTag = "#新关卡投稿"; openFeedbackModal(true); };
       const pkBtn = document.getElementById("hell-pk");
-      if (pkBtn) pkBtn.onclick = () => copyPKLink(state.nightIdx, 0);
+      if (pkBtn) pkBtn.onclick = () => copyPKLink(state.nightIdx, Math.max(0, state.hp));
     }
 
     function renderOutcome() {

@@ -60,43 +60,39 @@
     c.height = 1080;
     const ctx = c.getContext("2d");
 
-    // Soft warm medical journal background
+    // Archival chart paper background
     const bg = ctx.createLinearGradient(0, 0, 720, 1080);
-    bg.addColorStop(0, "#eef8f5");
-    bg.addColorStop(0.55, "#f7f8f4");
-    bg.addColorStop(1, "#fff3e4");
+    bg.addColorStop(0, "#f2f0e9");
+    bg.addColorStop(1, "#eae6dc");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, 720, 1080);
 
-    // Subtle paper dots
-    ctx.fillStyle = "rgba(29, 43, 47, 0.045)";
-    for (let x = 24; x < 720; x += 28) {
-      for (let y = 24; y < 1080; y += 28) {
-        ctx.fillRect(x, y, 2, 2);
-      }
+    // Subtle ruled lines
+    ctx.fillStyle = "rgba(15, 76, 67, 0.04)";
+    for (let y = 32; y < 1080; y += 32) {
+      ctx.fillRect(0, y, 720, 1);
     }
 
-    // Main journal sheet
-    ctx.fillStyle = "#ffffff";
-    roundRect(ctx, 44, 44, 632, 992, 34);
+    // Main journal sheet (sharp chart corners)
+    ctx.fillStyle = "#fcfbf7";
+    roundRect(ctx, 44, 44, 632, 992, 16);
     ctx.fill();
-    ctx.strokeStyle = "#d7e4df";
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#cbd3ce";
+    ctx.lineWidth = 2.5;
     ctx.stroke();
 
     // Top bar accent
-    ctx.fillStyle = data.accentColor || "#169887";
-    roundRect(ctx, 44, 44, 632, 16, 8);
-    ctx.fill();
+    ctx.fillStyle = data.accentColor || "#0f4c43";
+    ctx.fillRect(44, 44, 632, 12);
 
     // Subtitle badge
-    ctx.fillStyle = "#f4f0e4";
-    roundRect(ctx, 185, 88, 350, 42, 21);
+    ctx.fillStyle = "#ece9df";
+    roundRect(ctx, 185, 86, 350, 38, 6);
     ctx.fill();
-    ctx.fillStyle = "#7a5320";
-    ctx.font = "bold 20px sans-serif";
+    ctx.fillStyle = "#0f4c43";
+    ctx.font = "bold 18px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("香草哈基米 × Gemini · 医院生存录", 360, 116);
+    ctx.fillText("香草哈基米 × GEMINI · 病历存档", 360, 111);
 
     // Main document title
     ctx.fillStyle = "#1d2b2f";
@@ -147,13 +143,13 @@
     ctx.font = "bold 26px sans-serif";
     const stampW = Math.min(500, Math.max(220, ctx.measureText(stampText).width + 54));
     const isRisk = data.tone === "risk";
-    ctx.fillStyle = isRisk ? "#fdf0ee" : "#e7f6f2";
-    roundRect(ctx, -stampW / 2, -28, stampW, 56, 12);
+    ctx.fillStyle = isRisk ? "#fdf1ef" : "#edf5f3";
+    roundRect(ctx, -stampW / 2, -28, stampW, 56, 6);
     ctx.fill();
-    ctx.strokeStyle = isRisk ? "#d95243" : "#169887";
+    ctx.strokeStyle = isRisk ? "#c93b2b" : "#0f4c43";
     ctx.lineWidth = 3;
     ctx.stroke();
-    ctx.fillStyle = isRisk ? "#a12c20" : "#0e5d52";
+    ctx.fillStyle = isRisk ? "#c93b2b" : "#0f4c43";
     ctx.fillText(stampText, 0, 9);
     ctx.restore();
 
@@ -165,10 +161,10 @@
     ];
     metrics.forEach((m, i) => {
       const x = 84 + i * 188;
-      ctx.fillStyle = "#f4f8f6";
-      roundRect(ctx, x, 548, 176, 114, 20);
+      ctx.fillStyle = "#f2f0e9";
+      roundRect(ctx, x, 548, 176, 114, 10);
       ctx.fill();
-      ctx.fillStyle = i === 1 ? "#d95243" : "#169887";
+      ctx.fillStyle = i === 1 ? "#c93b2b" : "#0f4c43";
       ctx.font = "bold 36px sans-serif";
       ctx.fillText(String(m[0]), x + 88, 600);
       ctx.fillStyle = "#66787e";
