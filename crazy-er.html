@@ -7,31 +7,50 @@
   <style>
     :root {
       --bg: #f1efe8;
-      --paper: #fcfbf7;
-      --ink: #172321;
-      --muted: #616d6a;
-      --line: #d4dcd6;
+      --paper: #fbfaf4;
+      --ink: #18211f;
+      --muted: #5a6663;
+      --line: #cfd6d0;
       --er: #0f4c43;
-      --er-dark: #0a362f;
+      --er-dark: #09312b;
       --er-soft: #e5efec;
       --red: #c93b2b;
+      --red-bright: #d64533;
+      --red-dark: #8c2216;
       --red-soft: #fbece8;
-      --gold: #d99518;
-      --gold-soft: #fff4d8;
-      --ok: #1f7a5c;
+      --amber: #b86a1f;
+      --amber-dark: #7d4510;
+      --amber-soft: #fff3dd;
+      --blue: #23538c;
+      --blue-soft: #ebf1f8;
+      --gold: #f2c14e;
+      --gold-soft: #fdf3d4;
+      --ok: #0f4c43;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
     html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
     body {
-      background-image: linear-gradient(to bottom, rgba(15, 76, 67, 0.035) 1px, transparent 1px);
-      background-size: 100% 26px;
+      background-image:
+        radial-gradient(rgba(24, 33, 31, 0.018) 0.9px, transparent 0.9px),
+        radial-gradient(rgba(15, 76, 67, 0.014) 0.7px, transparent 0.7px),
+        linear-gradient(to bottom, rgba(15, 76, 67, 0.036) 1px, transparent 1px);
+      background-size: 14px 14px, 21px 21px, 100% 26px;
+      background-position: 0 0, 7px 9px, 0 0;
       display: flex; justify-content: center;
       transition: background-color 0.25s ease;
     }
-    body.fever { background-color: #fbf3d6; }
-    body.flash-red { animation: flashRed 0.34s ease; }
-    @keyframes flashRed { 0%{background:#f8d2cd;} 100%{background:var(--bg);} }
-    @keyframes shake { 0%,100%{transform:translateX(0);} 20%{transform:translateX(-8px);} 40%{transform:translateX(8px);} 60%{transform:translateX(-5px);} 80%{transform:translateX(4px);} }
+    body.fever { background-color: #faf0cf; }
+    .er-vignette {
+      position: fixed; inset: 0; pointer-events: none; z-index: 180;
+      opacity: 0;
+      box-shadow: inset 0 0 0 8px rgba(201, 59, 43, 0.52), inset 0 0 88px rgba(201, 59, 43, 0.45);
+    }
+    .er-vignette.flash { animation: vignetteFlash 0.38s ease-out; }
+    @keyframes vignetteFlash {
+      0% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+    @keyframes shake { 0%,100%{transform:translateX(0);} 20%{transform:translateX(-7px);} 40%{transform:translateX(7px);} 60%{transform:translateX(-4px);} 80%{transform:translateX(3px);} }
 
     .er-app {
       width: 100%; max-width: 460px; min-height: 100dvh;
@@ -49,167 +68,282 @@
     /* Top Bar */
     .er-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
     .er-chip-btn {
-      border: 1px solid var(--line); background: var(--paper); color: var(--ink);
-      border-radius: 8px; padding: 6px 10px; min-height: 34px; font-size: 12px; font-weight: 700;
+      border: 2px solid var(--ink); background: var(--paper); color: var(--ink);
+      border-radius: 7px; padding: 5px 9px; min-height: 34px; font-size: 12px; font-weight: 800;
       cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
       font-variant-numeric: tabular-nums;
+      box-shadow: 0 2px 0 var(--ink);
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
     }
+    .er-chip-btn:active { transform: translateY(2px); box-shadow: 0 0 0 var(--ink); }
     .er-chip-btn.vip {
-      background: linear-gradient(135deg, #ffe27a 0%, #f5b62b 100%);
-      border-color: #c88608; color: #543200;
-      animation: pulseVip 1.8s ease-in-out infinite;
+      background: var(--gold); border-color: var(--ink); color: var(--ink);
+      box-shadow: 0 2px 0 var(--ink);
+      position: relative;
     }
-    @keyframes pulseVip { 0%,100%{transform:scale(1);} 50%{transform:scale(1.04);} }
-    .er-chip-btn.supply-ready { background: var(--er); color: #fff; border-color: var(--er); }
+    .er-chip-btn.supply-ready { background: var(--er); color: #fff; border-color: var(--ink); box-shadow: 0 2px 0 var(--er-dark); }
     .er-top-group { display: flex; gap: 6px; align-items: center; }
 
     /* Start & End Screens */
     .er-panel {
-      flex: 1; min-height: 0; overflow-y: auto; background: var(--paper); border: 1px solid #c9d2cc; border-top: 4px solid var(--er);
-      border-radius: 14px; padding: 18px 16px; display: flex; flex-direction: column;
-      box-shadow: 0 8px 22px rgba(15, 42, 36, 0.08);
+      flex: 1; min-height: 0; overflow-y: auto; background: var(--paper);
+      border: 2px solid var(--ink); border-top: 6px solid var(--er);
+      border-radius: 10px; padding: 20px 16px 16px; display: flex; flex-direction: column;
+      box-shadow: 0 5px 0 rgba(24, 33, 31, 0.14);
+      position: relative;
+    }
+    .er-clip {
+      position: absolute; top: -2px; left: 50%; transform: translateX(-50%);
+      width: 52px; height: 10px; border-radius: 0 0 6px 6px;
+      background: #9aa39f; border: 2px solid var(--ink); border-top: none;
+      box-shadow: inset 0 -1px 0 rgba(0,0,0,0.18);
+      pointer-events: none; z-index: 5;
+    }
+    .er-punch-row {
+      position: absolute; top: 8px; left: 16px; right: 16px;
+      display: flex; justify-content: space-between; pointer-events: none; z-index: 2;
+    }
+    .er-punch {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--bg); border: 1.5px solid var(--line);
     }
     .er-title { font-size: 28px; font-weight: 900; letter-spacing: -0.5px; margin: 10px 0 4px; color: var(--er); }
-    .er-sub { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
+    .er-sub { font-size: 12.5px; font-weight: 700; color: var(--muted); margin: 0 0 14px; }
     .er-kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
-    .er-kpi { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 6px; text-align: center; }
+    .er-kpi { background: var(--bg); border: 2px solid var(--ink); border-radius: 8px; padding: 9px 6px; text-align: center; box-shadow: 0 2px 0 rgba(24,33,31,0.12); }
     .er-kpi-val { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--ink); }
-    .er-kpi-lbl { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .er-kpi-lbl { font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 2px; }
     .er-rep-bar {
-      background: var(--bg); border: 1px solid var(--line); border-radius: 9px;
+      background: var(--bg); border: 1.5px solid var(--ink); border-radius: 8px;
       padding: 7px 10px; margin-bottom: 14px;
     }
     .er-rep-top {
       display: flex; justify-content: space-between; align-items: center;
-      font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 5px;
+      font-size: 11px; font-weight: 800; color: var(--muted); margin-bottom: 5px;
       font-variant-numeric: tabular-nums;
     }
     .er-rep-top strong { color: var(--er); }
-    .er-rep-track { width: 100%; height: 6px; background: #dedcd4; border-radius: 999px; overflow: hidden; }
-    .er-rep-fill { height: 100%; background: var(--er); border-radius: 999px; transition: width 0.25s ease; }
+    .er-rep-track { width: 100%; height: 7px; background: #dedcd4; border: 1px solid rgba(24,33,31,0.18); border-radius: 3px; overflow: hidden; }
+    .er-rep-fill { height: 100%; background: var(--er); transition: width 0.25s ease; }
     .er-btn-primary {
-      width: 100%; border: none; border-radius: 12px; padding: 15px; font-size: 17px; font-weight: 800;
+      width: 100%; border: 2px solid var(--ink); border-radius: 10px; padding: 14px; font-size: 17px; font-weight: 900;
       background: var(--er); color: #fff; cursor: pointer;
-      box-shadow: 0 5px 14px rgba(15, 76, 67, 0.28); margin-bottom: 10px;
+      box-shadow: 0 4px 0 var(--er-dark); margin-bottom: 10px;
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
     }
-    .er-btn-primary:active { transform: scale(0.98); }
+    .er-btn-primary:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--er-dark); }
     .er-btn-sec {
-      width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 11px; font-size: 13.5px; font-weight: 700;
-      background: #fff; color: var(--ink); cursor: pointer;
+      width: 100%; border: 2px solid var(--ink); border-radius: 9px; padding: 11px; font-size: 13.5px; font-weight: 800;
+      background: var(--paper); color: var(--ink); cursor: pointer;
+      box-shadow: 0 3px 0 rgba(24,33,31,0.2);
     }
     .er-mode-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
     .er-mode-pill {
-      border: 1.5px solid var(--line); background: #fff; border-radius: 10px; padding: 9px;
-      font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer;
+      border: 2px solid var(--line); background: var(--paper); border-radius: 8px; padding: 9px;
+      font-size: 13px; font-weight: 800; color: var(--muted); cursor: pointer;
     }
-    .er-mode-pill.active { border-color: var(--er); background: var(--er-soft); color: var(--er); }
+    .er-mode-pill.active { border-color: var(--ink); background: var(--er-soft); color: var(--er); box-shadow: 0 2px 0 var(--ink); }
     .er-banners-wall { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin: 10px 0 4px; max-height: 220px; overflow-y: auto; }
     .er-flag {
-      background: var(--red-soft); border: 1px solid #e7b8b0; border-radius: 8px; padding: 7px 4px;
-      text-align: center; font-size: 11px; font-weight: 800; color: var(--red); line-height: 1.3;
+      background: var(--red-soft); border: 2px solid var(--gold); border-radius: 7px; padding: 7px 4px;
+      text-align: center; font-size: 11px; font-weight: 900; color: var(--red); line-height: 1.3;
+      box-shadow: inset 0 0 0 1px rgba(201, 59, 43, 0.28);
     }
-    .er-flag.locked { background: #eceae3; border-color: var(--line); color: #959e9b; font-weight: 600; }
-    .er-flag small { display: block; font-size: 9.5px; font-weight: 600; opacity: 0.78; margin-top: 2px; }
+    .er-flag.locked { background: #eceae3; border: 1.5px dashed #b9c0bc; color: #8c9592; font-weight: 700; box-shadow: none; }
+    .er-flag small { display: block; font-size: 9.5px; font-weight: 700; opacity: 0.82; margin-top: 2px; }
 
-    /* Gameplay Screen (Fits 100% inside 390px single-hand!) */
-    .er-hud { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+    /* Gameplay Screen (Silkscreen Archival Poster) */
+    .er-hud { display: grid; grid-template-columns: 1.1fr 0.95fr 0.95fr; gap: 6px; margin-bottom: 7px; }
     .er-stat {
-      background: var(--paper); border: 1px solid var(--line); border-radius: 9px; padding: 6px 8px;
-      text-align: center; font-variant-numeric: tabular-nums;
+      background: var(--paper); border: 2px solid var(--ink); border-radius: 8px; padding: 5px 7px;
+      text-align: center; font-variant-numeric: tabular-nums; box-shadow: 0 2px 0 rgba(24,33,31,0.14);
+      position: relative;
     }
-    .er-stat-k { font-size: 10px; color: var(--muted); font-weight: 700; }
-    .er-stat-v { font-size: 17px; font-weight: 900; color: var(--ink); line-height: 1.2; }
+    .er-stat-k { font-size: 10px; color: var(--muted); font-weight: 800; }
+    .er-stat-v { font-size: 17px; font-weight: 900; color: var(--ink); line-height: 1.2; display: flex; align-items: center; justify-content: center; position: relative; }
     .er-stat-v.hp-low { color: var(--red); }
+    .er-eq {
+      position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
+      display: inline-flex; align-items: flex-end; gap: 2px; height: 13px; width: 12px; opacity: 0;
+    }
+    .er-eq i { display: block; width: 2.5px; height: 5px; background: var(--er); border-radius: 1px; }
+    .er-eq.beat { opacity: 1; }
+    .er-eq.beat i:nth-child(1) { animation: eqBar 0.36s ease-out; }
+    .er-eq.beat i:nth-child(2) { animation: eqBar 0.36s 0.06s ease-out; }
+    .er-eq.beat i:nth-child(3) { animation: eqBar 0.36s 0.12s ease-out; }
+    @keyframes eqBar { 0%{height:4px;} 45%{height:13px;} 100%{height:4px;} }
 
-    .er-bar-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .er-bar-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 6px; }
     .er-bar-item { display: flex; flex-direction: column; gap: 3px; }
     .er-bar-lbl {
       display: flex; justify-content: space-between; align-items: center;
-      font-size: 10.5px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums;
+      font-size: 10.5px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums;
       padding: 0 2px;
     }
-    .er-bar-box { height: 9px; background: #dedcd4; border-radius: 999px; overflow: hidden; }
-    .er-bar-fill { height: 100%; transition: width 0.12s linear; }
+    .er-bar-box { height: 9px; background: #dedcd4; border: 1.5px solid var(--ink); border-radius: 3px; overflow: hidden; }
+    .er-bar-fill { height: 100%; transition: width 0.1s linear; }
     .er-bar-fill.hp { background: var(--er); }
     .er-bar-fill.hp.low { background: var(--red); }
-    .er-bar-fill.tm { background: var(--gold); }
+    .er-bar-fill.tm { background: var(--amber); }
+    .er-bar-fill.tm.urgent { background: var(--red-bright); }
 
     .er-roast-slot {
-      min-height: 30px; display: flex; align-items: center; justify-content: center;
-      font-size: 13px; font-weight: 800; margin-bottom: 6px; text-align: center;
+      min-height: 28px; display: flex; align-items: center; justify-content: center;
+      font-size: 12.5px; font-weight: 800; margin-bottom: 6px; text-align: center;
     }
-    .er-roast-bad { background: var(--red); color: #fff; padding: 4px 12px; border-radius: 999px; }
-    .er-roast-ok { background: var(--gold-soft); color: #7a4e00; border: 1px solid #ecd082; padding: 3px 12px; border-radius: 999px; }
-    .er-roast-fever { background: #1d2422; color: #ffd466; padding: 4px 12px; border-radius: 999px; letter-spacing: 0.5px; }
+    .er-roast-bad { background: var(--red); color: #fff; border: 1.5px solid var(--ink); padding: 3px 11px; border-radius: 5px; }
+    .er-roast-ok { background: var(--amber-soft); color: #7a450b; border: 1.5px solid var(--amber); padding: 2px 11px; border-radius: 5px; }
+    .er-roast-fever { background: var(--ink); color: var(--gold); border: 1.5px solid var(--gold); padding: 3px 11px; border-radius: 5px; letter-spacing: 0.4px; }
 
     .er-stage {
-      flex: 1; background: var(--paper); border: 1.5px solid #c9d2cc;
-      border-top: 3px solid var(--kc, var(--er)); border-radius: 14px;
+      flex: 1; background: var(--paper);
+      border: 2px solid var(--ink);
+      border-left: 6px solid var(--kc, var(--er));
+      border-radius: 10px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      position: relative; padding: 44px 14px 20px; margin-bottom: 12px; min-height: 210px;
-      box-shadow: 0 8px 20px rgba(15, 42, 36, 0.08);
+      position: relative; padding: 48px 16px 26px; margin-bottom: 12px; min-height: 210px;
+      box-shadow: 0 5px 0 rgba(24, 33, 31, 0.16);
       overflow: hidden;
     }
-    .er-stage[data-kind="急诊"] { --kc: #c93b2b; --kc-soft: #fbece8; }
-    .er-stage[data-kind="用药"] { --kc: #0f4c43; --kc-soft: #e5efec; }
-    .er-stage[data-kind="法规"] { --kc: #23538c; --kc-soft: #ebf1f8; }
-    .er-stage[data-kind="沟通"] { --kc: #5b439e; --kc-soft: #eeecf5; }
-    .er-stage[data-kind="红线"] { --kc: #a62317; --kc-soft: #f9e6e4; }
-    .er-stage[data-kind="协作"] { --kc: #246b62; --kc-soft: #e4f1ef; }
-    .er-stage[data-kind="生态"] { --kc: #b86a1f; --kc-soft: #f7efe2; }
+    /* 4 visual channels for 7 kinds */
+    .er-stage[data-kind="急诊"],
+    .er-stage[data-kind="红线"] { --kc: #c93b2b; --kc-soft: #fbece8; }
+    .er-stage[data-kind="用药"] { --kc: #b86a1f; --kc-soft: #fff3dd; }
+    .er-stage[data-kind="法规"],
+    .er-stage[data-kind="沟通"],
+    .er-stage[data-kind="协作"] { --kc: #23538c; --kc-soft: #ebf1f8; }
+    .er-stage[data-kind="生态"] { --kc: #0f4c43; --kc-soft: #e5efec; }
+
+    /* Archival clip & binder holes */
+    .er-stage-clip {
+      position: absolute; top: -2px; left: 50%; transform: translateX(-50%);
+      width: 48px; height: 9px; border-radius: 0 0 5px 5px;
+      background: #9aa39f; border: 1.5px solid var(--ink); border-top: none;
+      pointer-events: none; z-index: 6;
+    }
     .er-stage-meta {
       position: absolute; top: 0; left: 0; right: 0; height: 34px;
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      padding: 0 10px; border-bottom: 1px dashed var(--line);
-      background: rgba(241, 239, 232, 0.65);
-      font-size: 10.5px; font-weight: 700; color: var(--muted);
+      padding: 0 10px; border-bottom: 1.5px dashed rgba(24, 33, 31, 0.22);
+      background: rgba(241, 239, 232, 0.72);
+      font-size: 10.5px; font-weight: 800; color: var(--muted);
       font-variant-numeric: tabular-nums; letter-spacing: 0.2px;
+      z-index: 4;
     }
     .er-wave-pill {
       display: inline-flex; align-items: center; gap: 3px;
-      padding: 2px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 800;
+      padding: 2px 7px; border-radius: 4px; font-size: 10.5px; font-weight: 800;
       background: var(--er); color: #fff; white-space: nowrap;
-      font-variant-numeric: tabular-nums;
+      border: 1.5px solid var(--ink); font-variant-numeric: tabular-nums;
     }
-    .er-ecg { width: 92px; height: 18px; color: var(--kc, var(--er)); opacity: 0.8; flex-shrink: 0; }
-    .er-stage.fever .er-ecg { color: #b87314; }
-    .er-stage.fever .er-stage-meta { border-bottom-color: #e4c678; background: rgba(255, 240, 194, 0.65); color: #7a4e00; }
-    .er-stage.fever { border-color: #d99518; border-top-color: #d99518; background: linear-gradient(160deg, #fffdf4 0%, #fff0c2 100%); box-shadow: 0 0 0 3px rgba(217,149,24,0.25), 0 10px 26px rgba(217,149,24,0.2); }
+    /* Animated ECG paper scan */
+    .er-ecg { width: 96px; height: 20px; color: var(--er); flex-shrink: 0; overflow: visible; }
+    .er-ecg-track { opacity: 0.16; }
+    .er-ecg-scan {
+      stroke-dasharray: 42 78;
+      stroke-dashoffset: 120;
+      animation: ecgScan 2.2s linear infinite;
+    }
+    .er-stage.urgent .er-ecg { color: var(--red-bright); }
+    .er-stage.urgent .er-ecg-scan { animation: ecgScan 0.65s linear infinite; }
+    .er-stage.fever .er-ecg { color: var(--amber); }
+    .er-stage.fever .er-ecg-scan { animation: ecgScan 0.95s linear infinite; stroke-width: 2.3; }
+    @keyframes ecgScan {
+      0% { stroke-dashoffset: 120; }
+      100% { stroke-dashoffset: 0; }
+    }
+    .er-stage.fever {
+      border-color: var(--ink); border-left-color: var(--gold);
+      background: linear-gradient(165deg, #fffdf2 0%, #fae9b4 100%);
+      box-shadow: 0 0 0 3px var(--gold), 0 6px 0 var(--ink);
+    }
+    .er-stage.fever .er-stage-meta { border-bottom-color: rgba(184, 106, 31, 0.35); background: rgba(242, 193, 78, 0.25); color: #6e4500; }
+
+    /* Top-right diagonal faded stamp watermark */
+    .er-stamp-wm {
+      position: absolute; top: 44px; right: 12px;
+      transform: rotate(-6deg);
+      border: 2.5px double var(--kc, var(--er));
+      color: var(--kc, var(--er));
+      border-radius: 5px;
+      padding: 3px 9px;
+      font-size: 12.5px; font-weight: 900; letter-spacing: 1px;
+      opacity: 0.16; pointer-events: none; z-index: 1;
+      text-transform: uppercase;
+    }
+    .er-stamp-wm.slam { animation: stampSlam 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+    @keyframes stampSlam {
+      0% { transform: rotate(-10deg) scale(1.85); opacity: 0.55; }
+      60% { transform: rotate(-5deg) scale(0.96); opacity: 0.34; }
+      100% { transform: rotate(-6deg) scale(1); opacity: 0.16; }
+    }
+
+    /* Bottom-right reserved 48x48 reaction badge slot */
+    .er-react-slot {
+      position: absolute; bottom: 10px; right: 12px;
+      width: 48px; height: 48px;
+      border-radius: 8px;
+      border: 1.5px dashed rgba(24, 33, 31, 0.22);
+      background: rgba(241, 239, 232, 0.48);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--kc, var(--er));
+      pointer-events: none; z-index: 3;
+    }
+    .er-react-slot svg { width: 26px; height: 26px; }
+    .er-react-slot.good { border-style: solid; border-color: var(--er); background: var(--er-soft); color: var(--er); }
+    .er-react-slot.ok { border-style: solid; border-color: var(--amber); background: var(--amber-soft); color: var(--amber); }
+    .er-react-slot.bad { border-style: solid; border-color: var(--red); background: var(--red-soft); color: var(--red); }
+    .er-react-slot.fever { border-style: solid; border-color: var(--ink); background: var(--gold); color: var(--ink); }
+
     .er-event-badge {
       display: inline-flex; align-items: center; gap: 5px;
-      background: #1d2422; color: #ffd466; border-radius: 6px;
-      padding: 3px 9px; font-size: 11px; font-weight: 800; margin-bottom: 10px;
-      letter-spacing: 0.2px; font-variant-numeric: tabular-nums;
+      background: var(--ink); color: var(--gold); border: 1.5px solid var(--gold);
+      border-radius: 5px; padding: 3px 9px; font-size: 11px; font-weight: 900; margin-bottom: 10px;
+      letter-spacing: 0.2px; font-variant-numeric: tabular-nums; z-index: 3;
     }
-    .er-event-badge span { color: #e8ecef; font-weight: 600; font-size: 10.5px; }
+    .er-event-badge span { color: #f2f4f3; font-weight: 700; font-size: 10.5px; }
     .er-wave-banner {
-      position: absolute; top: 154px; left: 50%; transform: translateX(-50%) translateY(-10px);
+      position: absolute; top: 150px; left: 50%; transform: translateX(-50%) translateY(-10px);
       opacity: 0; pointer-events: none; z-index: 80;
-      background: var(--er); color: #fff; padding: 6px 14px; border-radius: 999px;
-      font-size: 12px; font-weight: 800; white-space: nowrap;
-      box-shadow: 0 5px 14px rgba(0,0,0,0.18);
+      background: var(--er); color: #fff; border: 2px solid var(--ink);
+      padding: 5px 13px; border-radius: 6px;
+      font-size: 12px; font-weight: 900; white-space: nowrap;
+      box-shadow: 0 3px 0 rgba(24,33,31,0.28);
       transition: transform 0.2s ease, opacity 0.2s ease;
       font-variant-numeric: tabular-nums;
     }
     .er-wave-banner.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
     .er-card-kind {
-      font-size: 11px; font-weight: 800; letter-spacing: 1px; color: var(--kc, var(--er));
-      background: var(--kc-soft, var(--er-soft)); border: 1px solid rgba(0,0,0,0.06);
-      padding: 2px 10px; border-radius: 4px; margin-bottom: 10px;
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 900; letter-spacing: 0.6px; color: var(--kc, var(--er));
+      background: var(--kc-soft, var(--er-soft)); border: 1.5px solid var(--kc, var(--er));
+      padding: 3px 10px; border-radius: 5px; margin-bottom: 12px; z-index: 3;
     }
-    .er-card-tag { font-size: 38px; font-weight: 900; letter-spacing: -0.5px; text-align: center; line-height: 1.15; color: var(--ink); }
-    .er-card-sub { font-size: 15px; font-weight: 700; color: var(--muted); margin-top: 8px; font-variant-numeric: tabular-nums; }
+    .er-card-kind svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .er-card-tag {
+      font-size: 38px; font-weight: 900; letter-spacing: -0.5px; text-align: center;
+      line-height: 1.15; color: var(--ink); z-index: 3;
+    }
+    .er-card-sub {
+      font-size: 14.5px; font-weight: 800; color: var(--ink); margin-top: 10px;
+      font-variant-numeric: tabular-nums; z-index: 3;
+      background: var(--kc-soft, var(--er-soft));
+      border-left: 3.5px solid var(--kc, var(--er));
+      padding: 4px 12px; border-radius: 3px;
+    }
     .er-combo-badge {
-      position: absolute; top: 42px; right: 12px;
-      font-size: 16px; font-weight: 900; color: var(--kc, var(--er)); font-variant-numeric: tabular-nums;
-      transform-origin: center;
+      position: absolute; top: 72px; right: 14px;
+      font-size: 18px; font-weight: 900; color: var(--kc, var(--er)); font-variant-numeric: tabular-nums;
+      transform-origin: center; z-index: 3;
     }
     .er-combo-badge.pop { animation: comboPop 0.28s ease; }
     @keyframes comboPop { 0%{transform:scale(1);} 45%{transform:scale(1.42);} 100%{transform:scale(1);} }
     .er-shield-badge {
-      position: absolute; top: 42px; left: 12px;
-      font-size: 11px; font-weight: 800; color: #754c00; background: var(--gold-soft);
-      border: 1px solid #e4c368; padding: 2px 8px; border-radius: 6px;
+      position: absolute; top: 44px; left: 12px;
+      display: inline-flex; align-items: center; gap: 3px;
+      font-size: 11px; font-weight: 900; color: var(--ink); background: var(--gold);
+      border: 1.5px solid var(--ink); padding: 2px 7px; border-radius: 5px; z-index: 3;
     }
     .er-patient-fly { animation: flyOut 0.24s ease-in forwards; }
     @keyframes flyOut { 0%{transform:translateX(0) scale(1);opacity:1;} 100%{transform:translateX(90px) scale(0.86);opacity:0;} }
@@ -231,20 +365,29 @@
     }
     @keyframes burst { 0%{opacity:1;transform:translate(0,0) scale(1);} 100%{opacity:0;transform:translate(var(--tx), var(--ty)) scale(0.2) rotate(160deg);} }
 
-    /* Huge 2x2 Thumb Buttons */
+    /* Huge 2x2 Hard-Edge Press Buttons (no color hint before click!) */
     .er-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .er-action-btn {
-      border: 2px solid #c3cdc7; background: #fff; color: var(--ink);
-      border-radius: 14px; min-height: 76px; padding: 10px 8px;
+      position: relative;
+      border: 2px solid var(--ink); background: var(--paper); color: var(--ink);
+      border-radius: 10px; min-height: 76px; padding: 14px 8px 10px;
       font-size: 17.5px; font-weight: 900; cursor: pointer;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      box-shadow: 0 4px 0 #cfd7d2;
+      box-shadow: 0 4px 0 var(--ink);
       transition: transform 0.06s ease, box-shadow 0.06s ease, background 0.1s ease;
     }
-    .er-action-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #cfd7d2; }
-    .er-action-btn.hit-good { background: var(--er); border-color: var(--er); color: #fff; box-shadow: 0 4px 0 var(--er-dark); }
-    .er-action-btn.hit-ok { background: #c27813; border-color: #9e5f0b; color: #fff; box-shadow: 0 4px 0 #7a4807; }
-    .er-action-btn.hit-bad { background: var(--red); border-color: var(--red); color: #fff; box-shadow: 0 4px 0 #8f2216; }
+    .er-btn-idx {
+      position: absolute; top: 5px; left: 7px;
+      font-size: 10px; font-weight: 900; color: var(--muted);
+      line-height: 1; font-variant-numeric: tabular-nums;
+    }
+    .er-action-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+    .er-action-btn.hit-good { background: var(--er); border-color: var(--ink); color: #fff; box-shadow: 0 4px 0 var(--er-dark); }
+    .er-action-btn.hit-ok { background: var(--amber); border-color: var(--ink); color: #fff; box-shadow: 0 4px 0 var(--amber-dark); }
+    .er-action-btn.hit-bad { background: var(--red); border-color: var(--ink); color: #fff; box-shadow: 0 4px 0 var(--red-dark); }
+    .er-action-btn.hit-good .er-btn-idx,
+    .er-action-btn.hit-ok .er-btn-idx,
+    .er-action-btn.hit-bad .er-btn-idx { color: rgba(255,255,255,0.75); }
 
     .er-foot-note { text-align: center; font-size: 10.5px; color: var(--muted); margin-top: 8px; }
 
@@ -254,9 +397,9 @@
       display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 100;
     }
     .er-modal {
-      width: 100%; max-width: 400px; background: var(--paper); border: 1px solid #c9d2cc;
-      border-top: 4px solid var(--er); border-radius: 14px; padding: 18px 16px;
-      box-shadow: 0 18px 46px rgba(0,0,0,0.28);
+      width: 100%; max-width: 400px; background: var(--paper); border: 2px solid var(--ink);
+      border-top: 6px solid var(--er); border-radius: 10px; padding: 18px 16px;
+      box-shadow: 0 8px 0 rgba(24, 33, 31, 0.35);
     }
     .er-modal h3 { margin: 0 0 6px; font-size: 19px; font-weight: 900; color: var(--ink); text-align: center; }
     .er-modal p { margin: 0 0 12px; font-size: 13px; color: var(--muted); text-align: center; line-height: 1.5; }
@@ -302,12 +445,13 @@
     .er-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
     @media (max-width: 390px) {
-      .er-card-tag { font-size: 32px; }
-      .er-action-btn { min-height: 70px; font-size: 16.5px; padding: 10px 5px; }
+      .er-card-tag { font-size: 36px; }
+      .er-action-btn { min-height: 72px; font-size: 16.5px; padding: 14px 5px 10px; }
     }
   </style>
 </head>
 <body>
+  <div class="er-vignette" id="er-vignette"></div>
   <main class="er-app" id="app">
     <div class="er-wave-banner" id="er-wave-banner"></div>
     <div class="er-toast" id="er-toast"></div>
@@ -426,10 +570,59 @@
         if (ratio > 0.33) return DATA.WAVES[1];
         return DATA.WAVES[2];
       }
+      /* ---- 7 unified 24x24 linear SVG icons (stroke-width: 2, zero native Emoji) ---- */
+      const KIND_META = {
+        "急诊": { stamp: "危重 / 红线", svg: '<path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/>' },
+        "红线": { stamp: "危重 / 红线", svg: '<path d="M12 2 2 20h20L12 2Z"/><path d="M12 9v4M12 17h.01"/>' },
+        "用药": { stamp: "核对剂量", svg: '<rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="M8.5 8.5 15.5 15.5"/>' },
+        "法规": { stamp: "病历留痕", svg: '<path d="M12 3v18M5 21h14M4 7h16"/><path d="m6 7-3 7a3 3 0 0 0 6 0l-3-7Z"/><path d="m18 7-3 7a3 3 0 0 0 6 0l-3-7Z"/>' },
+        "沟通": { stamp: "病历留痕", svg: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/><path d="M8 9h8M8 13h5"/>' },
+        "协作": { stamp: "病历留痕", svg: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14a4.5 4.5 0 0 1 4 4.5"/>' },
+        "生态": { stamp: "规培日常", svg: '<path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v3M10 2v3M14 2v3"/>' }
+      };
+      function getKindIconSvg(kind) {
+        const inner = KIND_META[kind]?.svg || KIND_META["急诊"].svg;
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+      }
+      function getKindStamp(kind) {
+        return KIND_META[kind]?.stamp || "急诊归档";
+      }
+      const REACT_SVGS = {
+        idle: '<circle cx="12" cy="12" r="9"/><path d="M8 12h2l1.5-3 2 6 1.5-3H16"/>',
+        good: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+        ok: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',
+        bad: '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',
+        fever: '<path d="M12 2 14.8 8.6 22 9.3l-5.4 4.7 1.7 7-6.3-3.7L5.7 21l1.7-7L2 9.3l7.2-.7L12 2Z"/>'
+      };
+      function getReactSvg(state) {
+        const p = REACT_SVGS[state] || REACT_SVGS.idle;
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+      }
+      function setReactBadge(kind) {
+        const el = document.getElementById("er-react-slot");
+        if (!el) return;
+        el.className = "er-react-slot" + (kind && kind !== "idle" ? " " + kind : "");
+        el.innerHTML = getReactSvg(kind || "idle");
+      }
+      function triggerVignette() {
+        const el = document.getElementById("er-vignette");
+        if (!el) return;
+        el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+      }
+      function triggerEqBeat() {
+        const eq = document.getElementById("h-eq");
+        if (!eq) return;
+        eq.classList.remove("beat"); void eq.offsetWidth; eq.classList.add("beat");
+      }
+      function triggerStampSlam() {
+        const wm = document.getElementById("er-stamp-wm");
+        if (!wm) return;
+        wm.classList.remove("slam"); void wm.offsetWidth; wm.classList.add("slam");
+      }
       function getEcgPath(kind) {
-        if (kind === "急诊" || kind === "红线") return "0,10 18,10 23,10 26,3 31,16 36,1 41,17 46,10 56,10 61,5 66,10 92,10";
-        if (kind === "生态") return "0,10 16,10 22,6 28,12 34,4 40,14 48,10 62,10 68,7 74,10 92,10";
-        return "0,10 20,10 26,10 30,6 35,14 40,2 45,16 50,10 64,10 70,6 76,10 92,10";
+        if (kind === "急诊" || kind === "红线") return "0,10 18,10 23,10 26,3 31,16 36,1 41,17 46,10 56,10 61,5 66,10 96,10";
+        if (kind === "生态") return "0,10 16,10 22,6 28,12 34,4 40,14 48,10 62,10 68,7 74,10 96,10";
+        return "0,10 20,10 26,10 30,6 35,14 40,2 45,16 50,10 64,10 70,6 76,10 96,10";
       }
       function showRulesModal() {
         const wasPlaying = Boolean(run && !run.paused);
@@ -560,6 +753,8 @@
 
         $view.innerHTML = `
           <section class="er-panel">
+            <div class="er-clip" aria-hidden="true"></div>
+            <div class="er-punch-row" aria-hidden="true"><span class="er-punch"></span><span class="er-punch"></span></div>
             <h1 class="er-title">疯狂急诊室</h1>
             <p class="er-sub">4-7s 速判 · 5连狂暴×2 · 3杀肉鸽强化</p>
             <div class="er-kpi-row">
@@ -702,17 +897,19 @@
           ? `<div class="er-event-badge">${esc(run.event.badge)} <span>${esc(run.event.hint)}</span></div>`
           : "";
         const btnsHtml = run.shuffledOpts.map((o, i) =>
-          `<button class="er-action-btn" data-oi="${i}" type="button">${esc(o.label)}</button>`
+          `<button class="er-action-btn" data-oi="${i}" type="button"><span class="er-btn-idx">${i + 1}</span>${esc(o.label)}</button>`
         ).join("");
         const roastHtml = run.feverLeft > 0
           ? `<span class="er-roast-fever">主任附体 ×2（${run.feverLeft.toFixed(1)}s）</span>`
           : run.roastText
             ? `<span class="${run.roastKind === "bad" ? "er-roast-bad" : "er-roast-ok"}">${esc(run.roastText)}</span>`
             : "";
+        const ecgPts = getEcgPath(c.kind);
+        const isUrgent = run.cardTimeLeft < 2;
 
         $view.innerHTML = `
           <div class="er-hud">
-            <div class="er-stat"><div class="er-stat-k">得分</div><div class="er-stat-v" id="h-score">${run.score}</div></div>
+            <div class="er-stat"><div class="er-stat-k">得分</div><div class="er-stat-v"><span id="h-score">${run.score}</span><span class="er-eq" id="h-eq" aria-hidden="true"><i></i><i></i><i></i></span></div></div>
             <div class="er-stat"><div class="er-stat-k">理智</div><div class="er-stat-v ${run.hp <= 30 ? "hp-low" : ""}" id="h-hp">${run.hp}</div></div>
             <div class="er-stat"><div class="er-stat-k">倒计时</div><div class="er-stat-v" id="h-time">${Math.ceil(run.timeLeft)}s</div></div>
           </div>
@@ -723,24 +920,28 @@
             </div>
             <div class="er-bar-item">
               <div class="er-bar-lbl"><span>限时</span><span id="lbl-tm">${run.cardTimeLeft.toFixed(1)}s</span></div>
-              <div class="er-bar-box"><div class="er-bar-fill tm" id="b-tm" style="width:${Math.min(100,(run.cardTimeLeft/run.cardDuration())*100)}%"></div></div>
+              <div class="er-bar-box"><div class="er-bar-fill tm ${isUrgent ? "urgent" : ""}" id="b-tm" style="width:${Math.min(100,(run.cardTimeLeft/run.cardDuration())*100)}%"></div></div>
             </div>
           </div>
           <div class="er-roast-slot" id="roast-slot">${roastHtml}</div>
-          <div class="er-stage ${run.feverLeft > 0 ? "fever" : ""} ${animateIn ? "er-patient-in" : ""}" id="er-stage" data-kind="${esc(c.kind)}">
+          <div class="er-stage ${run.feverLeft > 0 ? "fever" : ""} ${isUrgent ? "urgent" : ""} ${animateIn ? "er-patient-in" : ""}" id="er-stage" data-kind="${esc(c.kind)}">
+            <div class="er-stage-clip" aria-hidden="true"></div>
             <div class="er-stage-meta">
               <span class="er-wave-pill" id="h-wave" style="background:${w.color};">${esc(w.name)} ×${w.scoreMult.toFixed(1)}</span>
-              <svg class="er-ecg" viewBox="0 0 92 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="${getEcgPath(c.kind)}"/>
+              <svg class="er-ecg" viewBox="0 0 96 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline class="er-ecg-track" points="${ecgPts}"/>
+                <polyline class="er-ecg-scan" points="${ecgPts}"/>
               </svg>
               <span>NO.${String(run.saved + 1).padStart(3, "0")}</span>
             </div>
-            ${run.shield > 0 ? `<div class="er-shield-badge">免死×${run.shield}</div>` : ""}
+            <div class="er-stamp-wm" id="er-stamp-wm" aria-hidden="true">${esc(getKindStamp(c.kind))}</div>
+            ${run.shield > 0 ? `<div class="er-shield-badge">盾×${run.shield}</div>` : ""}
             <div class="er-combo-badge" id="h-combo">${run.combo > 1 ? `×${run.combo}` : ""}</div>
             ${evHtml}
-            <div class="er-card-kind">${esc(c.kind)}</div>
+            <div class="er-card-kind">${getKindIconSvg(c.kind)}<span>${esc(c.kind)}</span></div>
             <div class="er-card-tag">${esc(c.tag)}</div>
             <div class="er-card-sub">${esc(c.sub)}</div>
+            <div class="er-react-slot ${run.feverLeft > 0 ? "fever" : ""}" id="er-react-slot" aria-hidden="true">${getReactSvg(run.feverLeft > 0 ? "fever" : "idle")}</div>
           </div>
           <div class="er-btns">${btnsHtml}</div>`;
 
@@ -766,8 +967,9 @@
         if (lhp) lhp.textContent = `${run.hp}/${run.maxHp}`;
         if (ltm) ltm.textContent = `${run.cardTimeLeft.toFixed(1)}s`;
         if (bhp) { bhp.style.width = `${Math.max(0, (run.hp / run.maxHp) * 100)}%`; bhp.className = "er-bar-fill hp" + (run.hp <= 30 ? " low" : ""); }
-        if (btm) btm.style.width = `${Math.max(0, Math.min(100, (run.cardTimeLeft / run.cardDuration()) * 100))}%`;
-        if (stg) stg.classList.toggle("fever", run.feverLeft > 0);
+        const isUrgent = run.cardTimeLeft < 2;
+        if (btm) { btm.style.width = `${Math.max(0, Math.min(100, (run.cardTimeLeft / run.cardDuration()) * 100))}%`; btm.classList.toggle("urgent", isUrgent); }
+        if (stg) { stg.classList.toggle("fever", run.feverLeft > 0); stg.classList.toggle("urgent", isUrgent); }
         if (rs && run.feverLeft > 0) rs.innerHTML = `<span class="er-roast-fever">主任附体 ×2（${run.feverLeft.toFixed(1)}s）</span>`;
       }
 
@@ -808,7 +1010,8 @@
         run.roastText = "犹豫太久，患者急哭了！";
         run.roastKind = "bad";
         playSfx("bad");
-        document.body.classList.remove("flash-red"); void document.body.offsetWidth; document.body.classList.add("flash-red");
+        setReactBadge("bad");
+        triggerVignette();
         $app.classList.remove("shake"); void $app.offsetWidth; $app.classList.add("shake");
         if (run.hp > 0 && run.timeLeft > 0) {
           nextCard();
@@ -842,7 +1045,10 @@
           run.roastText = ev?.bestHeal ? `咖啡回血 +${heal}` : "";
           run.roastKind = ev?.bestHeal ? "ok" : "";
           spawnFloat(`+${gain}`, "good");
-          spawnParticles(run.feverLeft > 0 ? "#e6a418" : "#0f4c43");
+          spawnParticles(run.feverLeft > 0 ? "#f2c14e" : "#0f4c43");
+          triggerEqBeat();
+          triggerStampSlam();
+          setReactBadge(run.feverLeft > 0 ? "fever" : "good");
           playSfx("best", run.combo);
 
           const cb = document.getElementById("h-combo");
@@ -865,6 +1071,7 @@
           run.roastText = opt.note || "不够快！";
           run.roastKind = "ok";
           spawnFloat(`+${gain}`, "ok");
+          setReactBadge("ok");
           playSfx("ok");
           setTimeout(() => afterAnswer(true), 240);
         } else {
@@ -887,8 +1094,9 @@
             run.roastText = opt.roast || "踩雷了！";
             run.roastKind = "bad";
             spawnFloat(`-${hpLoss}`, "bad");
+            setReactBadge("bad");
             playSfx("bad");
-            document.body.classList.remove("flash-red"); void document.body.offsetWidth; document.body.classList.add("flash-red");
+            triggerVignette();
             $app.classList.remove("shake"); void $app.offsetWidth; $app.classList.add("shake");
             setTimeout(() => afterAnswer(false), 340);
           }
@@ -984,6 +1192,8 @@
 
         $view.innerHTML = `
           <section class="er-panel" style="text-align:center;">
+            <div class="er-clip" aria-hidden="true"></div>
+            <div class="er-punch-row" aria-hidden="true"><span class="er-punch"></span><span class="er-punch"></span></div>
             <div style="font-size:12px;font-weight:800;color:var(--red);letter-spacing:1px;">${newLv > oldLv ? `LEVEL UP! Lv.${oldLv} → Lv.${newLv}` : (isBest ? "NEW RECORD · 刷新纪录" : "本局结算")}</div>
             <div class="er-title" style="font-size:44px;margin:6px 0;" id="end-score">0</div>
             <div class="er-kpi-row">
