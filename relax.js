@@ -1,10 +1,6 @@
 /* =========================================================
- * 休闲解压模块 — 轻量减压小工具集 (V1.1.4)
- * 包含：
- * 1. 电子木鱼（本地计数 + 合成敲击音效）
- * 2. 捏泡泡纸（30 颗触控泡泡 + 合成爆破音效）
- * 3. 奶蛙互动（3 张本地轻量图 + 原生 <button> 无障碍热区与快捷按钮）
- * 注：奶蛙梗图素材来自网络公开传播二创，仅作非盈利趣味互动展示；如有版权疑问请联系删除。
+ * 休闲解压模块 — 轻量减压小工具集 (V1.2.0)
+ * 注：奶蛙（naiwa-*.jpg）素材来自网络公开传播二创，仅作非盈利趣味互动展示；与 ZipZipPipe 表情包一致，如有版权疑问请联系删除。
  * ========================================================= */
 (function () {
   const RELAX_KEY = "doctor_game_relax_v1";
@@ -261,7 +257,7 @@
         </div>`;
     }
 
-    const footnote = `<p style="font-size:11.5px;color:var(--muted);margin:14px 0 0;line-height:1.5;">电子木鱼与捏泡泡纸为原创简化工具；奶蛙梗图素材来自网络公开传播二创，仅作非盈利趣味互动展示，如有版权疑问请通过页脚联系删除。</p>`;
+    const footnote = `<p style="font-size:11.5px;color:var(--muted);margin:14px 0 0;line-height:1.5;">电子木鱼与捏泡泡纸为原创简化工具；奶蛙（naiwa-*.jpg）素材为网络公开传播二创，仅作非盈利趣味互动展示，不代表商业授权，如有版权疑问请通过页脚联系删除。</p>`;
     container.innerHTML = `${header}${tabs}${body}${footnote}`;
 
     document.getElementById("relax-back-menu").onclick = () => {

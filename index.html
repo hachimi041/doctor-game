@@ -7,7 +7,7 @@
   <link rel="preload" as="image" href="hakimi-yay.jpg" />
   <link rel="preload" as="image" href="hakimi-panic.jpg" />
   <link rel="preload" as="image" href="hakimi-phew.jpg" />
-  <link rel="stylesheet" href="style.css?v=1.1.5" />
+  <link rel="stylesheet" href="style.css?v=1.2.0" />
 </head>
 <body>
   <div class="toast" id="toast"></div>
@@ -30,7 +30,7 @@
 
     <div class="footer-credit">
       <div id="credit-line">联合制作：<span style="white-space:nowrap;">香草哈基米（B站）</span> × <span style="white-space:nowrap;">哈基米（Gemini）</span></div>
-      <div style="font-size:10.5px;color:#9eaab0;">参考依据：《民法典》《医学伦理学》《九项准则》 · 角色设定参考：ZipZipPipe（表情包为 AI 重绘二创）</div>
+      <div style="font-size:10.5px;color:#9eaab0;">参考依据：《民法典》《医学伦理学》《九项准则》 · 哈基米参考：ZipZipPipe（AI重绘） · 奶蛙：网络二创（非盈利展示）</div>
       <div><a href="javascript:void(0)" id="footer-feedback">📮 反馈 / 投稿 / 侵权联系</a></div>
     </div>
   </main>
@@ -41,7 +41,7 @@
   <script src="starter-decks.js?v=1.1.0"></script>
   <script src="prompts.js?v=1.2.1"></script>
   <script src="srs.js?v=1.1.1"></script>
-  <script src="relax.js?v=1.1.4"></script>
+  <script src="relax.js?v=1.2.0"></script>
   <script>
     /* ========= 0. PRELOAD & PIN DECODED STICKERS (Zero flash, never GC'd!) ========= */
     const STICKERS = ["hakimi-yay.jpg", "hakimi-panic.jpg", "hakimi-phew.jpg"];
@@ -66,7 +66,7 @@
     const OVERRIDE_KEY = "doctor_game_custom_data_v7";
     const FALLBACK_CONFIG = {
       title: "当医生的一天，你能忍住不发疯吗？",
-      subtitle: "规培 / 医患沟通向 · 12 道临床两难陷阱",
+      subtitle: "规培 / 医患沟通向 · 14 道临床两难陷阱",
       creatorCredit: "联合制作：香草哈基米（B站） × 哈基米（Gemini）",
       contact: {
         bilibili: "B站搜索：香草哈基米",
@@ -214,10 +214,13 @@
       let parts = [];
       if (q1 && q1.attempts >= 1) {
         const trap = 100 - Math.round((q1.correct / q1.attempts) * 100);
-        parts.push(`🔥 全网 ${trap}% 的人在第 1 题踩雷`);
+        parts.push(`全网 ${trap}% 的人在第 1 题踩雷`);
       }
-      if (liveVisitCount != null && liveVisitCount > 0) parts.push(`已有 ${liveVisitCount} 位接诊`);
-      if (parts.length) { el.textContent = parts.join(" · "); el.style.display = "inline-flex"; }
+      if (liveVisitCount != null && liveVisitCount > 0) parts.push(`已有 ${liveVisitCount} 次接诊`);
+      if (parts.length) {
+        el.textContent = parts.join(" · ");
+        el.classList.add("ready");
+      }
     }
 
     function buildStatBarHtml(s, isPass) {
@@ -396,7 +399,8 @@
       else if (h === "#hub") renderHub(false);
       else if (h === "#comments") renderCommentsPage("总评区", false);
       else if (h === "#finale") renderFinale(false);
-      else if (h === "#cards") renderCardsStudio(false);
+      else if (h === "#cards") { studioState.activeDeckId = null; renderCardsStudio(false); }
+      else if (h === "#scripts") renderScriptsPage(false);
       else if (h === "#relax") renderRelax(false);
       else if (h.startsWith("#share=") || h.startsWith("#sharez=")) { renderCardsStudio(false); handleIncomingShareHash(h); }
       else if (h.startsWith("#review/")) renderStageReview(Number(h.split("/")[1]) || 1, false);
@@ -460,6 +464,17 @@
     /* ========= 6. SCREENS ========= */
     // 更新公告记录（每次发版只需在数组最前面加一条）
     const SITE_CHANGELOG = [
+      {
+        version: "V1.2.0",
+        date: "2026-12-26",
+        title: "今日值班一题、嘴替话术本与手帐风升级",
+        items: [
+          "功能菜单置顶「今日值班一题」，一键作答看全网踩雷率与本关热评",
+          "新增「嘴替话术口袋本」，按场景速查并一键复制 14 条参考话术",
+          "升级温暖医疗手帐视觉（浅薄荷+暖杏光晕、点阵纸感、印章标签）",
+          "修复记忆卡返回列表、首页统计跳动、投稿预览提示与奶蛙合规标注"
+        ]
+      },
       {
         version: "V1.1.5",
         date: "2026-12-26",
@@ -565,10 +580,10 @@
         <div class="splash-wrap">
           <div class="mascot-frame"><img src="${stickerSrcMap["hakimi-yay.jpg"]}" alt="哈基米" onerror="this.parentElement.textContent='医'" /></div>
           <div class="hero-tag">香草哈基米 × 哈基米（Gemini）联合制作</div>
-          <h1 class="splash-title">医学生临床避坑与记忆卡</h1>
-          <p class="splash-sub">医患沟通陷阱练习 · 高频考点艾宾浩斯复习</p>
+          <h1 class="splash-title">医学生临床避坑与值班互助站</h1>
+          <p class="splash-sub">无广告 · 零卖课 · 低焦虑沟通练习与场景速记</p>
           ${pkHtml}
-          <div class="hook-pill" id="splash-hook" style="display:none;"></div>
+          <div class="splash-hook-slot"><div class="hook-pill" id="splash-hook">&nbsp;</div></div>
           <button class="btn btn-primary btn-full" id="enter-menu" type="button" style="font-size:16px;padding:14px;">
             进入
           </button>
@@ -586,6 +601,77 @@
       };
       document.getElementById("open-legal").onclick = () => openLegalModal();
       document.getElementById("enter-menu").onclick = () => { playSound("click"); pk ? renderHub() : renderMainMenu(); };
+    }
+
+    const DAILY_KEY = "doctor_game_daily_v1";
+    function getTodayLocalYmd() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+    function getDailyQuestion() {
+      if (!QUESTIONS.length) return null;
+      const d = new Date();
+      const dayNum = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+      return QUESTIONS[Math.abs(dayNum) % QUESTIONS.length];
+    }
+    function loadDailyState(today, qId) {
+      try {
+        const raw = JSON.parse(localStorage.getItem(DAILY_KEY) || "null");
+        if (raw && raw.date === today && raw.qId === qId) return raw;
+      } catch {}
+      return null;
+    }
+    function saveDailyState(obj) {
+      try { localStorage.setItem(DAILY_KEY, JSON.stringify(obj)); } catch {}
+    }
+
+    function buildDailyCardHtml() {
+      const q = getDailyQuestion();
+      if (!q) return "";
+      const today = getTodayLocalYmd();
+      const done = loadDailyState(today, q.id);
+      const letters = ["A", "B", "C", "D"];
+      const plainNarrator = String(q.narrator || "").replace(/<[^>]+>/g, "");
+
+      if (!done) {
+        const opts = q.choices.map((c, i) => `
+          <button class="daily-opt" data-didx="${i}" type="button">
+            <span class="daily-opt-key">${letters[i]}</span>
+            <span>${escapeHtml(c.text)}</span>
+          </button>`).join("");
+        return `
+          <div class="daily-card" id="daily-card">
+            <div class="daily-head">
+              <span class="stamp-tag daily">今日值班</span>
+              <span class="daily-meta">${escapeHtml(today)} · ${escapeHtml(q.dept)}</span>
+            </div>
+            <h3 class="daily-title">${escapeHtml(q.title)}</h3>
+            <p class="daily-case">${escapeHtml(plainNarrator)}</p>
+            <div class="daily-choices">${opts}</div>
+          </div>`;
+      }
+
+      const chosen = q.choices[done.chosenIdx] || q.choices.find(c => c.correct);
+      const rightChoice = q.choices.find(c => c.correct);
+      const isRight = Boolean(done.isRight);
+      return `
+        <div class="daily-card" id="daily-card">
+          <div class="daily-head">
+            <span class="stamp-tag ${isRight ? "pass" : "risk"}">${isRight ? "今日免锤" : "高危踩雷"}</span>
+            <span class="daily-meta">${escapeHtml(today)} · ${escapeHtml(q.dept)}</span>
+          </div>
+          <h3 class="daily-title">${escapeHtml(q.title)}</h3>
+          <div class="daily-result ${isRight ? "pass" : "fail"}">
+            <div style="font-weight:700;margin-bottom:3px;">${isRight ? "你避开了这个陷阱" : `你踩雷了：${escapeHtml(chosen?.endTitle || "再留意下沟通边界")}`}</div>
+            <div style="color:var(--muted);font-size:12.5px;">${isRight ? escapeHtml((q.card?.examPoint || "")) : `稳妥做法：${escapeHtml(rightChoice?.text || "")}`}</div>
+          </div>
+          <div id="daily-stat-box">${buildStatBarHtml(liveQStats[q.id], isRight)}</div>
+          ${getHotCommentForStage(q.stage)}
+          <div class="daily-actions">
+            <button class="btn btn-secondary" id="daily-go-script" type="button">查看话术</button>
+            <button class="btn btn-primary" id="daily-go-comment" type="button">去本关吐槽</button>
+          </div>
+        </div>`;
     }
 
     function renderMainMenu(push = true) {
@@ -612,13 +698,15 @@
         <div class="hub-header">
           <div>
             <h2 class="hub-title">功能菜单</h2>
-            <p class="hub-sub">当前为游客模式，进度仅存本机${liveVisitCount ? ` · 已接诊 ${liveVisitCount} 次` : ""}</p>
+            <p class="hub-sub">游客模式 · 进度仅存本机${liveVisitCount ? ` · 已接诊 ${liveVisitCount} 次` : ""}</p>
           </div>
           <div style="display:flex;gap:6px;align-items:center;">
             <button class="btn-icon" id="menu-open-profile" type="button">档案</button>
             <button class="btn-icon" id="menu-back-splash" type="button">‹ 首页</button>
           </div>
         </div>
+
+        ${buildDailyCardHtml()}
 
         <div class="menu-list">
           <button class="menu-card" id="menu-go-game" type="button">
@@ -640,7 +728,19 @@
                 <span class="menu-title">记忆卡</span>
                 ${cardBadge}
               </div>
-              <div class="menu-desc">用药避坑与技能考核样板，艾宾浩斯复习与 AI 导入。</div>
+              <div class="menu-desc">临床避坑与场景速记，支持间隔复习与链接分享。</div>
+            </div>
+            <span class="menu-arrow">›</span>
+          </button>
+
+          <button class="menu-card" id="menu-go-scripts" type="button">
+            <span class="menu-idx warm">03</span>
+            <div class="menu-body">
+              <div class="menu-title-row">
+                <span class="menu-title">嘴替话术口袋本</span>
+                <span class="studio-pill">${QUESTIONS.length} 条速查</span>
+              </div>
+              <div class="menu-desc">可直接照着说的高频医患话术，一键复制并附法条依据。</div>
             </div>
             <span class="menu-arrow">›</span>
           </button>
@@ -654,13 +754,112 @@
         <div class="menu-relax-note">学累了点「歇 2 分钟」：电子木鱼 · 捏泡泡纸 · 奶蛙（当前职称：${escapeHtml(ri.cur.name)}）</div>`;
       animatePanel();
 
+      const dailyQ = getDailyQuestion();
+      $screen.querySelectorAll(".daily-opt").forEach(btn => {
+        btn.onclick = () => {
+          if (!dailyQ) return;
+          const idx = Number(btn.dataset.didx);
+          const isRight = Boolean(dailyQ.choices[idx]?.correct);
+          saveDailyState({ date: getTodayLocalYmd(), qId: dailyQ.id, chosenIdx: idx, isRight });
+          playSound(isRight ? "tongren" : "fail");
+          recordGlobalAnswer(dailyQ.id, isRight).then(s => {
+            const box = document.getElementById("daily-stat-box");
+            if (box && s && state.screen === "menu") box.innerHTML = buildStatBarHtml(s, isRight);
+          });
+          renderMainMenu(false);
+        };
+      });
+      const dgScript = document.getElementById("daily-go-script");
+      if (dgScript && dailyQ) dgScript.onclick = () => { playSound("click"); state.scriptFilter = dailyQ.stage; renderScriptsPage(); };
+      const dgComment = document.getElementById("daily-go-comment");
+      if (dgComment && dailyQ) dgComment.onclick = () => { playSound("click"); state.commentsReturn = "menu"; state.selectedTag = `#第${dailyQ.stage}关`; renderCommentsPage(`第 ${dailyQ.stage} 关`); };
+
       document.getElementById("menu-open-profile").onclick = () => openProfileModal();
       document.getElementById("menu-back-splash").onclick = () => { playSound("click"); renderSplash(); };
       document.getElementById("menu-go-game").onclick = () => { playSound("click"); renderHub(); };
       document.getElementById("menu-go-cards").onclick = () => { playSound("click"); studioState.tab = "decks"; studioState.activeDeckId = null; renderCardsStudio(); };
+      document.getElementById("menu-go-scripts").onclick = () => { playSound("click"); state.scriptFilter = 0; renderScriptsPage(); };
       document.getElementById("menu-go-comments").onclick = () => { playSound("click"); state.commentsReturn = "menu"; renderCommentsPage("总评区"); };
       document.getElementById("menu-go-feedback").onclick = () => openFeedbackModal(false);
       document.getElementById("menu-go-relax").onclick = () => { playSound("click"); renderRelax(); };
+    }
+
+    const SCRIPT_CATS = [
+      { stage: 0, label: "全部" },
+      { stage: 1, label: "拒查与安抚" },
+      { stage: 2, label: "自诊与取证" },
+      { stage: 3, label: "伦理与红包" },
+      { stage: 4, label: "抢救与输血" },
+      { stage: 5, label: "隐私与处方" },
+      { stage: 6, label: "协作与随访" }
+    ];
+
+    function renderScriptsPage(push = true) {
+      stopChatTimer();
+      state.screen = "scripts";
+      if (push) setHash("#scripts");
+      updateChrome();
+
+      const curFilter = Number(state.scriptFilter) || 0;
+      const list = curFilter ? QUESTIONS.filter(q => q.stage === curFilter) : QUESTIONS;
+
+      const chipsHtml = SCRIPT_CATS.map(c =>
+        `<button class="relax-chip ${curFilter === c.stage ? "active" : ""}" data-sstage="${c.stage}" type="button">${escapeHtml(c.label)}</button>`
+      ).join("");
+
+      const cardsHtml = list.map(q => {
+        const scriptText = (q.card?.script || "").replace(/^[“"]|[”"]$/g, "");
+        return `
+          <div class="script-card">
+            <div class="script-head">
+              <div>
+                <div class="script-title">${escapeHtml(q.title)}</div>
+                <div class="script-dept">${escapeHtml(q.dept)} · 第 ${q.stage} 关</div>
+              </div>
+              <button class="btn-icon copy-script-btn" data-qid="${q.id}" type="button" style="min-height:32px;padding:4px 10px;font-size:12px;">复制</button>
+            </div>
+            <div class="script-quote">${escapeHtml(scriptText)}</div>
+            <div class="script-foot">
+              <span>依据：${escapeHtml(q.card?.law || "医学伦理学与临床规范")}</span>
+            </div>
+          </div>`;
+      }).join("");
+
+      $screen.innerHTML = `
+        <div class="hub-header">
+          <div>
+            <h2 class="hub-title">嘴替话术口袋本</h2>
+            <p class="hub-sub">临床高频沟通参考话术，按场景筛选一键复制</p>
+          </div>
+          <button class="btn-icon" id="scripts-back-menu" type="button">‹ 功能</button>
+        </div>
+        <div class="script-filter-row">${chipsHtml}</div>
+        ${cardsHtml}
+        <p style="font-size:11.5px;color:var(--muted);margin:10px 0 0;line-height:1.5;">提示：话术为沟通思路参考，实际临床表达请结合病情变化、医院规范及上级医师指导灵活调整。</p>`;
+      animatePanel();
+
+      document.getElementById("scripts-back-menu").onclick = () => { playSound("click"); renderMainMenu(); };
+      $screen.querySelectorAll(".relax-chip").forEach(btn => {
+        btn.onclick = () => {
+          playSound("click");
+          state.scriptFilter = Number(btn.dataset.sstage) || 0;
+          renderScriptsPage(false);
+        };
+      });
+      $screen.querySelectorAll(".copy-script-btn").forEach(btn => {
+        btn.onclick = () => {
+          const q = QUESTIONS.find(x => x.id === Number(btn.dataset.qid));
+          const text = (q?.card?.script || "").replace(/^[“"]|[”"]$/g, "");
+          if (!text) return;
+          if (navigator.clipboard?.writeText) {
+            navigator.clipboard.writeText(text)
+              .then(() => { playSound("click"); showToast("已复制话术"); })
+              .catch(() => prompt("复制参考话术：", text));
+          } else {
+            prompt("复制参考话术：", text);
+          }
+        };
+      });
     }
 
     function openLegalModal() {
@@ -672,7 +871,7 @@
             <li>本网页纯属<strong>个人兴趣创作</strong>，免费开放游玩，<strong>不涉及任何付费/打赏/商业收费</strong>。</li>
             <li>所有人物、对话与<strong>表情包梗图</strong>均为虚构改编，不针对任何真实个人、机构或品牌。</li>
             <li>内容参考《民法典》医疗损害责任章、《医学伦理学》、《卫生法规》及《廉洁从业九项准则》编写，仅作人文趣味学习参考，<strong>不构成正式医疗建议或法律意见</strong>。</li>
-            <li>角色原设计参考：<strong>ZipZipPipe</strong>；本站表情包为 <strong>Gemini AI 重绘二创</strong>（底部「反馈 / 投稿 / 侵权联系」）。</li>
+            <li>角色原设计参考：<strong>ZipZipPipe</strong>（本站哈基米表情包为 Gemini AI 重绘二创）；休闲模块「奶蛙」（<code>naiwa-*.jpg</code>）为网络公开传播二创梗图，仅作非盈利趣味互动展示，不代表商业授权（侵权请联系底部邮箱/B站删除）。</li>
           </ul>
           <button class="btn btn-primary btn-full" id="ok-legal" type="button">知道了</button>
         </div></div>`;
@@ -940,7 +1139,7 @@
            <div class="outcome-box fail"><div class="stamp">${c.endBadge}</div><h2 class="outcome-title"><span>${c.endEmoji}</span><span>${c.endTitle}</span></h2><p class="outcome-desc">${c.endDesc}</p><span class="damage-tag">理智 -${c.hpLoss || 35} · 剩余 ${state.hp}</span></div>`;
 
       const actionsHtml = isPass
-        ? `<button class="btn btn-primary btn-full" id="next-btn" type="button">${isHell ? (isLast ? "👑 12 题夜班全制霸！" : "➡️ 下一位急诊患者") : (isLast ? `🎁 结算第 ${st.id} 关奖励` : `➡️ 本关下一题`)}</button>`
+        ? `<button class="btn btn-primary btn-full" id="next-btn" type="button">${isHell ? (isLast ? `👑 ${state.nightQueue.length} 题夜班全制霸！` : "➡️ 下一位急诊患者") : (isLast ? `🎁 结算第 ${st.id} 关奖励` : `➡️ 本关下一题`)}</button>`
         : `<button class="btn btn-amber" id="retry-btn" type="button">🔁 再试一次</button><button class="btn btn-secondary" id="exit-btn" type="button">🏠 返回选关</button>`;
 
       $screen.innerHTML = `
@@ -957,7 +1156,7 @@
           state.nightIdx++;
           if (state.nightIdx >= state.nightQueue.length) {
             state.profile.nightBest = state.nightQueue.length; saveProfile(state.profile);
-            addXP(150, "夜班 12 题全制霸！"); renderFinale();
+            addXP(150, `夜班 ${state.nightQueue.length} 题全制霸！`); renderFinale();
           } else renderQuestion();
         } else {
           isLast ? renderStageReward() : (state.stageQPos++, renderQuestion());
@@ -1236,7 +1435,7 @@
                 <input class="input" id="fb-s-ref" type="text" maxlength="32" placeholder="4. 参考依据 / 署名（选填，例：民法典1219条）" />
                 <div class="case-preview-box" id="fb-s-preview">
                   <div class="case-preview-lbl">实时关卡卡片预览</div>
-                  <div style="color:var(--muted);">填写上面 3 项后，这里会实时显示卡片预览。</div>
+                  <div style="color:var(--muted);">请填写「1. 场景」「2. 踩雷操作」「3. 稳妥做法」三项必填，这里将实时预览。</div>
                 </div>
               </div>
               <textarea class="textarea" id="fb-text" maxlength="200" placeholder="批评、吐槽、抓 BUG 或建议都欢迎直说～" style="min-height:50px;display:${state.selectedFbTag === "#新关卡投稿" ? "none" : "block"};"></textarea>
@@ -1276,7 +1475,7 @@
         if (!sPrev) return;
         const sc = sScene.value.trim(), tr = sTrap.value.trim(), rg = sRight.value.trim(), rf = sRef.value.trim();
         if (!sc && !tr && !rg) {
-          sPrev.innerHTML = `<div class="case-preview-lbl">实时关卡卡片预览</div><div style="color:var(--muted);">填写上面 3 项后，这里会实时显示卡片预览。</div>`;
+          sPrev.innerHTML = `<div class="case-preview-lbl">实时关卡卡片预览</div><div style="color:var(--muted);">请填写「1. 场景」「2. 踩雷操作」「3. 稳妥做法」三项必填，这里将实时预览。</div>`;
           return;
         }
         sPrev.innerHTML = `
@@ -1520,9 +1719,9 @@
         <div class="hub-header">
           <div>
             <h2 class="hub-title">记忆卡</h2>
-            <p class="hub-sub">高频考点复习工具，按遗忘曲线提醒，数据仅存本机</p>
+            <p class="hub-sub">临床避坑 / 场景速记 · 按遗忘曲线提醒，数据仅存本机</p>
           </div>
-          <button class="btn-icon" id="studio-back-hub" type="button">‹ 功能</button>
+          <button class="btn-icon" id="studio-back-hub" type="button">${studioState.activeDeckId ? "‹ 卡包列表" : "‹ 功能"}</button>
         </div>`;
 
       if (studioState.tab === "decks" && studioState.activeDeckId) {
@@ -1735,7 +1934,6 @@
           <div style="font-size:15.5px;font-weight:800;">${escapeHtml(deck.title)} <span style="font-size:12px;color:var(--muted);font-weight:500;">${cards.length} 张</span></div>
           <div style="display:flex;gap:6px;">
             <button class="btn-icon" id="studio-mode-btn" type="button">${studioState.viewMode === "list" ? "复习模式" : "全部浏览"}</button>
-            <button class="btn-icon" id="studio-list-back" type="button">返回列表</button>
           </div>
         </div>`;
 
@@ -1825,8 +2023,12 @@
       $screen.innerHTML = `${headerHtml}${topBar}${contentHtml}${footnote}`;
       animatePanel();
 
-      document.getElementById("studio-back-hub").onclick = () => { playSound("click"); renderMainMenu(); };
-      document.getElementById("studio-list-back").onclick = () => { playSound("click"); studioState.activeDeckId = null; renderCardsStudio(false); };
+      document.getElementById("studio-back-hub").onclick = () => {
+        playSound("click");
+        studioState.activeDeckId = null;
+        setHash("#cards");
+        renderCardsStudio(false);
+      };
       document.getElementById("studio-mode-btn").onclick = () => {
         playSound("click");
         if (studioState.viewMode === "list") startDeckReview(deck, false);
@@ -2158,6 +2360,7 @@
     else if (initHash === "#comments") renderCommentsPage("总评区", false);
     else if (initHash === "#finale") renderFinale(false);
     else if (initHash === "#cards") renderCardsStudio(false);
+    else if (initHash === "#scripts") renderScriptsPage(false);
     else if (initHash === "#relax") renderRelax(false);
     else if (initHash.startsWith("#share=") || initHash.startsWith("#sharez=")) { renderCardsStudio(false); handleIncomingShareHash(initHash); }
     else if (initHash.startsWith("#review/")) renderStageReview(Number(initHash.split("/")[1]) || 1, false);
