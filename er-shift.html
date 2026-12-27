@@ -1811,34 +1811,129 @@
       border-color: #6c5b3f;
       background: #23201b;
     }
+    .panel.story-end {
+      background: var(--paper);
+      color: var(--ink);
+    }
     .panel.story-end .end-quote {
       white-space: pre-line;
       line-height: 1.75;
       font-size: 13.5px;
-      color: #dde3e0 !important;
+      color: var(--text) !important;
     }
     .panel.story-end .kicker {
-      background: rgba(155, 164, 240, 0.14);
-      color: #b4bbf7;
-      border-color: #464f8a;
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--line);
     }
-    .panel.story-end .title-h1 { color: #f6f8f6; }
+    .panel.story-end .title-h1,
+    #endTitle { color: var(--ink) !important; }
     .panel.story-end .stat-box {
-      background: #1b2227;
-      border-color: #303942;
+      background: var(--surface);
+      border-color: var(--line);
     }
-    .panel.story-end .stat-k { color: #95a0a3; }
-    .panel.story-end .stat-v { color: #f2f5f3; }
+    .panel.story-end .stat-k { color: var(--muted); }
+    .panel.story-end .stat-v { color: var(--ink); }
     .panel.story-end .end-portrait {
-      background: #1d242a;
-      border-color: #3a454f;
+      background: var(--surface);
+      border-color: var(--line);
     }
     .panel.story-end .footer-note {
-      border-top-color: #262e35;
-      color: #8e989c;
+      border-top-color: var(--surface);
+      color: var(--muted);
     }
     .panel.story-end .build-chip {
-      color: #14191d;
+      color: var(--ink);
+    }
+
+    /* ─── Boss Dual-Bar Badge, Charge Warning & Phase-2 Banner (no blur, 2px hard border) ─── */
+    .boss-phase-chip {
+      display: inline-block;
+      padding: 1px 6px;
+      border: 2px solid var(--line);
+      border-radius: 2px;
+      background: var(--amber);
+      color: var(--ink);
+      font-size: 10px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.3;
+    }
+    .boss-phase-chip.is-p2 {
+      background: var(--red);
+      color: #fff;
+    }
+    .bar-track.is-p1-reserve {
+      background: #4e2220;
+    }
+    .charge-warn-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 8px;
+      margin-bottom: 3px;
+      border: 2px solid var(--line);
+      border-radius: 2px;
+      box-shadow: 2px 2px 0 #090c0f;
+      background: var(--amber);
+      color: var(--ink);
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .charge-warn-pill.is-urgent {
+      background: var(--red);
+      color: #fff;
+    }
+    .boss-phase-banner {
+      position: fixed;
+      inset: 0;
+      z-index: 245;
+      background: rgba(11, 14, 17, 0.56);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      cursor: pointer;
+    }
+    .boss-phase-banner.hidden { display: none; }
+    .boss-phase-card {
+      width: 100%;
+      max-width: 520px;
+      background: #14191d;
+      color: #f4f6f4;
+      border: 2px solid #eef1ef;
+      border-radius: 4px;
+      box-shadow: 0 0 0 2px #c93b2b, 4px 4px 0 #090c0f;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: center;
+    }
+    .boss-phase-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #ff9c8f;
+    }
+    .boss-phase-name {
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .boss-phase-line {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.65;
+      color: #e6ebe8;
+    }
+    .boss-phase-meta {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #f4c152;
     }
     /* Clickable Loot Clue Strip (click icon to read, click blank/close to pocket) */
     .loot-strip-wrap {
@@ -2325,6 +2420,16 @@
     </div>
   </div>
 
+  <!-- Boss Phase-2 Transition Dialogue Banner (1.6s or click to dismiss) -->
+  <div class="boss-phase-banner hidden" id="bossPhaseBanner" role="alertdialog" aria-live="assertive">
+    <div class="boss-phase-card">
+      <div class="boss-phase-kicker" id="bpKicker">PHASE 2</div>
+      <div class="boss-phase-name" id="bpName"></div>
+      <p class="boss-phase-line" id="bpLine"></p>
+      <div class="boss-phase-meta" id="bpMeta"></div>
+    </div>
+  </div>
+
   <!-- THE END Curtain -->
   <div class="the-end-curtain hidden" id="theEndCurtain">
     <div class="the-end-word">THE END</div>
@@ -2556,9 +2661,25 @@
         showToast(`获得道具：${def.name}`, "gold");
         return true;
       }
-      function addUlt(pct) {
+      function addUlt(pct, opts) {
+        const ignoreCap = Boolean(opts && opts.ignoreCap);
         const bonus = modSum("ultChargeBonus");
-        state.ultCharge = Math.min(state.ultMax, state.ultCharge + Math.max(0, pct + (pct > 0 && bonus ? Math.round(bonus * 0.35) : 0)));
+        let add = Math.max(0, Math.round(pct + (pct > 0 && bonus ? Math.round(bonus * 0.35) : 0)));
+        if (!ignoreCap && add > 0) {
+          const turnCap = Number(v2Cfg().maxUltPerTurn || 25);
+          const left = Math.max(0, turnCap - (state.ultGainedThisTurn || 0));
+          if (left <= 0) {
+            if (!state.ultCapNotified) {
+              state.ultCapNotified = true;
+              showToast(`本回大招充能已达上限 +${turnCap}%`);
+            }
+            return 0;
+          }
+          add = Math.min(add, left);
+          state.ultGainedThisTurn = (state.ultGainedThisTurn || 0) + add;
+        }
+        state.ultCharge = Math.min(state.ultMax, state.ultCharge + add);
+        return add;
       }
       function getPalpCap() {
         return ((DATA.STATUSES.palpitation && DATA.STATUSES.palpitation.max) || 3) + modSum("palpitationCapPlus");
@@ -2660,7 +2781,7 @@
       }
 
       /* ─── Enemy Helpers ─── */
-      const aliveEnemies = () => state.enemies.filter((e) => e.hp > 0);
+      const aliveEnemies = () => state.enemies.filter((e) => e.hp > 0 || e._pendingPhase2);
       function currentTarget() {
         let t = state.enemies.find((e) => e.uid === state.targetUid && e.hp > 0);
         if (!t) {
@@ -2670,16 +2791,24 @@
         return t;
       }
       function createEnemy(def) {
+        const p1Hp = Number(def.phase1Hp || def.hp);
+        const charge = def.chargeSkill ? Object.assign({}, def.chargeSkill) : null;
         return {
           uid: uidCounter++,
           defId: def.id,
           name: def.name,
-          hp: def.hp,
-          maxHp: def.hp,
+          hp: p1Hp,
+          maxHp: p1Hp,
+          phase: 1,
+          phase1Hp: p1Hp,
+          phase2Hp: Number(def.phase2Hp || 0),
           toughness: Number(def.toughness || 2),
           maxToughness: Number(def.toughness || 2),
           phase2Toughness: Number(def.phase2Toughness || 0),
           phase2Intents: (def.phase2Intents || []).slice(),
+          phase2Line: def.phase2Line || "",
+          chargeSkill: charge,
+          chargeCountdown: charge ? Math.max(1, (charge.cycle || 3) - 1) : -1,
           brokenTurns: 0,
           delayed: false,
           diagnosed: 0,
@@ -2689,9 +2818,10 @@
           forbidHint: def.forbidHint || "",
           isBoss: Boolean(def.isBoss),
           isElite: Boolean(def.isElite),
-          phase2Pct: Number(def.phase2Pct || 0.5),
+          phase2Pct: Number(def.phase2Pct || 0),
           phase2Label: def.phase2Label || "二阶段爆发",
           phase2Triggered: false,
+          _pendingPhase2: false,
           img: def.img || "",
           svgKey: def.svgKey || "hazard",
           theme: def.theme || "",
@@ -3043,8 +3173,10 @@
         state.isBossNode = node.type === "boss";
         state.selectedItemIdx = null;
         state.queue = [];
+        state.ultGainedThisTurn = 0;
+        state.ultCapNotified = false;
         const startUlt = modSum("startUltCharge");
-        if (startUlt > 0) addUlt(startUlt);
+        if (startUlt > 0) addUlt(startUlt, { ignoreCap: true });
 
         let defs = [];
         if (node.mode === "single") {
@@ -3118,6 +3250,8 @@
         state.selectedItemIdx = null;
         state.forbidImmune = 0;
         state.playedCardIdsThisTurn = new Set();
+        state.ultGainedThisTurn = 0;
+        state.ultCapNotified = false;
         state.redrawLeft = v2Cfg().redrawPerTurn || 1;
         const drawN = Math.max(3, (v2Cfg().drawPerTurn || 5) + modSum("drawBonus") - modPropSum("drawPenalty"));
         drawCards(drawN);
@@ -3186,62 +3320,122 @@
           const el = $("enemyLineup").querySelector(`[data-enemy-uid="${e.uid}"]`);
           spawnBurst(el, "red");
           spawnFloat(el, "破防!", "crit", -28);
-          showQuickBanner("BREAK", "破防！", `跳过本回攻击 · 易伤×1.5 · 充能+${refund}%`, "c-rainbow", 420);
+          showQuickBanner("BREAK", "破防！", `跳过本回攻击 · 易伤×${v2Cfg().brokenMult || 1.6} · 充能+${refund}%`, "c-rainbow", 420);
           setHeroMood("happy", "crit");
         }
       }
 
-      function checkBossP2(e) {
-        if (!e.isBoss || e.phase2Triggered || e.hp <= 0) return;
-        if (e.hp <= e.maxHp * (e.phase2Pct || 0.5)) {
+      let bpResolve = null;
+      let bpTimer = null;
+      function showBossPhaseBanner(e) {
+        return new Promise((resolve) => {
+          const banner = $("bossPhaseBanner");
+          if (!banner) { resolve(); return; }
+          $("bpKicker").textContent = e.phase2Label || "P2 / 2 · 二阶段警戒";
+          $("bpName").textContent = e.name || "";
+          $("bpLine").textContent = e.phase2Line ? `「${e.phase2Line}」` : "局势急剧升级！";
+          const nextHp = e.phase2Hp || e.maxHp;
+          const nextT = e.phase2Toughness || e.maxToughness;
+          $("bpMeta").textContent = `切换满血 ${nextHp} · 恢复 ${nextT} 格韧性`;
+          banner.classList.remove("hidden");
+          const finish = () => {
+            clearTimeout(bpTimer);
+            bpTimer = null;
+            banner.classList.add("hidden");
+            const r = bpResolve;
+            bpResolve = null;
+            if (r) r();
+          };
+          bpResolve = resolve;
+          bpTimer = setTimeout(finish, 1650);
+          banner.onclick = finish;
+        });
+      }
+
+      async function resolvePendingBossPhase2() {
+        const pending = state.enemies.filter((e) => e && e._pendingPhase2);
+        for (const e of pending) {
+          e._pendingPhase2 = false;
           e.phase2Triggered = true;
+          e.phase = 2;
+          const nextHp = e.phase2Hp > 0 ? e.phase2Hp : e.maxHp;
+          e.maxHp = nextHp;
+          e.hp = nextHp;
           e.atkBonus += 2;
           if (e.phase2Toughness > 0) {
             e.maxToughness = e.phase2Toughness;
             e.toughness = e.phase2Toughness;
             e.brokenTurns = 0;
+            e.delayed = false;
           }
           if (e.phase2Intents && e.phase2Intents.length) {
             e.intents = e.phase2Intents.slice();
             e.intentIdx = 0;
           }
+          if (e.chargeSkill) {
+            e.chargeCountdown = Math.max(1, (e.chargeSkill.cycle || 3) - 1);
+          }
           state.phase2Active = true;
           shakeScreen();
-          showQuickBanner("WARNING", e.phase2Label, "重置 5 格韧性 · 攻击 +2", "c-red", 520);
+          playSfx("forbid");
           setHeroMood("panic", "phase2");
+          renderStage();
+          await showBossPhaseBanner(e);
+          renderStage();
+        }
+      }
+
+      function checkBossP2(e) {
+        if (!e.isBoss || e.phase2Triggered || e._pendingPhase2) return;
+        if (e.phase2Hp > 0) {
+          // True P1 -> P2 lock: intercept lethal damage at 0 HP
+          if (e.hp <= 0) {
+            e.hp = 0;
+            e._pendingPhase2 = true;
+          }
+        } else if (e.hp > 0 && e.hp <= e.maxHp * (e.phase2Pct || 0.5)) {
+          e._pendingPhase2 = true;
         }
       }
 
       function dealDamage(e, raw, opts) {
-        if (!e || e.hp <= 0) return;
+        if (!e || e.hp <= 0 || e._pendingPhase2) return;
         const o = opts || {};
-        let dmg = Math.max(0, Math.round(raw));
+        const capMult = Number(v2Cfg().dmgMultCap || 2.4);
+        const cardMult = Number(o.cardMult || 1);
+        let baseRaw = Math.max(0, Number(raw));
+        let stateMult = 1;
         let usedDiag = false;
-        if (!o.skipDiag && e.diagnosed > 0 && dmg > 0) {
-          dmg = Math.round(dmg * (DATA.META.diagnosedMult || 1.5));
+        if (!o.skipDiag && e.diagnosed > 0 && baseRaw > 0) {
+          stateMult *= Number(DATA.META.diagnosedMult || 1.5);
           e.diagnosed--;
           usedDiag = true;
         }
         const isBroken = e.brokenTurns > 0;
+        const isArmored = !isBroken && !o.ignoreArmor;
         if (isBroken) {
-          dmg = Math.round(dmg * (v2Cfg().brokenMult || 1.5));
-        } else if (!o.ignoreArmor && dmg > 0) {
-          dmg = Math.max(1, Math.round(dmg * (v2Cfg().armoredMult || 0.8)));
+          stateMult *= Number(v2Cfg().brokenMult || 1.6);
+        } else if (isArmored && baseRaw > 0) {
+          stateMult *= Number(v2Cfg().armoredMult || 0.45);
         }
+        const totalMult = Math.min(capMult, cardMult * stateMult);
+        const dmg = baseRaw > 0 ? Math.max(1, Math.round(baseRaw * totalMult)) : 0;
         e.hp = Math.max(0, e.hp - dmg);
         if (dmg > state.stats.maxHit) state.stats.maxHit = dmg;
         const el = $("enemyLineup").querySelector(`[data-enemy-uid="${e.uid}"]`);
         animEl(el, "hit-flash", 220);
-        const lbl = isBroken ? `破防 -${dmg}!` : (usedDiag ? `弱点 -${dmg}!` : (o.isCrit ? `暴击 -${dmg}!` : `硬抗 -${dmg}`));
+        const lbl = isBroken
+          ? `破防 -${dmg}!`
+          : (isArmored ? `硬甲 -${dmg}` : (usedDiag ? `弱点 -${dmg}!` : (o.isCrit ? `暴击 -${dmg}!` : `-${dmg}`)));
         spawnFloat(el, lbl, isBroken || usedDiag || o.isCrit ? "crit" : "armor");
-        if (e.hp === 0) {
+        checkBossP2(e);
+        if (e.hp === 0 && !e._pendingPhase2) {
           profile.kills++;
           const earn = v2Cfg().medalsPerKill || 1;
           profile.medals += earn;
           state.stats.medalsEarned += earn;
           saveProfile();
         }
-        checkBossP2(e);
       }
 
       function damageHero(raw, isMedia, isForbid) {
@@ -3354,11 +3548,12 @@
                 const shred = (isCrit ? 1 : 0) + (e.diagnosed > 0 ? 1 : 0);
                 if (shred > 0) shredEnemy(e, shred);
                 const m = isCrit ? (def.counterMult || 2) : 1;
-                const d = ((eff.dmg + flat) * m + (isCrit ? cBonus : 0)) * volleyMult * ((def.color === "red" || isCrit) ? rcMult : 1);
+                const baseD = eff.dmg + flat + (isCrit ? cBonus : 0);
+                const cMult = m * volleyMult * ((def.color === "red" || isCrit) ? rcMult : 1);
                 if (isCrit) { anyCrit = true; state.stats.crits++; }
                 const eEl = $("enemyLineup").querySelector(`[data-enemy-uid="${e.uid}"]`);
                 spawnBurst(eEl, def.color);
-                dealDamage(e, d, { isCrit });
+                dealDamage(e, baseD, { isCrit, cardMult: cMult });
               });
               if (anyCrit) {
                 state.combo++;
@@ -3424,6 +3619,7 @@
           }
           renderStage();
           renderHeroHud();
+          await resolvePendingBossPhase2();
           await sleep(290);
         }
 
@@ -3432,6 +3628,7 @@
           if (isSameRed) {
             const extra = Math.round((DATA.CHAINS.red.dmgAll + modSum("chainBonus")) * (1 + talentBonus("chainDmgPct")));
             aliveEnemies().forEach((e) => { shredEnemy(e, 1); dealDamage(e, extra, { isCrit: true }); });
+            await resolvePendingBossPhase2();
             await sleep(260);
           } else if (isSameBlue) {
             state.reflectPct = Math.max(state.reflectPct, DATA.CHAINS.blue.reflectPct || 0.5);
@@ -3475,7 +3672,12 @@
           if (e.brokenTurns > 0) {
             e.brokenTurns = 0;
             e.toughness = e.maxToughness;
-            spawnFloat(el, "恢复韧性", "shield");
+            if (e.chargeSkill && e.chargeCountdown === 0) {
+              e.chargeCountdown = Math.max(1, (e.chargeSkill.cycle || 3) - 1);
+              spawnFloat(el, "蓄力打断!", "crit");
+            } else {
+              spawnFloat(el, "恢复韧性", "shield");
+            }
             e.intentIdx++;
             renderStage();
             await sleep(240);
@@ -3483,10 +3685,40 @@
           }
           if (e.delayed) {
             e.delayed = false;
-            spawnFloat(el, "已打断", "shield");
+            if (e.chargeSkill && e.chargeCountdown === 0) {
+              e.chargeCountdown = Math.max(1, (e.chargeSkill.cycle || 3) - 1);
+              spawnFloat(el, "蓄力打断!", "crit");
+            } else {
+              spawnFloat(el, "已打断", "shield");
+            }
             e.intentIdx++;
             renderStage();
             await sleep(220);
+            continue;
+          }
+          if (e.chargeSkill && e.chargeCountdown === 0) {
+            const cs = e.chargeSkill;
+            animEl(el, "enemy-lunge", 340);
+            shakeScreen();
+            const res = damageHero(cs.dmg + e.atkBonus, cs.kind === "media", false);
+            playSfx(res.dmg > 0 ? "forbid" : "shield");
+            showQuickBanner("CHARGE HIT", cs.label || "蓄力重击!", res.dmg > 0 ? `承受 ${res.dmg} 伤害` : "护盾完美挡下!", "c-red", 480);
+            if (res.dmg > 0) setHeroMood("panic", "panic");
+            if (cs.addJunk) {
+              const jDef = cardById(cs.addJunk);
+              if (jDef) {
+                state.discardPile.push(makeCard(jDef));
+                showToast(`弃牌堆被塞入「${jDef.name}」`, "warn");
+              }
+            }
+            if (state.reflectPct > 0 && res.blocked > 0) {
+              dealDamage(e, Math.max(1, Math.round(res.blocked * state.reflectPct)), { isCrit: false });
+            }
+            e.chargeCountdown = Math.max(1, (cs.cycle || 3) - 1);
+            e.intentIdx++;
+            await resolvePendingBossPhase2();
+            render();
+            await sleep(360);
             continue;
           }
           const intent = getIntent(e);
@@ -3509,7 +3741,11 @@
               showToast(`弃牌堆被塞入「${jDef.name}」`, "warn");
             }
           }
+          if (e.chargeSkill && e.chargeCountdown > 0) {
+            e.chargeCountdown = Math.max(0, e.chargeCountdown - 1);
+          }
           e.intentIdx++;
+          await resolvePendingBossPhase2();
           render();
           await sleep(320);
         }
@@ -3542,6 +3778,7 @@
           shredEnemy(e, 1);
           dealDamage(e, dmg, { isCrit: true, ignoreArmor: true });
         });
+        await resolvePendingBossPhase2();
         render();
         await sleep(220);
         if (aliveEnemies().length === 0) handleBattleCleared();
@@ -3842,8 +4079,8 @@
             <strong>1. 路线与天赋</strong>：沿夜班路线推进，经历双危、商店、精英与终局 Boss；击败敌人获得勋章升级永久天赋。<br/>
             <strong>2. 三牌齐射</strong>：每回合发 5 张牌，点击任意 3 张填入队列（点击队列槽可退回重排），点 <strong>出击!</strong> 按 1→2→3 顺序连发演出。<br/>
             <strong>3. 三连爆发</strong>：3 张同色触发强化（3红强攻×1.5、3蓝护盾翻倍反震、3绿回血抽牌充能），红+蓝+绿触发彩虹连携全场削韧。<br/>
-            <strong>4. 韧性与破防</strong>：敌人黄条未空时受击 ×0.8（硬抗）；用克制/破韧牌敲碎触发 <strong>破防!</strong>（跳过本回攻击、受击 ×1.5、返 +15% 充能）。<br/>
-            <strong>5. 必杀与道具</strong>：左下 3 格急救道具 0 费即用，每回合免费重抽手牌 1 次；右下角必杀大招满 100% 闪烁点击即放。
+            <strong>4. 硬甲与破防</strong>：敌人黄条未空时受击 ×0.45（硬甲）；敲碎黄条触发 <strong>破防!</strong>（跳过本回攻击、受击 ×1.6、返 +15% 充能）；单发倍率封顶 ×2.4。<br/>
+            <strong>5. 必杀与道具</strong>：左下 3 格急救道具 0 费即用，每回合免费重抽手牌 1 次；单回合大招充能上限 +25%，满 100% 点击即放。
           </div>
           <div class="footer-note">${escapeHtml(DATA.META.disclaimerLine1)}<br/>${escapeHtml(DATA.META.disclaimerLine2)}</div>
         `);
@@ -3883,13 +4120,14 @@
           const dead = e.hp <= 0;
           const isTgt = e.uid === state.targetUid && !dead;
           const intent = getIntent(e);
-          const intentVal = intent.kind === "escalate" ? `+${intent.val}` : (intent.val + e.atkBonus);
+          const isChargingNow = Boolean(e.chargeSkill && e.chargeCountdown === 0);
+          const intentVal = isChargingNow ? (e.chargeSkill.dmg + e.atkBonus) : (intent.kind === "escalate" ? `+${intent.val}` : (intent.val + e.atkBonus));
           const hpW = Math.round((e.hp / Math.max(1, e.maxHp)) * 100);
           const tW = Math.round((e.toughness / Math.max(1, e.maxToughness)) * 100);
-          const iCls = `intent-chip kind-${intent.kind}${e.brokenTurns > 0 ? " is-broken" : (intent.heavy ? " is-heavy" : "")}`;
+          const iCls = `intent-chip kind-${isChargingNow ? e.chargeSkill.kind : intent.kind}${e.brokenTurns > 0 ? " is-broken" : ((isChargingNow || intent.heavy) ? " is-heavy" : "")}`;
           const iTxt = e.brokenTurns > 0
             ? "跳过"
-            : (e.delayed ? "已延" : `${svgIcon(intent.iconKey, 12)}<span>${intent.heavy ? "重击 " : ""}${escapeHtml(intentVal)}</span>`);
+            : (e.delayed ? "已延" : (isChargingNow ? `${svgIcon(e.chargeSkill.iconKey || "hazard", 12)}<span>重击 ${escapeHtml(intentVal)}</span>` : `${svgIcon(intent.iconKey, 12)}<span>${intent.heavy ? "重击 " : ""}${escapeHtml(intentVal)}</span>`));
           const sprite = e.img
             ? `<img src="${escapeHtml(e.img)}" alt="${escapeHtml(e.name)}" onerror="this.style.display='none'" />`
             : crisisSvg(e.svgKey, e.accent);
@@ -3897,9 +4135,18 @@
             const td = tagById(tid);
             return `<span class="tag-chip" style="background:${escapeHtml(td.soft)};color:${escapeHtml(td.color)}">${escapeHtml(td.short)}</span>`;
           }).join("");
+          const chargeHtml = (e.chargeSkill && !dead)
+            ? (e.chargeCountdown === 0
+              ? `<div class="charge-warn-pill is-urgent">危险：下回合${escapeHtml(e.chargeSkill.label)}!</div>`
+              : `<div class="charge-warn-pill">蓄力：${e.chargeCountdown}回后${escapeHtml(e.chargeSkill.label)}</div>`)
+            : "";
+          const phaseChip = e.isBoss
+            ? `<span class="boss-phase-chip${e.phase === 2 ? " is-p2" : ""}">P${e.phase} / 2</span>`
+            : "";
           return `
             <div class="enemy-unit${e.isBoss ? " is-boss" : ""} count-${aliveCnt}${dead ? " dead" : ""}${isTgt ? " is-target" : ""}${e.brokenTurns > 0 ? " is-broken" : ""}" data-enemy-uid="${e.uid}">
               <span class="lock-pill">锁定</span>
+              ${chargeHtml}
               <div class="${iCls}">${iTxt}</div>
               <div class="enemy-sprite">
                 ${sprite}
@@ -3910,9 +4157,9 @@
               <div class="enemy-hud">
                 <div class="enemy-name-row">
                   <span class="enemy-name">${escapeHtml(e.name)}</span>
-                  ${e.isBoss ? `<span class="enemy-tier ${e.phase2Triggered ? "is-p2" : "is-boss"}">${e.phase2Triggered ? "二阶段" : "BOSS"}</span>` : (e.isElite ? `<span class="enemy-tier">精英</span>` : "")}
+                  ${phaseChip || (e.isElite ? `<span class="enemy-tier">精英</span>` : "")}
                 </div>
-                <div class="bar-track"><div class="bar-fill-hp" style="width:${Math.max(0, Math.min(100, hpW))}%"></div><div class="bar-text">${e.hp}/${e.maxHp}</div></div>
+                <div class="bar-track${e.isBoss && e.phase === 1 ? " is-p1-reserve" : ""}"><div class="bar-fill-hp" style="width:${Math.max(0, Math.min(100, hpW))}%"></div><div class="bar-text">${e.hp}/${e.maxHp}</div></div>
                 <div class="tough-bar-track" title="黄条韧性 ${e.toughness}/${e.maxToughness}"><div class="tough-bar-fill" style="width:${Math.max(0, Math.min(100, tW))}%"></div></div>
                 <div class="enemy-meta-row">
                   <div class="tag-row">${tags}</div>
