@@ -627,6 +627,7 @@
       font-variant-numeric: tabular-nums;
     }
     .intent-chip.kind-media { background: var(--purple); }
+    .intent-chip.kind-control { background: #3b4b6b; color: #f6d98c; border-color: #d9b56a; }
     .intent-chip.kind-escalate { background: var(--amber); color: var(--ink); }
     .intent-chip.is-heavy {
       background: #8a160e;
@@ -724,19 +725,78 @@
     .enemy-tier.is-boss { background: var(--red); color: #fff; }
     .enemy-tier.is-p2 { background: var(--purple); color: #fff; }
 
-    .tough-bar-track {
+    .armor-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
       width: 100%;
-      height: 8px;
-      border: 2px solid var(--line);
-      background: var(--surface);
+    }
+    .tough-bar-track {
+      flex: 1;
+      min-width: 0;
+      height: 11px;
+      border: 2px solid #0e131c;
+      background: #10151f;
       position: relative;
       overflow: hidden;
       border-radius: 1px;
     }
     .tough-bar-fill {
       height: 100%;
-      background: #e2b354;
+      background: #d9b56a;
       transition: width 0.2s ease;
+    }
+    .tough-bar-fill.t-high { background: #8ba8d1; }
+    .tough-bar-fill.t-mid { background: #d9b56a; }
+    .tough-bar-fill.t-low { background: #d9825b; }
+    .armor-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 1px 1px 0 #090d14;
+      pointer-events: none;
+    }
+    .armor-tier-badge {
+      flex-shrink: 0;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 0 4px;
+      height: 13px;
+      line-height: 13px;
+      border-radius: 2px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      background: #2b3b54;
+      color: #dce6f5;
+      border: 2px solid #0e131c;
+    }
+    .armor-tier-badge.t-high { background: #2d4669; color: #c7ddf8; }
+    .armor-tier-badge.t-mid { background: #6b5323; color: #f6e0a5; }
+    .armor-tier-badge.t-low { background: #753924; color: #ffd4bd; }
+    .armor-tier-badge.t-broken { background: #c94e4e; color: #fff; }
+    .game-card.is-sealed {
+      opacity: 0.56;
+      filter: grayscale(0.55);
+      border-color: #4b5d75;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .game-card.is-sealed:hover { transform: none; box-shadow: none; }
+    .c-badge.sealed { background: #1d2736; color: #f4c152; border-color: #d9b56a; }
+    .seal-banner {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border: 2px solid #d9b56a;
+      border-radius: 2px;
+      background: #1b2535;
+      color: #f4c152;
+      white-space: nowrap;
     }
     .enemy-meta-row {
       display: flex;
@@ -1128,19 +1188,30 @@
     .color-junk .card-hero { background: #e8eaec; }
 
     .card-hero-val {
-      font-size: 30px;
+      font-size: 24px;
       font-weight: 700;
-      line-height: 1.05;
+      line-height: 1.08;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
-    .card-hero-val.is-text { font-size: 22px; }
+    .card-hero-val.is-text { font-size: 18px; }
+    .card-hero-fx2 {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+      opacity: 0.88;
+      line-height: 1.25;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .color-red .card-hero-val { color: var(--red-dark); }
     .color-blue .card-hero-val { color: var(--blue-dark); }
     .color-green .card-hero-val { color: var(--green-dark); }
     .color-junk .card-hero-val { color: #3c4246; }
     .card-hero-unit {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--ink);
     }
@@ -1149,29 +1220,30 @@
       border-top: 2px solid var(--line);
       background: var(--paper);
       border-radius: 0 0 2px 2px;
-      padding: 5px 6px 6px;
+      padding: 4px 5px 5px;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 2px;
+      gap: 1px;
       flex-shrink: 0;
     }
     .card-name-row {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       max-width: 100%;
     }
     .card-name {
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .card-sub {
-      font-size: 12px;
+      font-size: 10px;
       font-weight: 500;
       color: var(--muted);
       white-space: nowrap;
@@ -1180,12 +1252,57 @@
       max-width: 100%;
     }
 
-    /* Right: Prominent Volley FIRE + ULT Buttons */
+    /* Right: Prominent Volley FIRE + ULT Buttons + Compact Ult Switcher */
     .dock-right {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
       align-items: stretch;
+    }
+    .ult-col {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .ult-col .btn-ult { flex: 1; min-height: 0; padding: 6px; font-size: 14.5px; }
+    .btn-ult-switch {
+      height: 24px;
+      background: var(--panel-dark);
+      color: #cfe0f5;
+      border: 2px solid var(--line-soft);
+      border-radius: var(--r);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0 4px;
+    }
+    .btn-ult-switch:hover { background: #3f526e; color: #fff; }
+    .ult-pick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .ult-pick-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 10px 8px;
+      border: 2px solid #536e91;
+      border-radius: 4px;
+      background: #233044;
+      color: #eef2f7;
+      cursor: pointer;
+      text-align: center;
+    }
+    .ult-pick-card.is-equipped {
+      border-color: #d9b56a;
+      background: #2b384d;
+      box-shadow: 2px 2px 0 #d9b56a;
+    }
+    .ult-pick-card:hover { border-color: #9bb1cf; }
+    @media (max-width: 768px) {
+      .ult-pick-grid { grid-template-columns: 1fr; }
     }
     .btn-fire {
       border: 2px solid var(--line);
@@ -1804,7 +1921,12 @@
       .enemy-hud { padding: 3px 4px; gap: 2px; min-width: 0; }
       .enemy-name { font-size: 9.5px; }
       .tag-chip, .forbid-tag, .diag-tag { font-size: 8px; padding: 0 2px; line-height: 12px; }
-      .tough-bar-track { height: 6px; }
+      .tough-bar-track { height: 9px; }
+      .armor-text { font-size: 7px; }
+      .armor-tier-badge { font-size: 7px; height: 11px; line-height: 11px; padding: 0 2px; }
+      .card-hero-fx2 { display: none; }
+      .ult-col { flex-direction: row; align-items: stretch; }
+      .btn-ult-switch { height: 46px; width: 42px; font-size: 9px; white-space: normal; line-height: 1.1; }
       .lock-pill { font-size: 8.5px; padding: 0 4px; line-height: 13px; margin-bottom: 2px; }
 
       .volley-bar { height: 42px; width: 100%; min-width: 0; padding: 4px 6px; gap: 4px; overflow: hidden; }
@@ -2553,42 +2675,60 @@
       font-weight: 500;
       color: #2d3b4d;
     }
-    .present-grid {
+    /* ─── Bottom Galgame Present Evidence Chips (≤18 chars/chip) ─── */
+    .present-overlay-avg {
+      position: absolute;
+      inset: 0;
+      z-index: 225;
+      background: rgba(14, 20, 30, 0.56);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 12px 16px 14px;
+      overflow: hidden;
+    }
+    .present-overlay-avg.hidden { display: none; }
+    .present-chips-row {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
+      gap: 8px;
     }
     .present-card {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      padding: 12px;
+      gap: 2px;
+      padding: 9px 10px;
       border-radius: 4px;
-      border: 2px solid #536e91;
+      border: 2px solid #6b85ab;
       background: #1a2433;
       color: #e6edf7;
-      text-align: left;
+      text-align: center;
       cursor: pointer;
       min-width: 0;
     }
-    .present-card:hover { border-color: #9bb1cf; background: #223044; }
+    .present-card:hover { border-color: #9bb1cf; background: #243349; }
     .present-card.is-selected {
       border-color: #d9b56a;
-      background: #283244;
+      background: #2b3648;
       box-shadow: 2px 2px 0 #d9b56a;
-      transform: translateY(-2px);
     }
-    .present-card-k { font-size: 10.5px; color: #9ab1d1; letter-spacing: 0.06em; font-weight: 700; }
-    .present-card-t { font-size: 14px; font-weight: 700; color: #f6f8fb; }
-    .present-card-txt { font-size: 12px; font-weight: 400; line-height: 1.62; color: #c4d1e3; }
+    .present-card-k { font-size: 10px; color: #9ab1d1; font-weight: 700; }
+    .present-card-t { font-size: 12.5px; font-weight: 700; color: #f6f8fb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .btn.present-cta {
       background: #d9b56a;
       color: #141a24;
       border-color: #1d2736;
       font-weight: 700;
-      min-width: 140px;
+      min-height: 36px;
+      padding: 4px 18px;
+      font-size: 13.5px;
     }
     .btn.present-cta:disabled { opacity: 0.42; cursor: not-allowed; }
+    @media (max-width: 768px) {
+      .present-overlay-avg { padding: 8px; }
+      .present-chips-row { grid-template-columns: 1fr; gap: 6px; }
+      .present-card { flex-direction: row; justify-content: space-between; align-items: center; padding: 8px 10px; text-align: left; }
+    }
     .end-headline-cin {
       font-size: 14.5px;
       font-weight: 500;
@@ -2737,11 +2877,14 @@
           <span>出击!</span>
           <small id="fireSub">已选 0/3</small>
         </button>
-        <button class="btn-ult" id="btnUlt" type="button" disabled>
-          <div class="ult-fill" id="ultFill"></div>
-          <span>必杀大招</span>
-          <small id="ultPct">0%</small>
-        </button>
+        <div class="ult-col">
+          <button class="btn-ult" id="btnUlt" type="button" disabled>
+            <div class="ult-fill" id="ultFill"></div>
+            <span id="ultBtnName">急救包</span>
+            <small id="ultPct">0%</small>
+          </button>
+          <button class="btn-ult-switch" id="btnSwitchUlt" type="button" title="切换装备的支援大招">切换支援</button>
+        </div>
       </div>
     </section>
 
@@ -2760,6 +2903,24 @@
             <span class="avg-prog" id="avgProg">1 / 6</span>
             <span class="avg-next-hint" id="avgNextHint">点击 / 空格继续 ▸</span>
             <button class="btn story-cta hidden" id="btnAvgCta" type="button">迎战！</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Post-Boss Bottom Galgame Present Evidence Dialogue Bar (3 short chips ≤18 chars) -->
+    <div class="present-overlay-avg hidden" id="presentOverlay" role="dialog" aria-label="出示证物">
+      <div class="avg-stage-row">
+        <img class="avg-portrait" id="presentPortrait" alt="哈基米" />
+      </div>
+      <div class="avg-box-wrap">
+        <div class="avg-speaker" id="presentSpeaker">哈基米</div>
+        <div class="avg-box">
+          <p class="avg-text" id="presentQuestion" style="font-size:16px;"></p>
+          <div class="present-chips-row" id="presentGrid"></div>
+          <div class="avg-foot">
+            <span class="avg-prog" id="presentHint">选择 1 枚证物短签</span>
+            <button class="btn present-cta" id="btnPresentConfirm" type="button" disabled>出示！</button>
           </div>
         </div>
       </div>
@@ -2941,28 +3102,13 @@
     </div>
   </div>
 
-  <!-- Post-Boss Ace Attorney Present Evidence Overlay -->
-  <div class="overlay story-dim hidden" id="presentOverlay">
-    <div class="panel dark-mode" style="max-width:720px;gap:14px;">
-      <div class="story-kicker" id="presentKicker">CASE CLOSING</div>
-      <h2 class="story-title" id="presentTitle">出示证物</h2>
-      <div class="story-event-body" id="presentQuestion" style="font-size:15px;font-weight:700;color:#eef2f7;"></div>
-      <div style="font-size:12px;color:#9eb0c8;" id="presentSub"></div>
-      <div class="present-grid" id="presentGrid"></div>
-      <div class="story-foot">
-        <span class="story-hint" id="presentHint">点击选择 1 件证物</span>
-        <button class="btn present-cta" id="btnPresentConfirm" type="button" disabled>出示！</button>
-      </div>
-    </div>
-  </div>
-
   <!-- THE END Curtain -->
   <div class="the-end-curtain hidden" id="theEndCurtain">
     <div class="the-end-word">THE END</div>
     <div class="the-end-sub">点击继续</div>
   </div>
 
-  <script src="er-shift-data.js?v=3.1.0"></script>
+  <script src="er-shift-data.js?v=3.2.0"></script>
   <script>
     (function () {
       "use strict";
@@ -3072,7 +3218,7 @@
 
       /* ─── Permanent Profile / Talents / Act Saves (localStorage) ─── */
       function loadProfile() {
-        const base = { medals: 0, wins: 0, kills: 0, talents: {}, seenEnemies: [], unlockedAct: 1, clearedActs: [], collectedClues: [], unlockedStories: [], unlockedNotes: [] };
+        const base = { medals: 0, wins: 0, kills: 0, talents: {}, seenEnemies: [], unlockedAct: 1, clearedActs: [], collectedClues: [], unlockedStories: [], unlockedNotes: [], equippedUltId: "ult_heal" };
         try {
           const raw = localStorage.getItem(PROFILE_KEY);
           if (!raw) return base;
@@ -3088,6 +3234,7 @@
             collectedClues: Array.isArray(p.collectedClues) ? p.collectedClues : [],
             unlockedStories: Array.isArray(p.unlockedStories) ? p.unlockedStories : [],
             unlockedNotes: Array.isArray(p.unlockedNotes) ? p.unlockedNotes : [],
+            equippedUltId: String(p.equippedUltId || "ult_heal"),
           };
         } catch (_) {
           return base;
@@ -3159,6 +3306,69 @@
         return `${lbl} ${cur.effect[next.upgradeStat]} → ${next.effect[next.upgradeStat]}`;
       }
 
+      const ultList = () => (Array.isArray(DATA.ULTS) && DATA.ULTS.length ? DATA.ULTS : [DATA.ULT]).filter(Boolean);
+      const getEquippedUlt = () => {
+        const list = ultList();
+        return list.find((u) => u.id === profile.equippedUltId) || list[0] || DATA.ULT;
+      };
+      function getArmorTier(e) {
+        if (!e || e.armor <= 0 || e.brokenTurns > 0) {
+          return { mult: Number(v2Cfg().brokenMult || 1.0), label: v2Cfg().brokenLabel || "破甲!", cls: "t-broken", broken: true };
+        }
+        const ratio = e.armor / Math.max(1, e.maxArmor || 1);
+        const tiers = Array.isArray(v2Cfg().armorTiers) ? v2Cfg().armorTiers : [
+          { minRatio: 0.6, mult: 0.30, label: "承伤30%", cls: "t-high" },
+          { minRatio: 0.3, mult: 0.60, label: "承伤60%", cls: "t-mid" },
+          { minRatio: 0.0, mult: 0.80, label: "承伤80%", cls: "t-low" },
+        ];
+        for (const t of tiers) {
+          if (ratio > t.minRatio) return { mult: Number(t.mult), label: t.label, cls: t.cls || "t-mid", broken: false };
+        }
+        const last = tiers[tiers.length - 1];
+        return { mult: Number(last.mult), label: last.label, cls: last.cls || "t-low", broken: false };
+      }
+      function getCardFaceDisplay(d) {
+        if (!d) return { hero: "", fx2: "" };
+        const eff = d.effect || {};
+        if (d.isJunk) return { hero: d.heroVal || "废牌", fx2: d.heroUnit || "" };
+        if (eff.dmg && eff.shield) {
+          if (d.heroUnit === "护盾") return { hero: `+${eff.shield} 护盾`, fx2: `${eff.dmg} 伤害` };
+          return { hero: `${eff.dmg} 伤害`, fx2: `+${eff.shield} 盾${eff.draw ? ` · 抽${eff.draw}` : ""}` };
+        }
+        if (eff.dmg) {
+          const extras = [];
+          if (eff.aoe) extras.push("全敌");
+          if (eff.armorShred) extras.push(`削甲${eff.armorShred}`);
+          if (eff.delay) extras.push("打断");
+          if (eff.draw) extras.push(`抽${eff.draw}`);
+          if (d.comboCard) extras.push(`联动+${d.comboCard.bonusDmg}`);
+          if (eff.cleanse) extras.push("清状态");
+          if (!extras.length && (d.counters || []).length) extras.push(`克制×${d.counterMult || 2}`);
+          if (!extras.length && (d.forbidFlags || []).length) extras.push(d.sub || "");
+          return { hero: `${eff.dmg} 伤害`, fx2: extras.join(" · ") };
+        }
+        if (eff.armorShred && !eff.dmg) {
+          const extras = [];
+          if (eff.delay) extras.push("打断");
+          if (eff.shield) extras.push(`+${eff.shield}盾`);
+          if (eff.diagnose) extras.push("标弱点");
+          if (eff.draw) extras.push(`抽${eff.draw}`);
+          return { hero: `削甲 ${eff.armorShred}`, fx2: extras.join(" · ") };
+        }
+        if (eff.shield) {
+          const extras = [];
+          if (eff.heal) extras.push(`+${eff.heal}生命`);
+          if (eff.draw) extras.push(`抽${eff.draw}`);
+          if (eff.delay) extras.push("打断");
+          if (eff.diagnose) extras.push("标弱点");
+          if (eff.selfHpCost) extras.push(`自扣${eff.selfHpCost}命`);
+          return { hero: `+${eff.shield} 护盾`, fx2: extras.join(" · ") };
+        }
+        if (eff.heal) return { hero: `+${eff.heal} 生命`, fx2: eff.draw ? `抽${eff.draw}牌` : "" };
+        if (eff.ultCharge) return { hero: `+${eff.ultCharge}% 充能`, fx2: eff.draw ? `抽${eff.draw}牌` : (eff.selfHpCost ? `自扣${eff.selfHpCost}命` : "") };
+        return { hero: `${d.heroVal || ""}${d.heroUnit ? ` ${d.heroUnit}` : ""}`.trim(), fx2: d.sub || "" };
+      }
+
       /* ─── Runtime State ─── */
       let uidCounter = 1;
       const state = {
@@ -3192,6 +3402,12 @@
         discardPile: [],
         exhaustPile: [],
         playedCardIdsThisTurn: new Set(),
+        lastTurnPlayedUids: new Set(),
+        lastTurnPlayedIds: new Set(),
+        lockRedNextTurn: false,
+        lockRedThisTurn: false,
+        lockOneCardNextTurn: false,
+        lockedCardUid: null,
         mods: [],
         items: [],
         selectedItemIdx: null,
@@ -3350,20 +3566,44 @@
       }
       function drawCards(count, opts) {
         const balanced = Boolean(opts && opts.balanced);
+        const respectCd = Boolean(opts && opts.respectCooldown);
+        const isCooling = (c) => respectCd && c && (
+          (state.lastTurnPlayedUids && state.lastTurnPlayedUids.has(c.uid))
+          || (state.lastTurnPlayedIds && state.lastTurnPlayedIds.has(c.id))
+        );
+        const pickIdx = (arr, colorPref, skipCd) => {
+          for (let i = arr.length - 1; i >= 0; i--) {
+            const c = arr[i];
+            if (skipCd && isCooling(c)) continue;
+            if (colorPref && (cardById(c.id) || {}).color !== colorPref) continue;
+            return i;
+          }
+          return -1;
+        };
         const takeOne = (colorPref) => {
-          if (!state.drawPile.length) {
-            if (!state.discardPile.length) return null;
+          if (!state.drawPile.length && state.discardPile.length) {
             state.drawPile = shuffle(state.discardPile);
             state.discardPile = [];
           }
+          // Try non-cooling with preferred color, then non-cooling any, then reshuffle discard for non-cooling, then fallback
+          let idx = pickIdx(state.drawPile, colorPref, true);
+          if (idx >= 0) return state.drawPile.splice(idx, 1)[0];
+          if (respectCd && state.discardPile.some((c) => !isCooling(c))) {
+            state.drawPile = shuffle(state.drawPile.concat(state.discardPile));
+            state.discardPile = [];
+            idx = pickIdx(state.drawPile, colorPref, true);
+            if (idx >= 0) return state.drawPile.splice(idx, 1)[0];
+          }
+          idx = pickIdx(state.drawPile, null, true);
+          if (idx >= 0) return state.drawPile.splice(idx, 1)[0];
           if (colorPref) {
-            const idx = state.drawPile.findIndex((c) => (cardById(c.id) || {}).color === colorPref);
+            idx = pickIdx(state.drawPile, colorPref, false);
             if (idx >= 0) return state.drawPile.splice(idx, 1)[0];
             if (state.discardPile.some((c) => (cardById(c.id) || {}).color === colorPref)) {
               state.drawPile = shuffle(state.drawPile.concat(state.discardPile));
               state.discardPile = [];
-              const idx2 = state.drawPile.findIndex((c) => (cardById(c.id) || {}).color === colorPref);
-              if (idx2 >= 0) return state.drawPile.splice(idx2, 1)[0];
+              idx = pickIdx(state.drawPile, colorPref, false);
+              if (idx >= 0) return state.drawPile.splice(idx, 1)[0];
             }
           }
           return state.drawPile.pop() || null;
@@ -3398,6 +3638,7 @@
         const tAdd = (!isBoss && actCfg && actCfg.toughnessAdd) ? Number(actCfg.toughnessAdd) : 0;
         const rawP1 = Number(def.phase1Hp || def.hp);
         const p1Hp = Math.max(12, Math.round(rawP1 * hpMult));
+        const maxArmor = Math.max(10, Number(def.maxArmor || 34));
         const charge = def.chargeSkill ? Object.assign({}, def.chargeSkill) : null;
         return {
           uid: uidCounter++,
@@ -3408,13 +3649,15 @@
           phase: 1,
           phase1Hp: p1Hp,
           phase2Hp: Number(def.phase2Hp || 0),
-          toughness: Math.max(1, Number(def.toughness || 2) + tAdd),
-          maxToughness: Math.max(1, Number(def.toughness || 2) + tAdd),
-          phase2Toughness: Number(def.phase2Toughness || 0),
+          phase2PierceDmg: Number(def.phase2PierceDmg || (v2Cfg().bossPhase2PierceDmg || 10)),
+          armor: maxArmor,
+          maxArmor,
+          phase2Armor: Number(def.phase2Armor || 120),
           phase2Intents: (def.phase2Intents || []).slice(),
           phase2Line: def.phase2Line || "",
           chargeSkill: charge,
           chargeCountdown: charge ? Math.max(1, (charge.cycle || 3) - 1) : -1,
+          chargeInterrupted: false,
           brokenTurns: 0,
           delayed: false,
           diagnosed: 0,
@@ -4051,7 +4294,7 @@
         if (state.isBossNode && state.bossPrep && state.enemies[0]) {
           const b = state.enemies[0];
           if (state.bossPrep === "truth_full") {
-            b.toughness = Math.max(1, Math.floor(b.maxToughness / 2));
+            b.armor = Math.max(10, Math.floor(b.maxArmor / 2));
             b.diagnosed = 2;
             showToast("推理成功！Boss 韧性减半并标 2 层破绽", "gold");
           } else if (state.bossPrep === "truth_partial") {
@@ -4081,6 +4324,12 @@
           }
         });
         state.playedCardIdsThisTurn = new Set();
+        state.lastTurnPlayedUids = new Set();
+        state.lastTurnPlayedIds = new Set();
+        state.lockRedNextTurn = false;
+        state.lockRedThisTurn = false;
+        state.lockOneCardNextTurn = false;
+        state.lockedCardUid = null;
 
         startPlayerTurn(true);
         setHeroMood(state.isBossNode ? "panic" : "idle", state.isBossNode ? "boss" : "start");
@@ -4101,10 +4350,20 @@
         state.ultCapNotified = false;
         state.redrawSelectMode = false;
         state.redrawPicked = new Set();
+        state.lockRedThisTurn = Boolean(state.lockRedNextTurn);
+        state.lockRedNextTurn = false;
+        state.lockedCardUid = null;
         const drawN = Math.max(3, (v2Cfg().drawPerTurn || 5) + modSum("drawBonus") - modPropSum("drawPenalty"));
-        drawCards(drawN, { balanced: true });
+        drawCards(drawN, { balanced: true, respectCooldown: !isFirst });
+        if (state.lockOneCardNextTurn) {
+          state.lockOneCardNextTurn = false;
+          const pool = state.hand.filter((c) => !(cardById(c.id) || {}).isJunk);
+          if (pool.length) state.lockedCardUid = pick(pool).uid;
+        }
         state.phase = "battle";
         render();
+        if (state.lockRedThisTurn) showToast("控场生效：本回合红色攻击牌被封锁！", "warn");
+        else if (state.lockedCardUid) showToast("控场生效：本回合 1 张手牌被封锁！", "warn");
       }
 
       /* ─── Queue Selection & Free Redraw ─── */
@@ -4119,8 +4378,21 @@
         return { kind: "mixed", label: "3 牌齐射准备就绪" };
       }
 
+      function isCardSealed(inst) {
+        if (!inst) return false;
+        const d = cardById(inst.id);
+        if (state.lockRedThisTurn && d && d.color === "red") return true;
+        if (state.lockedCardUid && inst.uid === state.lockedCardUid) return true;
+        return false;
+      }
+
       function queueCard(uid) {
         if (state.phase !== "battle") return;
+        const targetInst = state.hand.find((c) => c.uid === uid);
+        if (!state.redrawSelectMode && isCardSealed(targetInst)) {
+          showToast("该卡牌被 Boss 控场封锁，本回合无法打出", "warn");
+          return;
+        }
         const pickMax = Number(v2Cfg().redrawPickMax || 2);
         if (state.redrawSelectMode) {
           if (!state.redrawPicked) state.redrawPicked = new Set();
@@ -4214,18 +4486,19 @@
         render();
       }
 
-      /* ─── Toughness & Damage ─── */
+      /* ─── Three-Tier Numeric Armor & Damage ─── */
       function shredEnemy(e, amt) {
         if (!e || e.hp <= 0 || amt <= 0 || e.brokenTurns > 0) return;
-        e.toughness = Math.max(0, e.toughness - amt);
-        if (e.toughness === 0) {
+        const drop = Math.max(1, Math.round(amt));
+        e.armor = Math.max(0, e.armor - drop);
+        if (e.armor === 0) {
           e.brokenTurns = 1;
           e.delayed = false;
           state.stats.breaks++;
           const refund = (v2Cfg().breakRefundUltPct || 15) + talentBonus("breakUltPlus");
           addUlt(refund);
           let interruptedMsg = "";
-          if (e.chargeSkill && e.chargeCountdown >= 0) {
+          if (e.chargeSkill && (e.chargeCountdown === 0 || e.chargeCountdown === 1)) {
             e.chargeCountdown = Math.max(1, (e.chargeSkill.cycle || 3) - 1);
             e.chargeInterrupted = true;
             interruptedMsg = " · 蓄力打断!";
@@ -4234,15 +4507,15 @@
           playSfx("crit");
           const el = $("enemyLineup").querySelector(`[data-enemy-uid="${e.uid}"]`);
           spawnBurst(el, "red");
-          spawnFloat(el, interruptedMsg ? "蓄力打断!" : "破防!", "crit", -28);
-          showQuickBanner("BREAK", interruptedMsg ? "破防 · 蓄力打断!" : "破防！", `跳过本回攻击 · 易伤×${v2Cfg().brokenMult || 1.6} · 充能+${refund}%`, "c-rainbow", 440);
+          spawnFloat(el, interruptedMsg ? "破甲 · 打断!" : "破甲!", "crit", -28);
+          showQuickBanner("ARMOR BREAK", interruptedMsg ? "破甲 · 蓄力打断!" : "破甲！", `护甲归零 · 本回受全额伤害(×1.0) · 充能+${refund}%`, "c-rainbow", 440);
           setHeroMood("happy", "crit");
         }
       }
 
       let bpResolve = null;
       let bpTimer = null;
-      function showBossPhaseBanner(e) {
+      function showBossPhaseBanner(e, pierceDmg) {
         return new Promise((resolve) => {
           const banner = $("bossPhaseBanner");
           if (!banner) { resolve(); return; }
@@ -4250,8 +4523,8 @@
           $("bpName").textContent = e.name || "";
           $("bpLine").textContent = e.phase2Line ? `「${e.phase2Line}」` : "局势急剧升级！";
           const nextHp = e.phase2Hp || e.maxHp;
-          const nextT = e.phase2Toughness || e.maxToughness;
-          $("bpMeta").textContent = `切换满血 ${nextHp} · 恢复 ${nextT} 格韧性`;
+          const nextA = e.phase2Armor || e.maxArmor;
+          $("bpMeta").textContent = `穿透震荡 -${pierceDmg} · 满血 ${nextHp} · 护甲回满 ${nextA}`;
           banner.classList.remove("hidden");
           const finish = () => {
             clearTimeout(bpTimer);
@@ -4262,7 +4535,7 @@
             if (r) r();
           };
           bpResolve = resolve;
-          bpTimer = setTimeout(finish, 1650);
+          bpTimer = setTimeout(finish, 1800);
           banner.onclick = finish;
         });
       }
@@ -4276,13 +4549,14 @@
           const nextHp = e.phase2Hp > 0 ? e.phase2Hp : e.maxHp;
           e.maxHp = nextHp;
           e.hp = nextHp;
-          e.atkBonus += 2;
-          if (e.phase2Toughness > 0) {
-            e.maxToughness = e.phase2Toughness;
-            e.toughness = e.phase2Toughness;
-            e.brokenTurns = 0;
-            e.delayed = false;
-          }
+          const pierce = Number(e.phase2PierceDmg || v2Cfg().bossPhase2PierceDmg || 10);
+          damageHero(pierce, false, false, { ignoreShield: true });
+          const nextA = e.phase2Armor > 0 ? e.phase2Armor : e.maxArmor;
+          e.maxArmor = nextA;
+          e.armor = nextA;
+          e.brokenTurns = 0;
+          e.delayed = false;
+          e.chargeInterrupted = false;
           if (e.phase2Intents && e.phase2Intents.length) {
             e.intents = e.phase2Intents.slice();
             e.intentIdx = 0;
@@ -4295,7 +4569,8 @@
           playSfx("forbid");
           setHeroMood("panic", "phase2");
           renderStage();
-          await showBossPhaseBanner(e);
+          renderHeroHud();
+          await showBossPhaseBanner(e, pierce);
           renderStage();
         }
       }
@@ -4326,23 +4601,18 @@
           e.diagnosed--;
           usedDiag = true;
         }
-        const isBroken = e.brokenTurns > 0;
-        const isArmored = !isBroken && !o.ignoreArmor;
-        if (isBroken) {
-          stateMult *= Number(v2Cfg().brokenMult || 1.6);
-        } else if (isArmored && baseRaw > 0) {
-          stateMult *= Number(v2Cfg().armoredMult || 0.45);
-        }
-        const totalMult = Math.min(capMult, cardMult * stateMult);
+        const tier = getArmorTier(e);
+        const armorMult = o.ignoreArmor ? 1.0 : tier.mult;
+        const totalMult = Math.min(capMult, cardMult * stateMult) * armorMult;
         const dmg = baseRaw > 0 ? Math.max(1, Math.round(baseRaw * totalMult)) : 0;
         e.hp = Math.max(0, e.hp - dmg);
         if (dmg > state.stats.maxHit) state.stats.maxHit = dmg;
         const el = $("enemyLineup").querySelector(`[data-enemy-uid="${e.uid}"]`);
         animEl(el, "hit-flash", 220);
-        const lbl = isBroken
-          ? `破防 -${dmg}!`
-          : (isArmored ? `硬甲 -${dmg}` : (usedDiag ? `弱点 -${dmg}!` : (o.isCrit ? `暴击 -${dmg}!` : `-${dmg}`)));
-        spawnFloat(el, lbl, isBroken || usedDiag || o.isCrit ? "crit" : "armor");
+        const lbl = tier.broken
+          ? `破甲 -${dmg}!`
+          : (usedDiag ? `弱点 -${dmg}!` : (o.isCrit ? `暴击 -${dmg}!` : `${tier.label} -${dmg}`));
+        spawnFloat(el, lbl, tier.broken || usedDiag || o.isCrit ? "crit" : "armor");
         checkBossP2(e);
         if (e.hp === 0 && !e._pendingPhase2) {
           profile.kills++;
@@ -4353,10 +4623,11 @@
         }
       }
 
-      function damageHero(raw, isMedia, isForbid) {
+      function damageHero(raw, isMedia, isForbid, opts) {
+        const ignoreShield = Boolean(opts && opts.ignoreShield);
         let dmg = Math.max(0, Math.round(raw));
         let blocked = 0;
-        if (state.shield > 0) {
+        if (!ignoreShield && state.shield > 0) {
           blocked = Math.min(state.shield, dmg);
           state.shield -= blocked;
           dmg -= blocked;
@@ -4365,7 +4636,8 @@
           state.hp = Math.max(0, state.hp - dmg);
           animEl($("heroSpriteWrap"), "hero-hurt", 300);
           shakeScreen();
-          spawnFloat($("heroSpriteWrap"), isForbid ? `反伤 -${dmg}` : `-${dmg}`, "warn");
+          const floatTxt = ignoreShield ? `穿透 -${dmg}` : (isForbid ? `反伤 -${dmg}` : `-${dmg}`);
+          spawnFloat($("heroSpriteWrap"), floatTxt, "warn");
           if (isMedia) state.ultCharge = Math.max(0, state.ultCharge - (DATA.META.mediaUltLossPct || 8));
           reactOnHeroDamage(isMedia);
         } else if (blocked > 0) {
@@ -4461,7 +4733,11 @@
               let anyCrit = false;
               targets.forEach((e) => {
                 const isCrit = cardCounters(def, e);
-                const shred = (isCrit ? 1 : 0) + (e.diagnosed > 0 ? 1 : 0);
+                const chip = Math.max(Number(v2Cfg().normalHitArmorChipMin || 4), Math.round(eff.dmg * Number(v2Cfg().normalHitArmorChipRatio || 0.45)));
+                const shred = chip
+                  + (isCrit ? Number(v2Cfg().counterArmorShred || 14) : 0)
+                  + (e.diagnosed > 0 ? Number(v2Cfg().diagnosedArmorShred || 12) : 0)
+                  + Number(eff.armorShred || 0);
                 if (shred > 0) shredEnemy(e, shred);
                 const m = isCrit ? (def.counterMult || 2) : 1;
                 const baseD = eff.dmg + flat + (isCrit ? cBonus : 0);
@@ -4496,15 +4772,19 @@
               if (state.hp > prev) spawnFloat($("heroSpriteWrap"), `+${state.hp - prev} 命`, "heal");
             }
             if (eff.draw) drawCards(eff.draw);
+            if (eff.armorShred && !eff.dmg && target && target.hp > 0) {
+              shredEnemy(target, eff.armorShred);
+              spawnFloat(targetEl, `削甲 -${eff.armorShred}`, "armor");
+            }
             if (eff.delay && target && target.hp > 0) {
               target.delayed = true;
-              shredEnemy(target, 2);
+              if (!eff.armorShred) shredEnemy(target, 20);
               const db = modSum("delayBonus");
               if (db > 0) dealDamage(target, db, { isCrit: false });
             }
             if (eff.diagnose && target && target.hp > 0) {
               target.diagnosed = Math.min(3, target.diagnosed + eff.diagnose);
-              shredEnemy(target, 1);
+              if (!eff.armorShred && !eff.dmg) shredEnemy(target, 12);
               spawnFloat(targetEl, "破绽!", "heal");
             }
             if (eff.cleanse) {
@@ -4537,7 +4817,8 @@
         if (aliveEnemies().length > 0 && state.hp > 0) {
           if (isSameRed) {
             const extra = Math.round((DATA.CHAINS.red.dmgAll + modSum("chainBonus")) * (1 + talentBonus("chainDmgPct")));
-            aliveEnemies().forEach((e) => { shredEnemy(e, 1); dealDamage(e, extra, { isCrit: true }); });
+            const rShred = Number(DATA.CHAINS.red.shredAll || 12);
+            aliveEnemies().forEach((e) => { shredEnemy(e, rShred); dealDamage(e, extra, { isCrit: true }); });
             await resolvePendingBossPhase2();
             await sleep(260);
           } else if (isSameBlue) {
@@ -4551,22 +4832,25 @@
             spawnFloat($("heroSpriteWrap"), `+${gCh.heal}命 +${gCh.chargePct}%`, "heal");
           } else if (isRainbow) {
             const rCh = DATA.CHAINS.rainbow;
-            const rDmg = Number(rCh.dmgAll || 12);
+            const rDmg = Number(rCh.dmgAll || 8);
+            const rShred = Number(rCh.shredAll || 18);
             aliveEnemies().forEach((e) => {
-              shredEnemy(e, rCh.shredAll || 1);
+              shredEnemy(e, rShred);
               dealDamage(e, rDmg, { isCrit: true });
             });
-            state.shield += rCh.shield || 8;
-            addUlt(rCh.chargePct || 12);
-            spawnFloat($("heroSpriteWrap"), `彩虹！全伤${rDmg} · +${rCh.shield || 8}盾 · +${rCh.chargePct || 12}%`, "crit");
+            state.shield += rCh.shield || 6;
+            addUlt(rCh.chargePct || 10);
+            spawnFloat($("heroSpriteWrap"), `彩虹！全伤${rDmg} · 削甲${rShred} · +${rCh.shield || 6}盾`, "crit");
             await resolvePendingBossPhase2();
             await sleep(280);
           }
         }
 
+        // Record played cards for 1-turn cooldown next turn
+        state.lastTurnPlayedUids = new Set(seq.map((c) => c.uid));
+        state.lastTurnPlayedIds = new Set(seq.map((c) => c.id));
         state.activeFiringSlot = -1;
         state.queue = [];
-        // Keep unplayed cards? Wait: draw back up to 5 next turn cleanly
         if (state.hp <= 0) { render(); finishRun(false); return; }
         if (aliveEnemies().length === 0) { render(); handleBattleCleared(); return; }
 
@@ -4580,29 +4864,13 @@
         while (state.hand.length) state.discardPile.push(state.hand.pop());
         render();
 
-        // Enemy Turn
+        // Enemy Turn (Armor break NO LONGER skips normal attack; only interrupts Boss charge!)
         await sleep(240);
         const attackers = aliveEnemies();
         for (const e of attackers) {
           if (state.hp <= 0) break;
           const el = $("enemyLineup").querySelector(`[data-enemy-uid="${e.uid}"]`);
-          if (e.brokenTurns > 0) {
-            e.brokenTurns = 0;
-            e.toughness = e.maxToughness;
-            if (e.chargeInterrupted) {
-              e.chargeInterrupted = false;
-              spawnFloat(el, "恢复韧性", "shield");
-            } else if (e.chargeSkill && e.chargeCountdown === 0) {
-              e.chargeCountdown = Math.max(1, (e.chargeSkill.cycle || 3) - 1);
-              spawnFloat(el, "蓄力打断!", "crit");
-            } else {
-              spawnFloat(el, "恢复韧性", "shield");
-            }
-            e.intentIdx++;
-            renderStage();
-            await sleep(240);
-            continue;
-          }
+          const wasBroken = e.brokenTurns > 0;
           if (e.delayed) {
             e.delayed = false;
             if (e.chargeSkill && e.chargeCountdown === 0) {
@@ -4611,18 +4879,19 @@
             } else {
               spawnFloat(el, "已打断", "shield");
             }
+            if (wasBroken) { e.brokenTurns = 0; e.armor = e.maxArmor; e.chargeInterrupted = false; }
             e.intentIdx++;
             renderStage();
             await sleep(220);
             continue;
           }
-          if (e.chargeSkill && e.chargeCountdown === 0) {
+          if (e.chargeSkill && e.chargeCountdown === 0 && !e.chargeInterrupted) {
             const cs = e.chargeSkill;
             animEl(el, "enemy-lunge", 340);
             shakeScreen();
             const res = damageHero(cs.dmg + e.atkBonus, cs.kind === "media", false);
             playSfx(res.dmg > 0 ? "forbid" : "shield");
-            showQuickBanner("CHARGE HIT", cs.label || "蓄力重击!", res.dmg > 0 ? `承受 ${res.dmg} 伤害` : "护盾完美挡下!", "c-red", 480);
+            showQuickBanner("BOSS ULT", cs.label || "蓄力大招!", res.dmg > 0 ? `承受 ${res.dmg} 伤害` : "护盾完美挡下!", "c-red", 520);
             if (cs.addJunk) {
               const jDef = cardById(cs.addJunk);
               if (jDef) {
@@ -4634,6 +4903,7 @@
               dealDamage(e, Math.max(1, Math.round(res.blocked * state.reflectPct)), { isCrit: false });
             }
             e.chargeCountdown = Math.max(1, (cs.cycle || 3) - 1);
+            if (wasBroken) { e.brokenTurns = 0; e.armor = e.maxArmor; e.chargeInterrupted = false; }
             e.intentIdx++;
             await resolvePendingBossPhase2();
             render();
@@ -4645,6 +4915,32 @@
           if (intent.kind === "escalate") {
             e.atkBonus += intent.val;
             spawnFloat(el, `强化 +${intent.val}`, "warn");
+          } else if (intent.kind === "control") {
+            const res = damageHero(intent.val + e.atkBonus, true, false);
+            const ce = intent.controlEffect || {};
+            if (ce.lockColor === "red") {
+              state.lockRedNextTurn = true;
+              showToast("Boss 控场：下回合红卡（攻击）将被封锁！", "warn");
+            }
+            if (ce.lockOneCard) {
+              state.lockOneCardNextTurn = true;
+              showToast("Boss 控场：下回合将封锁 1 张手牌！", "warn");
+            }
+            if (ce.drainRedraw) {
+              state.redrawLeft = Math.max(0, state.redrawLeft - Number(ce.drainRedraw));
+              showToast(`Boss 控场：本战换牌 -${ce.drainRedraw}`, "warn");
+            }
+            if (ce.addJunk) {
+              const jDef = cardById(ce.addJunk);
+              if (jDef) {
+                state.discardPile.push(makeCard(jDef));
+                showToast(`弃牌堆被塞入「${jDef.name}」`, "warn");
+              }
+            }
+            playSfx("forbid");
+            if (state.reflectPct > 0 && res.blocked > 0) {
+              dealDamage(e, Math.max(1, Math.round(res.blocked * state.reflectPct)), { isCrit: false });
+            }
           } else {
             const res = damageHero(intent.val + e.atkBonus, intent.kind === "media", false);
             playSfx(res.dmg > 0 ? "hit" : "shield");
@@ -4659,7 +4955,12 @@
               showToast(`弃牌堆被塞入「${jDef.name}」`, "warn");
             }
           }
-          if (e.chargeSkill && e.chargeCountdown > 0) {
+          if (wasBroken) {
+            e.brokenTurns = 0;
+            e.armor = e.maxArmor;
+            e.chargeInterrupted = false;
+            spawnFloat(el, `护甲回满 ${e.maxArmor}`, "shield");
+          } else if (e.chargeSkill && e.chargeCountdown > 0) {
             e.chargeCountdown = Math.max(0, e.chargeCountdown - 1);
           }
           e.intentIdx++;
@@ -4673,12 +4974,29 @@
         startPlayerTurn(false);
       }
 
-      /* ─── Ultimate Button ─── */
+      /* ─── Ultimate Button (3 Equippable Fixed-Value Support Skills) ─── */
+      function openUltSwitchModal() {
+        clearPurge();
+        const curId = getEquippedUlt().id;
+        const cards = ultList().map((u) => `
+          <button type="button" class="ult-pick-card${u.id === curId ? " is-equipped" : ""}" data-ult-pick="${escapeHtml(u.id)}">
+            ${svgIcon(u.iconKey || "star", 24)}
+            <div style="font-size:14px;font-weight:700;">${escapeHtml(u.name)}</div>
+            <div style="font-size:11.5px;font-weight:400;color:#b8c8de;">${escapeHtml(u.short)}</div>
+          </button>`).join("");
+        openModal("切换支援大招（固定数值）", `
+          <div style="font-size:12.5px;font-weight:400;color:#b8c8de;">可随时切换 1 项装备，充能满 100% 释放。</div>
+          <div class="ult-pick-grid">${cards}</div>
+        `, { dark: true });
+      }
+
       async function triggerUlt() {
         if (state.phase !== "battle" || state.ultCharge < state.ultMax) return;
+        const u = getEquippedUlt();
+        const target = currentTarget();
+        if (u.target === "enemy" && !target) return;
         state.phase = "busy";
         state.ultCharge = 0;
-        const u = DATA.ULT;
         playSfx("ult");
         shakeScreen();
         $("ultImg").setAttribute("src", state.isBossNode && u.bossImg ? u.bossImg : u.primaryImg);
@@ -4686,18 +5004,24 @@
         $("ultSub").textContent = u.bannerLine;
         $("ultCutin").classList.add("active");
         setHeroMood("happy", "ult");
-        await sleep(580);
+        await sleep(560);
         $("ultCutin").classList.remove("active");
-        state.forbidImmune = 0;
-        state.statuses = {};
-        if (u.heal) state.hp = Math.min(state.maxHp, state.hp + u.heal);
-        if (u.shield) state.shield += u.shield;
-        const dmg = Number(u.dmgAll || 14);
-        const shred = Number(u.shredAll || 1);
-        aliveEnemies().forEach((e) => {
-          shredEnemy(e, shred);
-          dealDamage(e, dmg, { isCrit: false });
-        });
+        if (u.heal) {
+          state.hp = Math.min(state.maxHp, state.hp + Number(u.heal));
+          spawnFloat($("heroSpriteWrap"), `+${u.heal} 命`, "heal");
+        }
+        if (u.shield) {
+          state.shield += Number(u.shield);
+          spawnFloat($("heroSpriteWrap"), `+${u.shield} 盾`, "shield");
+        }
+        if (u.armorShred && target) {
+          shredEnemy(target, Number(u.armorShred));
+          const tEl = $("enemyLineup").querySelector(`[data-enemy-uid="${target.uid}"]`);
+          spawnFloat(tEl, `削甲 -${u.armorShred}!`, "crit");
+        }
+        if (u.dmg && target) {
+          dealDamage(target, Number(u.dmg), { isCrit: false }); // Normal 3-tier armor applies!
+        }
         await resolvePendingBossPhase2();
         render();
         await sleep(220);
@@ -4717,7 +5041,10 @@
         state.stats.itemsUsed++;
         const eff = def.effect || {};
         if (eff.heal) { state.hp = Math.min(state.maxHp, state.hp + eff.heal); spawnFloat($("heroSpriteWrap"), `+${eff.heal} 命`, "heal"); }
-        if (eff.diagnoseAll) aliveEnemies().forEach((e) => { e.diagnosed = Math.min(3, e.diagnosed + eff.diagnoseAll); shredEnemy(e, 1); });
+        if (eff.diagnoseAll) aliveEnemies().forEach((e) => {
+          e.diagnosed = Math.min(3, e.diagnosed + eff.diagnoseAll);
+          if (eff.armorShredAll) shredEnemy(e, eff.armorShredAll);
+        });
         if (eff.energy || eff.draw) drawCards(eff.draw || 1);
         if (eff.ultCharge) addUlt(eff.ultCharge);
         if (eff.shield) state.shield += eff.shield;
@@ -4803,18 +5130,17 @@
         if (!pc) { playTheEndAndFinish(true); return; }
         state.phase = "present";
         selectedPresentId = null;
-        $("presentKicker").textContent = pc.kicker || "CASE CLOSING";
-        $("presentTitle").textContent = pc.title || "出示证物";
+        const pImg = $("presentPortrait");
+        if (pImg) pImg.setAttribute("src", DATA.META.assets.partner.idle);
+        if ($("presentSpeaker")) $("presentSpeaker").textContent = pc.speaker || "哈基米";
         $("presentQuestion").textContent = pc.question || "";
-        $("presentSub").textContent = pc.sub || "";
         $("btnPresentConfirm").textContent = pc.cta || "出示！";
         $("btnPresentConfirm").disabled = true;
-        $("presentHint").textContent = "点击选择 1 件证物";
+        $("presentHint").textContent = pc.sub || "选择 1 枚证物短签";
         $("presentGrid").innerHTML = (DATA.CLUES || []).map((c, idx) => `
           <button type="button" class="present-card" data-present-id="${escapeHtml(c.id)}">
             <span class="present-card-k">证物 ${idx + 1}</span>
-            <span class="present-card-t">${escapeHtml(c.title)}</span>
-            <span class="present-card-txt">${escapeHtml(c.text)}</span>
+            <span class="present-card-t">${escapeHtml(c.shortLabel || c.title)}</span>
           </button>
         `).join("");
         $("presentOverlay").classList.remove("hidden");
@@ -5131,10 +5457,10 @@
         openModal("玩法速览", `
           <div style="font-size:12.5px;font-weight:500;line-height:1.6;">
             <strong>1. 4 幕与存档</strong>：每幕通关自动解锁并保留证物、勋章与天赋；刷新页面仅重置局内战斗进度。<br/>
-            <strong>2. 三牌齐射</strong>：每回合发 5 张牌，点击任意 3 张填入队列（点击队列槽可退回重排），点 <strong>出击!</strong> 按 1→2→3 连发。<br/>
-            <strong>3. 三连爆发</strong>：3 张同色触发强化（3红威力×1.25并群伤6、3蓝护盾翻倍反震、3绿回血抽牌充能），红+蓝+绿触发彩虹连携。<br/>
-            <strong>4. 硬甲与破防</strong>：敌人黄条未空时受击 ×0.45；敲碎黄条触发 <strong>破防!</strong>（跳过本回攻击、受击 ×1.6、返 +15% 充能）；若敌人在蓄力则立刻打断！<br/>
-            <strong>5. 战术支援与换牌</strong>：每战大招从 0% 起手，2–3 回合可满；左下 <strong>牌库</strong> 抽空自动重洗，每战共用换牌次数（可在商店扩容）。
+            <strong>2. 三牌齐射与冷却</strong>：每回合发 5 张牌，点击任意 3 张连发；上回合打出的牌冷却 1 回合（除非可用牌不足 5 张兜底）。<br/>
+            <strong>3. 三段数值护甲</strong>：护甲 &gt;60% 承伤 ×0.30、30–60% 承伤 ×0.60、0–30% 承伤 ×0.80、<strong>破甲 (0)</strong> 承伤 ×1.00（敌人仍正常出手，仅可打断 Boss 蓄力）。<br/>
+            <strong>4. 3 固定支援大招</strong>：可随时点击「切换支援」装备 <strong>急救包 / 破甲波 / 重击斩</strong>；每战 0% 起手，2–3 回合可满。<br/>
+            <strong>5. 控场与换牌</strong>：Boss 会轮换普攻、控场（封红卡/锁牌/扣换牌）与蓄力大招；左下 <strong>牌库</strong> 抽空自动重洗。
           </div>
           <div class="footer-note">${escapeHtml(DATA.META.disclaimerLine1)}<br/>${escapeHtml(DATA.META.disclaimerLine2)}</div>
         `);
@@ -5177,11 +5503,16 @@
           const isChargingNow = Boolean(e.chargeSkill && e.chargeCountdown === 0);
           const intentVal = isChargingNow ? (e.chargeSkill.dmg + e.atkBonus) : (intent.kind === "escalate" ? `+${intent.val}` : (intent.val + e.atkBonus));
           const hpW = Math.round((e.hp / Math.max(1, e.maxHp)) * 100);
-          const tW = Math.round((e.toughness / Math.max(1, e.maxToughness)) * 100);
-          const iCls = `intent-chip kind-${isChargingNow ? e.chargeSkill.kind : intent.kind}${e.brokenTurns > 0 ? " is-broken" : ((isChargingNow || intent.heavy) ? " is-heavy" : "")}`;
-          const iTxt = e.brokenTurns > 0
-            ? "跳过"
-            : (e.delayed ? "已延" : (isChargingNow ? `${svgIcon(e.chargeSkill.iconKey || "hazard", 12)}<span>重击 ${escapeHtml(intentVal)}</span>` : `${svgIcon(intent.iconKey, 12)}<span>${intent.heavy ? "重击 " : ""}${escapeHtml(intentVal)}</span>`));
+          const aW = Math.round((e.armor / Math.max(1, e.maxArmor)) * 100);
+          const tier = getArmorTier(e);
+          const iCls = `intent-chip kind-${isChargingNow ? e.chargeSkill.kind : intent.kind}${(isChargingNow || intent.heavy) ? " is-heavy" : ""}`;
+          const iTxt = e.delayed
+            ? "已打断"
+            : (isChargingNow
+              ? `${svgIcon(e.chargeSkill.iconKey || "hazard", 12)}<span>大招 ${escapeHtml(intentVal)}</span>`
+              : (intent.kind === "control"
+                ? `${svgIcon(intent.iconKey, 12)}<span>${escapeHtml(intent.label || "控场")}</span>`
+                : `${svgIcon(intent.iconKey, 12)}<span>${intent.typeLabel ? `${escapeHtml(intent.typeLabel)} ` : ""}${escapeHtml(intentVal)}</span>`));
           const sprite = e.img
             ? `<img src="${escapeHtml(e.img)}" alt="${escapeHtml(e.name)}" onerror="this.style.display='none'" />`
             : crisisSvg(e.svgKey, e.accent);
@@ -5216,7 +5547,13 @@
                   ${phaseChip || (e.isElite ? `<span class="enemy-tier">精英</span>` : "")}
                 </div>
                 <div class="bar-track${e.isBoss && e.phase === 1 ? " is-p1-reserve" : ""}"><div class="bar-fill-hp" style="width:${Math.max(0, Math.min(100, hpW))}%"></div><div class="bar-text">${e.hp}/${e.maxHp}</div></div>
-                <div class="tough-bar-track" title="黄条韧性 ${e.toughness}/${e.maxToughness}"><div class="tough-bar-fill" style="width:${Math.max(0, Math.min(100, tW))}%"></div></div>
+                <div class="armor-row">
+                  <div class="tough-bar-track" title="护甲 ${e.armor}/${e.maxArmor} · ${escapeHtml(tier.label)}">
+                    <div class="tough-bar-fill ${escapeHtml(tier.cls)}" style="width:${Math.max(0, Math.min(100, aW))}%"></div>
+                    <div class="armor-text">甲 ${e.armor}/${e.maxArmor}</div>
+                  </div>
+                  <span class="armor-tier-badge ${escapeHtml(tier.cls)}">${escapeHtml(tier.label)}</span>
+                </div>
                 <div class="enemy-meta-row">
                   <div class="tag-row">${tags}</div>
                   ${e.diagnosed > 0 ? `<span class="diag-tag">弱点</span>` : (e.forbidHint ? `<span class="forbid-tag">${escapeHtml(e.forbidHint)}</span>` : "")}
@@ -5244,8 +5581,13 @@
         }
         $("queueSlots").innerHTML = slots.join("");
         const cc = $("comboCallout");
-        cc.textContent = combo.label;
-        cc.className = "combo-callout" + (isChain ? " is-" + combo.kind : "");
+        if (state.lockRedThisTurn) {
+          cc.textContent = "本回红卡封锁";
+          cc.className = "seal-banner";
+        } else {
+          cc.textContent = combo.label;
+          cc.className = "combo-callout" + (isChain ? " is-" + combo.kind : "");
+        }
         const fb = $("btnFire");
         fb.disabled = state.phase !== "battle" || state.queue.length === 0;
         fb.classList.toggle("is-chain", isChain);
@@ -5283,31 +5625,37 @@
           const cm = DATA.META.colors[d.color] || { short: "" };
           const isHit = !d.isJunk && tgt && cardCounters(d, tgt);
           const isForbidLive = !d.isJunk && state.forbidImmune <= 0 && tgt && cardForbids(d, tgt) && tgt.diagnosed <= 0;
-          const isText = /[\u4e00-\u9fa5]/.test(String(d.heroVal || "")) && String(d.heroVal).length >= 2;
+          const isSealed = isCardSealed(inst);
+          const face = getCardFaceDisplay(d);
+          const isText = /[\u4e00-\u9fa5]/.test(face.hero) && face.hero.length >= 4;
           const isPicked = Boolean(state.redrawSelectMode && state.redrawPicked && state.redrawPicked.has(inst.uid));
           return `
-            <button type="button" class="game-card color-${escapeHtml(d.color)}${isHit && !isForbidLive ? " is-counter" : ""}${isForbidLive ? " is-forbid-live" : ""}${d.upgradeLv ? " is-upgraded" : ""}${isPicked ? " is-redraw-sel" : ""}" data-card-uid="${inst.uid}" title="${escapeHtml(d.note || d.short)}">
+            <button type="button" class="game-card color-${escapeHtml(d.color)}${isHit && !isForbidLive && !isSealed ? " is-counter" : ""}${isForbidLive ? " is-forbid-live" : ""}${isSealed ? " is-sealed" : ""}${d.upgradeLv ? " is-upgraded" : ""}${isPicked ? " is-redraw-sel" : ""}" data-card-uid="${inst.uid}" title="${escapeHtml(d.name)}：${escapeHtml(d.note || d.short)}">
               <div class="card-head">
                 <span>${escapeHtml(cm.short)}</span>
                 <span class="card-badges">
-                  ${isForbidLive ? `<span class="c-badge forbid-live">${svgIcon("hazard", 10)}禁用</span>` : ""}
+                  ${isSealed ? `<span class="c-badge sealed">封锁</span>` : ""}
+                  ${!isSealed && isForbidLive ? `<span class="c-badge forbid-live">${svgIcon("hazard", 10)}禁用</span>` : ""}
                   ${d.upgradeLv ? `<span class="c-badge upg">+${d.upgradeLv > 1 ? d.upgradeLv : ""}</span>` : ""}
-                  ${isHit && !isForbidLive ? `<span class="c-badge mult">×${escapeHtml(d.counterMult || 2)}</span>` : ""}
+                  ${isHit && !isForbidLive && !isSealed ? `<span class="c-badge mult">×${escapeHtml(d.counterMult || 2)}</span>` : ""}
                   ${d.exhaust && !d.isJunk ? `<span class="c-badge exhaust">耗</span>` : ""}
                   ${!isForbidLive && (d.forbidFlags || []).length ? `<span class="c-badge forbid">忌</span>` : ""}
                 </span>
               </div>
               <div class="card-hero">
-                <div class="card-hero-val${isText ? " is-text" : ""}">${escapeHtml(d.heroVal || d.short)}</div>
-                <div class="card-hero-unit">${escapeHtml(d.heroUnit || "")}</div>
+                <div class="card-hero-val${isText ? " is-text" : ""}">${escapeHtml(face.hero)}</div>
+                ${face.fx2 ? `<div class="card-hero-fx2">${escapeHtml(face.fx2)}</div>` : ""}
               </div>
               <div class="card-foot">
-                <div class="card-name-row">${svgIcon(d.iconKey, 15)}<span class="card-name">${escapeHtml(d.name)}</span></div>
-                <div class="card-sub">${escapeHtml(isForbidLive ? "当前目标禁用" : (d.sub || d.short))}</div>
+                <div class="card-name-row">${svgIcon(d.iconKey, 13)}<span class="card-name">${escapeHtml(d.name)}</span></div>
+                ${isForbidLive ? `<div class="card-sub">当前目标禁用</div>` : ""}
               </div>
             </button>`;
         }).join("");
 
+        const eqUlt = getEquippedUlt();
+        if ($("ultBtnName")) $("ultBtnName").textContent = eqUlt ? eqUlt.name : "支援";
+        if ($("btnUlt")) $("btnUlt").setAttribute("title", eqUlt ? `${eqUlt.name}：${eqUlt.short}` : "");
         const ultPct = Math.round((state.ultCharge / state.ultMax) * 100);
         const ultReady = ultPct >= 100 && state.phase === "battle";
         $("btnUlt").disabled = !ultReady;
@@ -5350,6 +5698,7 @@
       $("btnRedraw").addEventListener("click", redrawHand);
       $("btnFire").addEventListener("click", fireVolley);
       $("btnUlt").addEventListener("click", triggerUlt);
+      $("btnSwitchUlt").addEventListener("click", openUltSwitchModal);
       $("btnLeaveShop").addEventListener("click", () => {
         $("shopOverlay").classList.add("hidden");
         const node = state.activeNode;
@@ -5525,6 +5874,19 @@
         markNodeDoneAndAdvance();
       });
       $("modalBody").addEventListener("click", (ev) => {
+        const ultPick = ev.target.closest("[data-ult-pick]");
+        if (ultPick) {
+          const picked = ultList().find((u) => u.id === ultPick.dataset.ultPick);
+          if (picked) {
+            profile.equippedUltId = picked.id;
+            saveProfile();
+            playSfx("select");
+            showToast(`已装备支援：${picked.name}（${picked.short}）`, "gold");
+            closeModalClean();
+            renderDock();
+          }
+          return;
+        }
         const replayBtn = ev.target.closest("[data-replay-story]");
         if (replayBtn && !replayBtn.disabled && DATA.STORY) {
           const sObj = DATA.STORY[replayBtn.dataset.replayStory];
