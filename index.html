@@ -33,176 +33,229 @@
     }
     .px-splash-cta:active { transform: scale(0.985); }
 
-    /* Scoped Midnight Casefile Portal (#splash / #choose / #arcade-shell) — zero mini-program fluff */
+    /* Scoped Dawn-Mist Welcome (#splash) & Distinct Dual-Tone Chooser (#choose) */
     body.midnight-mode {
-      background-color: #131823;
+      background-color: #d6e1ee;
       background-image:
-        linear-gradient(to right, rgba(148, 178, 224, 0.055) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 178, 224, 0.055) 1px, transparent 1px);
-      background-size: 24px 24px;
-      color: #eceef4;
+        linear-gradient(to right, rgba(38, 52, 74, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(38, 52, 74, 0.045) 1px, transparent 1px),
+        linear-gradient(155deg, #cedbe9 0%, #e6edf5 100%);
+      background-size: 24px 24px, 24px 24px, 100% 100%;
+      color: #1a2433;
     }
-    body.midnight-mode .app { max-width: 860px; }
+    body.midnight-mode .app { max-width: 820px; }
     body.midnight-mode #screen {
-      background: #1c2433;
-      color: #eceef4;
-      border: 2px solid #9bb0cf;
+      background: #f4f7fb;
+      color: #1a2433;
+      border: 2px solid #1e2a3b;
       border-radius: 4px;
-      box-shadow: 4px 4px 0 #090d14;
-      padding: 20px;
+      box-shadow: 4px 4px 0 #1e2a3b;
+      padding: 22px 24px;
     }
-    body.midnight-mode .footer-credit { color: #8c9db8; }
-    body.midnight-mode .footer-credit a { color: #b7c9e6; border-color: rgba(155, 176, 207, 0.35); }
-    .mc-portal-head {
-      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
-      margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid rgba(155, 176, 207, 0.25);
+    body.midnight-mode .footer-credit { color: #4f6078; }
+    body.midnight-mode .footer-credit a { color: #2d4d82; border-color: rgba(45, 77, 130, 0.35); }
+    .wl-head-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 10px;
     }
-    .mc-portal-kicker {
-      display: inline-block; padding: 2px 8px; margin-bottom: 6px;
-      border: 2px solid #5d82c7; border-radius: 2px;
-      background: rgba(93, 130, 199, 0.16); color: #bcd1f5;
-      font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    .wl-wrap {
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      padding: 6px 8px 4px; gap: 12px;
     }
-    .mc-portal-title {
-      margin: 0; font-size: 26px; font-weight: 700; color: #eef2f7; line-height: 1.25;
+    .wl-avatar {
+      width: 92px; height: 92px;
+      border: 2px solid #1e2a3b; border-radius: 4px;
+      background: #ffffff; overflow: hidden;
+      box-shadow: 3px 3px 0 #1e2a3b;
     }
-    .mc-portal-sub {
-      margin: 5px 0 0; font-size: 13px; font-weight: 500; color: #b4c2d9; line-height: 1.5;
+    .wl-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .wl-kicker {
+      display: inline-block; padding: 2px 10px;
+      border: 2px solid #1e2a3b; border-radius: 2px;
+      background: #dce5f2; color: #233b63;
+      font-size: 12px; font-weight: 700;
+    }
+    .wl-title {
+      margin: 0; font-size: 26px; font-weight: 700; color: #1a2433; line-height: 1.28;
+    }
+    .wl-desc {
+      margin: 0; max-width: 520px; font-size: 14px; font-weight: 400; color: #3c4d63; line-height: 1.65;
+    }
+    .wl-stat-line {
+      font-size: 12.5px; font-weight: 500; color: #4d6078; font-variant-numeric: tabular-nums;
+    }
+    .wl-consent-box {
+      display: flex; align-items: center; justify-content: center; gap: 9px;
+      padding: 10px 14px; width: 100%; max-width: 460px;
+      background: #e4ebf4; border: 2px solid #1e2a3b; border-radius: 4px;
+      font-size: 13.5px; font-weight: 500; color: #1a2433; cursor: pointer;
+    }
+    .wl-consent-box input {
+      width: 17px; height: 17px; accent-color: #3f639e; cursor: pointer; flex-shrink: 0;
+    }
+    .wl-cta {
+      width: 100%; max-width: 340px; min-height: 46px;
+      border: 2px solid #1e2a3b; border-radius: 4px;
+      background: #3f639e; color: #ffffff;
+      font-size: 15.5px; font-weight: 700; cursor: pointer;
+      box-shadow: 3px 3px 0 #1e2a3b;
+    }
+    .wl-cta:hover:not(:disabled) { background: #335285; }
+    .wl-cta:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: none; }
+    .wl-cta:disabled {
+      background: #b5c3d6; color: #3e4e63; cursor: not-allowed; box-shadow: none;
+    }
+    .wl-sub-links {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px;
+      font-size: 12.5px; color: #4d6078; margin-top: 2px;
     }
     .mc-icon-btn {
-      border: 2px solid #9bb0cf; border-radius: 4px;
-      background: #131823; color: #eceef4;
+      border: 2px solid #1e2a3b; border-radius: 4px;
+      background: #e4ebf4; color: #1a2433;
       min-height: 36px; min-width: 36px; padding: 0 10px;
       font-size: 12.5px; font-weight: 700; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center;
-      box-shadow: 2px 2px 0 #090d14; white-space: nowrap; flex-shrink: 0;
+      box-shadow: 2px 2px 0 #1e2a3b; white-space: nowrap; flex-shrink: 0;
     }
-    .mc-icon-btn:hover { background: #263146; }
+    .mc-icon-btn:hover { background: #d2dceb; }
     .mc-icon-btn:active { transform: translate(1px, 1px); box-shadow: none; }
     .mc-portal-foot {
       margin-top: 14px; padding-top: 12px;
-      border-top: 2px solid rgba(155, 176, 207, 0.22);
+      border-top: 2px solid #cbd6e5;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px;
-      font-size: 12px; font-weight: 500; color: #a7b6ce;
+      font-size: 12.5px; font-weight: 500; color: #4b5d75;
     }
     .mc-foot-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
     .mc-sec-btn {
-      border: 2px solid rgba(155, 176, 207, 0.55); border-radius: 4px;
-      background: #131823; color: #dce4f0;
+      border: 2px solid #1e2a3b; border-radius: 4px;
+      background: #e4ebf4; color: #1a2433;
       padding: 6px 12px; min-height: 34px;
-      font-size: 12px; font-weight: 700; cursor: pointer;
-      box-shadow: 2px 2px 0 #090d14;
+      font-size: 12.5px; font-weight: 700; cursor: pointer;
+      box-shadow: 2px 2px 0 #1e2a3b;
     }
-    .mc-sec-btn:hover { background: #263146; color: #ffffff; }
+    .mc-sec-btn:hover { background: #d2dceb; }
     .mc-link-plain {
-      color: #b7c9e6; text-decoration: underline; text-underline-offset: 3px;
-      font-size: 12px; font-weight: 500;
+      color: #2d4d82; text-decoration: underline; text-underline-offset: 3px;
+      font-size: 12.5px; font-weight: 700;
     }
 
     body.arcade-open { overflow: hidden; }
     .choose-head {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid #cbd6e5;
     }
     .choose-title {
-      margin: 0; font-size: 20px; font-weight: 700; color: #eef2f7; letter-spacing: 0;
+      margin: 0; font-size: 21px; font-weight: 700; color: #1a2433;
     }
     .choose-sub {
-      margin: 2px 0 0; font-size: 12px; font-weight: 500; color: #aebed6;
+      margin: 3px 0 0; font-size: 13px; font-weight: 500; color: #4b5d75;
     }
     .choose-back-btn {
-      border: 2px solid #9bb0cf; background: #131823; color: #eceef4;
+      border: 2px solid #1e2a3b; background: #e4ebf4; color: #1a2433;
       border-radius: 4px; padding: 6px 12px; min-height: 36px;
       font-size: 13px; font-weight: 700; cursor: pointer;
-      box-shadow: 2px 2px 0 #090d14; white-space: nowrap;
+      box-shadow: 2px 2px 0 #1e2a3b; white-space: nowrap;
     }
-    .choose-back-btn:hover { background: #263146; }
+    .choose-back-btn:hover { background: #d2dceb; }
     .choose-back-btn:active { transform: translate(1px, 1px); box-shadow: none; }
     .choose-grid {
       display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
     }
+    /* Card 2: 疯狂急诊室 — crisp energetic mint / warm-white */
     .choose-card {
       display: flex; flex-direction: column; gap: 10px;
-      background: #eef2f7; border: 2px solid #161b26; border-radius: 4px;
-      box-shadow: 3px 3px 0 #090d14; padding: 14px;
-      text-align: left; color: #161b26; cursor: pointer;
+      background: #f5fbf8; border: 2px solid #193630; border-radius: 4px;
+      box-shadow: 3px 3px 0 #193630; padding: 15px;
+      text-align: left; color: #193630; cursor: pointer;
       transition: transform 0.1s ease, box-shadow 0.1s ease;
     }
-    .choose-card:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #090d14; }
-    .choose-card:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #090d14; }
+    .choose-card:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #193630; }
+    .choose-card:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #193630; }
+    /* Card 1: 夜班回响 — dawn mist-blue suspense + soft lantern gold */
     .choose-card.is-shift {
-      background: #eef2f7; border-color: #161b26;
-      box-shadow: 0 0 0 2px #5d82c7, 4px 4px 0 #090d14;
+      background: #2b3a50; border-color: #16202e; color: #eef2f7;
+      box-shadow: 3px 3px 0 #16202e;
     }
+    .choose-card.is-shift:hover { box-shadow: 4px 4px 0 #16202e; }
     .choose-card-top {
       display: flex; align-items: center; gap: 12px;
     }
     .choose-thumb {
-      width: 64px; height: 64px; flex-shrink: 0;
-      border: 2px solid #161b26; border-radius: 4px;
-      background: #1c2433; overflow: hidden;
+      width: 66px; height: 66px; flex-shrink: 0;
+      border: 2px solid #193630; border-radius: 4px;
+      background: #ffffff; overflow: hidden;
       display: flex; align-items: center; justify-content: center;
-      font-size: 14px; font-weight: 700; color: #eceef4;
+      font-size: 14px; font-weight: 700; color: #0f4c43;
+    }
+    .choose-card.is-shift .choose-thumb {
+      border-color: #9bb1cf; background: #1e2a3b;
     }
     .choose-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .choose-card-meta { min-width: 0; flex: 1; }
     .choose-badge-row { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; }
     .choose-tag {
       display: inline-block; padding: 1px 7px;
-      border: 2px solid #161b26; border-radius: 2px;
-      font-size: 11px; font-weight: 700; background: #dfe6f0; color: #161b26;
+      border: 2px solid #193630; border-radius: 2px;
+      font-size: 11px; font-weight: 700; background: #ddf0ea; color: #0f4c43;
       line-height: 1.4;
     }
-    .choose-tag.live { background: #d14b4b; color: #ffffff; }
-    .choose-tag.story { background: #5d82c7; color: #ffffff; }
-    .choose-tag.classic { background: #e2b354; color: #161b26; }
+    .choose-tag.live { background: #c94e4e; color: #ffffff; border-color: #16202e; }
+    .choose-tag.story { background: #d9b56a; color: #1a2330; border-color: #16202e; }
     .choose-name {
-      margin: 0; font-size: 18px; font-weight: 700; color: #161b26; line-height: 1.25;
+      margin: 0; font-size: 19px; font-weight: 700; color: #0f4c43; line-height: 1.25;
     }
+    .choose-card.is-shift .choose-name { color: #eef2f7; }
     .choose-desc {
-      margin: 0; font-size: 13px; font-weight: 400; color: #3d4a5e; line-height: 1.58;
+      margin: 0; font-size: 13.5px; font-weight: 400; color: #36504b; line-height: 1.6;
       flex: 1;
     }
+    .choose-card.is-shift .choose-desc { color: #cfdbed; }
     .choose-stats {
       display: flex; flex-wrap: wrap; gap: 6px 12px;
-      font-size: 11.5px; font-weight: 500; color: #4d5a70;
-      border-top: 2px solid #cdd7e6; padding-top: 8px;
+      font-size: 12px; font-weight: 500; color: #3a5a53;
+      border-top: 2px solid #c5ddd6; padding-top: 8px;
       font-variant-numeric: tabular-nums;
     }
-    .choose-stats strong { font-weight: 700; color: #161b26; }
+    .choose-card.is-shift .choose-stats {
+      color: #b9cae0; border-top-color: rgba(155, 177, 207, 0.35);
+    }
+    .choose-stats strong { font-weight: 700; color: #0f4c43; }
+    .choose-card.is-shift .choose-stats strong { color: #f0d797; }
     .choose-cta {
       width: 100%; min-height: 42px;
-      border: 2px solid #161b26; border-radius: 4px;
-      background: #e2b354; color: #161b26;
+      border: 2px solid #193630; border-radius: 4px;
+      background: #0f4c43; color: #ffffff;
       font-size: 14.5px; font-weight: 700;
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 2px 2px 0 #161b26;
+      box-shadow: 2px 2px 0 #193630;
     }
-    .choose-card.is-shift .choose-cta { background: #5d82c7; color: #ffffff; }
-    .choose-card:hover .choose-cta { background: #ecc26c; color: #161b26; }
-    .choose-card.is-shift:hover .choose-cta { background: #4b6fb3; color: #ffffff; }
+    .choose-card:hover .choose-cta { background: #146358; }
+    .choose-card.is-shift .choose-cta {
+      background: #d9b56a; color: #1a2330; border-color: #16202e; box-shadow: 2px 2px 0 #111926;
+    }
+    .choose-card.is-shift:hover .choose-cta { background: #e6c67e; }
     .choose-note {
       margin-top: 14px; padding: 9px 12px;
-      background: #131823; border: 2px solid rgba(155, 176, 207, 0.45); border-radius: 4px;
-      font-size: 12px; font-weight: 400; color: #b4c2d9; line-height: 1.5;
+      background: #e4ebf4; border: 2px solid #1e2a3b; border-radius: 4px;
+      font-size: 12.5px; font-weight: 400; color: #3c4d63; line-height: 1.5;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px;
     }
     .choose-direct-links { display: flex; flex-wrap: wrap; gap: 12px; }
     .choose-direct-links a {
-      color: #d6e2f5; font-weight: 700; text-decoration: underline; text-underline-offset: 2px;
+      color: #26487a; font-weight: 700; text-decoration: underline; text-underline-offset: 2px;
     }
     .arcade-shell {
       position: fixed; inset: 0; z-index: 1200;
       display: none; flex-direction: column;
       width: 100%; height: 100dvh; max-height: 100dvh;
-      background: #131823; overflow: hidden;
+      background: #263244; overflow: hidden;
     }
     .arcade-shell.open { display: flex; }
     .arcade-bar {
       flex: 0 0 46px; height: 46px;
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
       padding: 0 8px;
-      background: #1c2433; border-bottom: 2px solid #9bb0cf;
+      background: #303f55; border-bottom: 2px solid #9bb1cf;
       box-sizing: border-box;
     }
     .arcade-bar-group {
@@ -214,45 +267,45 @@
     }
     .arcade-tabs::-webkit-scrollbar { display: none; }
     .arcade-btn {
-      border: 2px solid #9bb0cf; border-radius: 4px;
-      background: #131823; color: #eceef4;
+      border: 2px solid #9bb1cf; border-radius: 4px;
+      background: #263244; color: #eef2f7;
       min-height: 30px; padding: 0 9px;
-      font-size: 12px; font-weight: 700; line-height: 1;
+      font-size: 12.5px; font-weight: 700; line-height: 1;
       cursor: pointer; white-space: nowrap; text-decoration: none;
       display: inline-flex; align-items: center; justify-content: center;
-      box-shadow: 2px 2px 0 #090d14;
+      box-shadow: 2px 2px 0 #111926;
     }
-    .arcade-btn:hover { background: #263146; }
+    .arcade-btn:hover { background: #3b4d68; }
     .arcade-btn:active { transform: translate(1px, 1px); box-shadow: none; }
     .arcade-tab {
       border: 2px solid #7d93b5; border-radius: 4px;
-      background: #131823; color: #b4c2d9;
+      background: #263244; color: #c7d5e8;
       min-height: 30px; padding: 0 10px;
-      font-size: 12px; font-weight: 700; line-height: 1;
+      font-size: 12.5px; font-weight: 700; line-height: 1;
       cursor: pointer; white-space: nowrap;
       display: inline-flex; align-items: center; gap: 5px;
     }
     .arcade-tab.active {
-      background: #e2b354; color: #161b26; border-color: #161b26; box-shadow: 2px 2px 0 #090d14;
+      background: #0f4c43; color: #ffffff; border-color: #ddf0ea; box-shadow: 2px 2px 0 #111926;
     }
-    .arcade-tab.active[data-game="er-shift"] { background: #5d82c7; color: #ffffff; border-color: #eef2f7; }
+    .arcade-tab.active[data-game="er-shift"] { background: #d9b56a; color: #1a2330; border-color: #16202e; }
     .arcade-dot {
-      display: none; width: 6px; height: 6px; background: #d14b4b; border: 1px solid #161b26;
+      display: none; width: 6px; height: 6px; background: #c94e4e; border: 1px solid #16202e;
     }
     .arcade-tab.loaded .arcade-dot { display: inline-block; }
     .arcade-stage {
       position: relative; flex: 1 1 auto; min-height: 0; width: 100%; overflow: hidden;
-      background: #131823;
+      background: #263244;
     }
     .arcade-frame {
       position: absolute; inset: 0; width: 100%; height: 100%;
-      border: 0; margin: 0; padding: 0; display: none; background: #131823;
+      border: 0; margin: 0; padding: 0; display: none; background: #263244;
     }
     .arcade-frame.active { display: block; }
-    .arcade-reset-confirm { background: #d14b4b !important; color: #ffffff !important; border-color: #eef2f7 !important; }
+    .arcade-reset-confirm { background: #c94e4e !important; color: #ffffff !important; border-color: #eef2f7 !important; }
     @media (max-width: 640px) {
       body.midnight-mode #screen { padding: 14px; }
-      .mc-portal-title { font-size: 22px; }
+      .wl-title { font-size: 22px; }
       .choose-grid { grid-template-columns: 1fr; }
       .arcade-bar { padding: 0 6px; gap: 4px; }
       .arcade-btn { padding: 0 7px; font-size: 11px; }
@@ -1094,6 +1147,10 @@
         </div>`;
     }
 
+    const CONSENT_KEY = "doctor_portal_consent_v1";
+    function loadPortalConsent() { try { return localStorage.getItem(CONSENT_KEY) === "1"; } catch { return false; } }
+    function savePortalConsent(ok) { try { localStorage.setItem(CONSENT_KEY, ok ? "1" : "0"); } catch {} }
+
     function renderSplash(push = true) {
       stopChatTimer();
       hideArcadeShell();
@@ -1102,39 +1159,54 @@
       if (push) setHash("#splash");
       updateChrome();
       const pk = parsePKParam();
-      const pkHtml = pk ? `<div class="choose-note" style="margin:0 0 12px;border-color:#e2b354;color:#f3d286;">好友「${escapeHtml(pk.name)}」向你发起接诊挑战 · 连过 ${pk.score} 题 / 理智 ${pk.hp}</div>` : "";
+      const pkHtml = pk ? `<div class="choose-note" style="margin:0;width:100%;max-width:460px;">好友「${escapeHtml(pk.name)}」向你发起接诊挑战 · 连过 ${pk.score} 题 / 理智 ${pk.hp}</div>` : "";
+      const agreed = loadPortalConsent();
 
       $screen.innerHTML = `
-        <div class="mc-portal-head">
-          <div style="min-width:0;">
-            <span class="mc-portal-kicker">MIDNIGHT CASEFILE · 公益免费</span>
-            <h1 class="mc-portal-title">夜班档案室</h1>
-            <p class="mc-portal-sub">两款完全独立的急诊夜班游戏 · 独立存档、互不干扰 · 无广告</p>
-          </div>
+        <div class="wl-head-bar">
+          <span class="wl-kicker">公益免费 · 无广告</span>
           <button class="mc-icon-btn" id="splash-sound" type="button" aria-label="切换音效">${state.soundOn ? ICONS.soundOn : ICONS.soundOff}</button>
         </div>
-        ${pkHtml}
-        ${buildDualCardsHtml()}
-        <div class="mc-portal-foot">
-          <span class="choose-direct-links">
-            <a href="er-shift.html" target="_blank" rel="noopener noreferrer">独立打开夜班回响</a>
-            <a href="crazy-er-pixel.html" target="_blank" rel="noopener noreferrer">独立打开急诊室</a>
-          </span>
-          <div class="mc-foot-links">
+        <div class="wl-wrap">
+          <div class="wl-avatar">
+            <img src="${stickerSrcMap["hakimi-yay.jpg"]}" alt="哈基米" onerror="this.parentElement.textContent='医'" />
+          </div>
+          <h1 class="wl-title">夜班档案室 · 急诊小游戏</h1>
+          <p class="wl-desc">
+            <strong>香草哈基米 × 哈基米（Gemini）联合制作</strong><br />
+            两款完全独立的纯回合制轻游戏：含剧情悬疑向《夜班回响》与轻松肉鸽向《疯狂急诊室》，娱乐简化机制，不构成正式医疗建议。
+          </p>
+          <div class="wl-stat-line" id="splash-hook">回合制轻游戏 · 独立存档</div>
+          ${pkHtml}
+          <label class="wl-consent-box" for="wl-consent-chk">
+            <input type="checkbox" id="wl-consent-chk"${agreed ? " checked" : ""} />
+            <span>我已阅读并同意公益声明与免责说明</span>
+          </label>
+          <button class="wl-cta" id="enter-choose-btn" type="button"${agreed ? "" : " disabled"}>进入选择 ›</button>
+          <div class="wl-sub-links">
+            <a href="javascript:void(0)" class="mc-link-plain" id="open-legal">免责与版权说明</a>
             <button class="mc-sec-btn" id="enter-menu" type="button">值班大厅 / 更多玩法 ›</button>
-            <a href="javascript:void(0)" class="mc-link-plain" id="open-legal">免责与版权</a>
           </div>
         </div>`;
       animatePanel();
       updateSplashHook();
+      const chk = document.getElementById("wl-consent-chk");
+      const goBtn = document.getElementById("enter-choose-btn");
+      chk.onchange = () => {
+        savePortalConsent(chk.checked);
+        goBtn.disabled = !chk.checked;
+      };
+      goBtn.onclick = () => {
+        if (!chk.checked) return;
+        playSound("click");
+        renderGameChooser();
+      };
       document.getElementById("splash-sound").onclick = e => {
         state.soundOn = !state.soundOn; saveSoundPref(state.soundOn);
         e.currentTarget.innerHTML = state.soundOn ? ICONS.soundOn : ICONS.soundOff;
         if (state.soundOn) playSound("click");
       };
       document.getElementById("open-legal").onclick = () => openLegalModal();
-      document.getElementById("pick-er-shift").onclick = () => { playSound("click"); openArcadeGame("er-shift"); };
-      document.getElementById("pick-crazy-er").onclick = () => { playSound("click"); openArcadeGame("crazy-er"); };
       document.getElementById("enter-menu").onclick = () => { playSound("click"); pk ? renderHub() : renderMainMenu(); };
     }
 
@@ -1286,10 +1358,10 @@
       $screen.innerHTML = `
         <div class="choose-head">
           <div>
-            <h2 class="choose-title">选择游戏</h2>
-            <p class="choose-sub">两款游戏完全独立运行，切换保留当前进度</p>
+            <h2 class="choose-title">选择一款游戏开始</h2>
+            <p class="choose-sub">两款游戏各自独立画风、独立存档，切换保留当前进度</p>
           </div>
-          <button class="choose-back-btn" id="choose-back-splash" type="button">← 首页</button>
+          <button class="choose-back-btn" id="choose-back-splash" type="button">← 欢迎页</button>
         </div>
 
         ${buildDualCardsHtml()}
@@ -1299,11 +1371,13 @@
           <span class="choose-direct-links">
             <a href="er-shift.html" target="_blank" rel="noopener noreferrer">独立打开夜班回响</a>
             <a href="crazy-er-pixel.html" target="_blank" rel="noopener noreferrer">独立打开急诊室</a>
+            <button class="mc-sec-btn" id="choose-go-menu" type="button" style="min-height:28px;padding:3px 10px;font-size:11.5px;">值班大厅 ›</button>
           </span>
         </div>`;
       animatePanel();
 
       document.getElementById("choose-back-splash").onclick = () => { playSound("click"); renderSplash(); };
+      document.getElementById("choose-go-menu").onclick = () => { playSound("click"); renderMainMenu(); };
       document.getElementById("pick-crazy-er").onclick = () => { playSound("click"); openArcadeGame("crazy-er"); };
       document.getElementById("pick-er-shift").onclick = () => { playSound("click"); openArcadeGame("er-shift"); };
     }

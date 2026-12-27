@@ -6,35 +6,36 @@
   <title>夜班回响</title>
   <style>
     :root {
-      --bg: #131823;
-      --panel-dark: #1c2433;
-      --paper: #eef2f7;
-      --surface: #dfe6f0;
-      --line: #161b26;
-      --line-soft: #9bb0cf;
-      --ink: #161b26;
-      --ink-light: #eceef4;
-      --muted: #4d5a70;
-      --er: #5d82c7;
-      --er-dark: #4567a8;
-      --er-soft: #e3ebf7;
-      --red: #d14b4b;
-      --red-dark: #a63434;
-      --red-soft: #f7e6e6;
-      --blue: #5d82c7;
-      --blue-dark: #4567a8;
-      --blue-soft: #e3ebf7;
-      --green: #3f7d8c;
-      --green-dark: #2c5e6a;
-      --green-soft: #e0eef2;
-      --amber: #e2b354;
-      --amber-dark: #bf8f30;
-      --amber-soft: #f7eed6;
-      --purple: #5d82c7;
-      --purple-soft: #e3ebf7;
-      --sh-sm: 2px 2px 0 #090d14;
-      --sh-md: 3px 3px 0 #090d14;
-      --sh-lg: 4px 4px 0 #090d14;
+      --bg: #263244;
+      --bg-hi: #34445c;
+      --panel-dark: #303f55;
+      --paper: #e2e8f0;
+      --surface: #d4deeb;
+      --line: #1d2736;
+      --line-soft: #9bb1cf;
+      --ink: #1a2330;
+      --ink-light: #eef2f7;
+      --muted: #4b5d75;
+      --er: #537ab8;
+      --er-dark: #3e6199;
+      --er-soft: #dce5f2;
+      --red: #c94e4e;
+      --red-dark: #9f3535;
+      --red-soft: #f2e0e0;
+      --blue: #537ab8;
+      --blue-dark: #3e6199;
+      --blue-soft: #dce5f2;
+      --green: #3f7f8c;
+      --green-dark: #2c5e69;
+      --green-soft: #dae9ec;
+      --amber: #d9b56a;
+      --amber-dark: #ad893e;
+      --amber-soft: #dce5f2;
+      --purple: #537ab8;
+      --purple-soft: #dce5f2;
+      --sh-sm: 2px 2px 0 #111926;
+      --sh-md: 3px 3px 0 #111926;
+      --sh-lg: 4px 4px 0 #111926;
       --r: 2px;
       --r-card: 4px;
     }
@@ -61,10 +62,11 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      background-image:
-        linear-gradient(to right, rgba(148, 178, 224, 0.055) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 178, 224, 0.055) 1px, transparent 1px);
-      background-size: 24px 24px;
+      background:
+        linear-gradient(to right, rgba(214, 228, 245, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(214, 228, 245, 0.05) 1px, transparent 1px),
+        linear-gradient(155deg, var(--bg) 0%, var(--bg-hi) 100%);
+      background-size: 24px 24px, 24px 24px, 100% 100%;
     }
 
     svg.ico { display: block; flex-shrink: 0; shape-rendering: geometricPrecision; }
@@ -233,7 +235,7 @@
     .topbar-chip.gold-chip { background: var(--amber); color: var(--ink); border-color: var(--line); }
     .topbar-chip.gold-chip:hover { background: #ecc26c; color: var(--ink); }
 
-    /* ─── Midnight Cool Cyan-Blue Perspective Corridor Stage ─── */
+    /* ─── Dawn Mist Blue Perspective Corridor Stage (No ugly square windows!) ─── */
     .vs-stage {
       flex: 1;
       min-height: 0;
@@ -241,30 +243,69 @@
       border: 2px solid var(--line-soft);
       border-radius: var(--r-card);
       box-shadow: var(--sh-md);
-      background: linear-gradient(to bottom, #1b2436 0 60%, #344663 60% 62%, #141c2b 62% 100%);
+      background:
+        radial-gradient(ellipse 46% 36% at 50% 44%, rgba(214, 229, 245, 0.24) 0%, rgba(214, 229, 245, 0) 100%),
+        linear-gradient(to bottom, #314159 0 58%, #4b607d 58% 60%, #243144 60% 100%);
       display: grid;
       grid-template-columns: 36% 1fr;
       align-items: end;
       padding: 18px 28px 24px;
       overflow: hidden;
     }
-    /* Subtle midnight corridor perspective decor */
     .vs-stage::before {
       content: "";
       position: absolute;
-      inset: 0 0 40% 0;
+      inset: 0 0 42% 0;
       background-image:
-        linear-gradient(to right, rgba(164, 194, 240, 0.06) 1px, transparent 1px);
-      background-size: 64px 100%;
+        linear-gradient(to right, rgba(214, 229, 245, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(214, 229, 245, 0.06) 0%, transparent 100%);
+      background-size: 96px 100%, 100% 100%;
       pointer-events: none;
     }
     .vs-stage::after {
       content: "";
       position: absolute;
-      inset: 62% 0 0 0;
+      inset: 60% 0 0 0;
       background-image:
-        linear-gradient(to right, rgba(164, 194, 240, 0.04) 1px, transparent 1px);
-      background-size: 88px 100%;
+        linear-gradient(to right, rgba(214, 229, 245, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(214, 229, 245, 0.07) 1px, transparent 1px);
+      background-size: 96px 100%, 100% 34px;
+      pointer-events: none;
+    }
+    .corridor-door {
+      position: absolute;
+      left: 50%;
+      bottom: 40%;
+      transform: translateX(-50%);
+      width: 118px;
+      height: 44%;
+      border: 2px solid rgba(196, 214, 238, 0.26);
+      border-bottom: 0;
+      background:
+        radial-gradient(circle at 50% 24%, rgba(226, 179, 84, 0.22) 0%, rgba(226, 179, 84, 0) 68%),
+        linear-gradient(to bottom, rgba(164, 190, 224, 0.2) 0%, rgba(44, 59, 82, 0.25) 100%);
+      pointer-events: none;
+    }
+    .corridor-door::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      margin-left: -1px;
+      background: rgba(196, 214, 238, 0.16);
+    }
+    .corridor-lamp {
+      position: absolute;
+      left: 50%;
+      top: 11%;
+      transform: translateX(-50%);
+      width: 56px;
+      height: 6px;
+      background: #e9d9b2;
+      border: 2px solid rgba(29, 39, 54, 0.35);
+      border-radius: 2px;
       pointer-events: none;
     }
     .corridor-sign {
@@ -272,41 +313,39 @@
       top: 12px;
       left: 50%;
       transform: translateX(-50%);
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
       letter-spacing: 1px;
-      color: #c2d2eb;
+      color: #dce6f5;
       padding: 2px 10px;
-      background: rgba(20, 28, 43, 0.86);
-      border: 2px solid rgba(155, 176, 207, 0.35);
+      background: rgba(34, 46, 64, 0.86);
+      border: 2px solid rgba(164, 188, 218, 0.38);
       border-radius: var(--r);
       pointer-events: none;
       white-space: nowrap;
+      z-index: 2;
     }
     .app.boss-mode .corridor-sign {
-      background: rgba(20, 14, 24, 0.82);
+      background: rgba(24, 18, 30, 0.84);
       color: #ff9c8e;
       border-color: rgba(209, 75, 75, 0.55);
     }
     .app.boss-mode.boss-theme-media .corridor-sign {
-      color: #b7cff8;
+      color: #c2d6f8;
       border-color: rgba(93, 130, 199, 0.6);
     }
-    .corridor-window {
+    .hero-silhouette-bg {
       position: absolute;
-      top: 34px;
+      left: 0;
+      bottom: 84px;
       width: 114px;
-      height: 118px;
-      border: 2px solid rgba(182, 206, 242, 0.24);
-      background: linear-gradient(to bottom, rgba(168, 198, 245, 0.22), rgba(28, 38, 56, 0.08));
-      border-radius: var(--r);
+      height: 150px;
+      opacity: 0.72;
       pointer-events: none;
+      z-index: 1;
     }
-    .corridor-window.w1 { left: 36%; }
-    .corridor-window.w2 { right: 24%; }
-    .app.boss-mode .corridor-window {
-      border-color: rgba(226, 179, 84, 0.18);
-      background: linear-gradient(to bottom, rgba(145, 80, 96, 0.2), rgba(16, 14, 28, 0.08));
+    .hero-sprite-wrap img {
+      filter: contrast(0.98) brightness(0.96);
     }
 
     /* ─── Left: Heroine Unit ─── */
@@ -898,25 +937,40 @@
     .item-slot.selected { outline: 3px solid #ffda6b; box-shadow: 0 0 0 4px #1b2220; }
     .item-slot-lbl { font-size: 9px; font-weight: 700; line-height: 1; white-space: nowrap; }
 
+    .redraw-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
     .btn-redraw {
-      height: 40px;
-      padding: 0 8px;
+      height: 38px;
+      padding: 0 4px;
       background: var(--panel-dark);
       color: var(--ink-light);
       border: 2px solid var(--line-soft);
       border-radius: var(--r);
       box-shadow: var(--sh-sm);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 2px;
       white-space: nowrap;
     }
-    .btn-redraw:hover:not(:disabled) { background: #293449; color: var(--ink-light); }
+    .btn-redraw.is-picking {
+      background: var(--amber);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+    .btn-redraw:hover:not(:disabled) { background: #3f526e; color: #ffffff; }
+    .btn-redraw.is-picking:hover:not(:disabled) { background: #e6c67e; color: var(--ink); }
     .btn-redraw:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+    .game-card.is-redraw-sel {
+      outline: 3px solid var(--amber);
+      transform: translateY(-6px);
+    }
 
     .pile-mini-row {
       display: grid;
@@ -1069,7 +1123,7 @@
       text-overflow: ellipsis;
     }
     .card-sub {
-      font-size: 10.5px;
+      font-size: 12px;
       font-weight: 500;
       color: var(--muted);
       white-space: nowrap;
@@ -1330,7 +1384,7 @@
       border: 2px solid var(--line);
       border-radius: var(--r);
       box-shadow: var(--sh-md);
-      font-size: 15px;
+      font-size: 15.5px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -1475,7 +1529,7 @@
       transform: translateY(-4px);
     }
     .route-node.node-current:hover {
-      background: #fae2a3;
+      background: #cfdceb;
       transform: translateY(-7px);
     }
     .route-node.is-boss-node.node-current {
@@ -1498,8 +1552,8 @@
     .route-node.node-done .rn-idx { background: var(--green); color: #fff; }
     .route-node.node-current .rn-idx { background: var(--er); color: #fff; }
     .route-node.is-boss-node .rn-idx { background: var(--red); color: #fff; }
-    .rn-title { font-size: 13px; font-weight: 700; line-height: 1.2; }
-    .rn-desc { font-size: 10.5px; font-weight: 500; color: var(--muted); }
+    .rn-title { font-size: 14px; font-weight: 700; line-height: 1.25; }
+    .rn-desc { font-size: 12px; font-weight: 500; color: var(--muted); }
     .rn-cta {
       margin-top: 2px;
       font-size: 10.5px;
@@ -1616,7 +1670,9 @@
         grid-template-columns: 36% 64%;
         padding: 26px 6px 8px;
       }
-      .corridor-window { display: none; }
+      .corridor-door { width: 84px; height: 38%; }
+      .corridor-lamp { width: 42px; }
+      .hero-silhouette-bg { display: none; }
       .corridor-sign { font-size: 9px; top: 6px; }
       .hero-bubble { display: none; }
       .hero-sprite-wrap { width: 132px; height: 140px; }
@@ -2044,55 +2100,71 @@
     }
     .story-replay-btn:hover { border-color: var(--green); }
 
-    /* ─── Unified Moon-White Bottom AVG Dialogue Bar (No blur, sharp double border) ─── */
+    /* ─── Scoped Mist-Blue Bottom AVG Dialogue Bar (STRICTLY inside .app!) ─── */
     .avg-overlay {
-      position: fixed;
+      position: absolute;
       inset: 0;
       z-index: 220;
-      background: rgba(12, 16, 26, 0.42);
+      background: rgba(18, 25, 36, 0.44);
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      padding: 16px 20px 18px;
+      padding: 14px 18px 14px;
       cursor: pointer;
       user-select: none;
+      overflow: hidden;
     }
     .avg-overlay.hidden,
     .avg-next-hint.hidden,
     #btnAvgCta.hidden { display: none; }
     .avg-skip-btn {
       position: absolute;
-      top: 54px;
-      right: 18px;
+      top: 48px;
+      right: 16px;
       z-index: 4;
       min-height: 36px;
       padding: 0 16px;
-      background: var(--paper);
-      color: var(--ink);
-      border: 2px solid var(--line);
+      background: #e2e8f0;
+      color: #1a2330;
+      border: 2px solid #1d2736;
       border-radius: 4px;
-      box-shadow: 2px 2px 0 #090d14;
-      font-size: 13px;
+      box-shadow: 2px 2px 0 #111926;
+      font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
     }
-    .avg-skip-btn:hover { background: var(--surface); color: var(--ink); }
+    .avg-skip-btn:hover { background: #cfd9e6; color: #1a2330; }
     .avg-skip-btn:active { transform: translate(1px, 1px); box-shadow: none; }
     .avg-stage-row {
       position: relative;
       display: flex;
       justify-content: flex-end;
       align-items: flex-end;
-      padding-right: clamp(8px, 5vw, 72px);
+      padding-right: clamp(10px, 4vw, 56px);
       margin-bottom: -2px;
       pointer-events: none;
       z-index: 1;
     }
     .app.avg-active .hero-zone { visibility: hidden; }
     .avg-portrait {
-      width: clamp(200px, 28vw, 316px);
-      max-height: 54vh;
+      width: clamp(200px, 26vw, 300px);
+      max-height: 52vh;
       object-fit: contain;
+      display: block;
+      filter: contrast(0.98) brightness(0.95);
+    }
+    .avg-silhouette-slot {
+      width: clamp(180px, 22vw, 250px);
+      height: clamp(210px, 34vh, 280px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .avg-silhouette-slot.hidden,
+    .avg-portrait.hidden { display: none; }
+    .avg-silhouette-slot svg {
+      width: 100%;
+      height: 100%;
       display: block;
     }
     @keyframes avgShake {
@@ -2102,52 +2174,57 @@
       60% { transform: translateX(-5px); }
       80% { transform: translateX(4px); }
     }
-    .avg-portrait.is-shake { animation: avgShake 0.36s ease; }
+    .avg-portrait.is-shake,
+    .avg-silhouette-slot.is-shake { animation: avgShake 0.36s ease; }
     .avg-box-wrap {
       position: relative;
       z-index: 2;
       width: 100%;
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
     }
     .avg-speaker {
       position: absolute;
-      top: -29px;
+      top: -31px;
       left: 14px;
       padding: 4px 16px;
-      background: #5d82c7;
+      background: #537ab8;
       color: #ffffff;
-      border: 2px solid #161b26;
+      border: 2px solid #9bb1cf;
       border-bottom: 0;
       border-radius: 4px 4px 0 0;
-      font-size: 13.5px;
+      font-size: 14.5px;
       font-weight: 700;
       z-index: 3;
     }
     .avg-speaker.is-self {
-      background: #1c2433;
-      color: #eceef4;
+      background: #303f55;
+      color: #eef2f7;
+    }
+    .avg-speaker.is-mystery {
+      background: #d9b56a;
+      color: #1a2330;
     }
     .avg-box {
-      background: rgba(238, 242, 247, 0.96);
-      color: #161b26;
-      border: 2px solid #161b26;
+      background: rgba(28, 38, 54, 0.94);
+      color: #eef2f7;
+      border: 2px solid #9bb1cf;
       border-radius: 4px;
-      padding: 18px 24px 15px;
-      box-shadow: 0 0 0 2px #eef2f7, 4px 4px 0 #090d14;
-      outline: 2px solid #5d82c7;
+      padding: 20px 24px 16px;
+      box-shadow: 0 0 0 2px #1a2330, 4px 4px 0 #111926;
+      outline: 2px solid #537ab8;
       outline-offset: -6px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      min-height: 134px;
+      gap: 12px;
+      min-height: 142px;
     }
     .avg-text {
       margin: 0;
-      font-size: 16px;
-      font-weight: 500;
-      line-height: 1.7;
-      color: #161b26;
+      font-size: 17.5px;
+      font-weight: 400;
+      line-height: 1.72;
+      color: #eef2f7;
       white-space: pre-line;
     }
     .avg-foot {
@@ -2158,23 +2235,24 @@
       margin-top: auto;
     }
     .avg-prog {
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 500;
-      color: #4d5a70;
+      color: #b4c4dc;
       font-variant-numeric: tabular-nums;
     }
     .avg-next-hint {
-      font-size: 12.5px;
+      font-size: 13.5px;
       font-weight: 700;
-      color: #365694;
+      color: #d9b56a;
     }
     @media (max-width: 760px) {
       .avg-overlay { padding: 0 8px 8px; }
-      .avg-skip-btn { top: 72px; right: 10px; min-height: 34px; padding: 0 12px; font-size: 12px; }
+      .avg-skip-btn { top: 70px; right: 10px; min-height: 34px; padding: 0 12px; font-size: 12.5px; }
       .avg-stage-row { justify-content: center; padding-right: 0; margin-bottom: -2px; }
-      .avg-portrait { width: 184px; max-height: 40vh; }
-      .avg-box { padding: 14px 16px 12px; min-height: 124px; }
-      .avg-text { font-size: 15px; line-height: 1.65; }
+      .avg-portrait { width: 184px; max-height: 38vh; }
+      .avg-silhouette-slot { width: 158px; height: 188px; }
+      .avg-box { padding: 14px 16px 12px; min-height: 126px; }
+      .avg-text { font-size: 15.5px; line-height: 1.66; }
     }
   </style>
 </head>
@@ -2202,11 +2280,12 @@
     <!-- Horizontal Side-by-Side VS Corridor Stage -->
     <main class="vs-stage" id="stage">
       <div class="corridor-sign" id="corridorSign">夜班回响 · 急诊走廊</div>
-      <div class="corridor-window w1" aria-hidden="true"></div>
-      <div class="corridor-window w2" aria-hidden="true"></div>
+      <div class="corridor-door" aria-hidden="true"></div>
+      <div class="corridor-lamp" aria-hidden="true"></div>
 
-      <!-- Left: Heroine -->
+      <!-- Left: Heroine + Hooded Doctor Silhouette -->
       <section class="hero-zone">
+        <div class="hero-silhouette-bg" id="heroDocSil" aria-hidden="true"></div>
         <div class="hero-bubble" id="heroBubble">夜班开工，我来盯全场</div>
         <div class="hero-sprite-wrap" id="heroSpriteWrap" title="点击鼓舞（每波首次 +5% 充能）">
           <img id="heroImg" alt="猫耳实习医生" />
@@ -2245,7 +2324,10 @@
     <section class="command-dock">
       <div class="dock-left">
         <div class="item-belt" id="itemBelt" aria-label="床旁急救包"></div>
-        <button class="btn-redraw" id="btnRedraw" type="button">重抽手牌 1/1</button>
+        <div class="redraw-pair">
+          <button class="btn-redraw" id="btnRedrawPick" type="button">换掉选中</button>
+          <button class="btn-redraw" id="btnRedraw" type="button">整手重抽</button>
+        </div>
         <div class="pile-mini-row">
           <button class="pile-chip" id="btnDrawPile" type="button"><span>抽</span><span id="drawCount">0</span></button>
           <button class="pile-chip" id="btnDiscardPile" type="button"><span>弃</span><span id="discardCount">0</span></button>
@@ -2266,6 +2348,26 @@
         </button>
       </div>
     </section>
+
+    <!-- AVG Bottom Dialogue Bar (strictly scoped inside .app so it never drifts on 2560px!) -->
+    <div class="avg-overlay hidden" id="avgOverlay" role="dialog" aria-label="剧情对话">
+      <button class="avg-skip-btn" id="btnAvgSkip" type="button">跳过</button>
+      <div class="avg-stage-row">
+        <img class="avg-portrait" id="avgPortrait" alt="哈基米" />
+        <div class="avg-silhouette-slot hidden" id="avgSilhouette" aria-hidden="true"></div>
+      </div>
+      <div class="avg-box-wrap">
+        <div class="avg-speaker" id="avgSpeaker">我</div>
+        <div class="avg-box">
+          <p class="avg-text" id="avgText"></p>
+          <div class="avg-foot">
+            <span class="avg-prog" id="avgProg">1 / 6</span>
+            <span class="avg-next-hint" id="avgNextHint">点击 / 空格继续 ▸</span>
+            <button class="btn story-cta hidden" id="btnAvgCta" type="button">迎战！</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div class="fx-layer" id="fxLayer"></div>
@@ -2426,25 +2528,6 @@
         <span class="loot-chip-s">点空白处直接收进背包</span>
       </span>
     </button>
-  </div>
-
-  <!-- AVG Bottom Dialogue Bar (Prologue line-by-line + Skip) -->
-  <div class="avg-overlay hidden" id="avgOverlay" role="dialog" aria-label="序幕对话">
-    <button class="avg-skip-btn" id="btnAvgSkip" type="button">跳过</button>
-    <div class="avg-stage-row">
-      <img class="avg-portrait" id="avgPortrait" alt="值班搭档" />
-    </div>
-    <div class="avg-box-wrap">
-      <div class="avg-speaker" id="avgSpeaker">我</div>
-      <div class="avg-box">
-        <p class="avg-text" id="avgText"></p>
-        <div class="avg-foot">
-          <span class="avg-prog" id="avgProg">1 / 6</span>
-          <span class="avg-next-hint" id="avgNextHint">点击 / 空格继续 ▸</span>
-          <button class="btn story-cta hidden" id="btnAvgCta" type="button">迎战！</button>
-        </div>
-      </div>
-    </div>
   </div>
 
   <!-- Boss Phase-2 Transition Dialogue Banner (1.6s or click to dismiss) -->
@@ -2792,16 +2875,34 @@
         });
         return list;
       }
-      function drawCards(count) {
-        let drawn = 0;
-        for (let i = 0; i < count; i++) {
-          if (state.hand.length >= 6) break;
+      function drawCards(count, opts) {
+        const balanced = Boolean(opts && opts.balanced);
+        const takeOne = (colorPref) => {
           if (!state.drawPile.length) {
-            if (!state.discardPile.length) break;
+            if (!state.discardPile.length) return null;
             state.drawPile = shuffle(state.discardPile);
             state.discardPile = [];
           }
-          state.hand.push(state.drawPile.pop());
+          if (colorPref) {
+            const idx = state.drawPile.findIndex((c) => (cardById(c.id) || {}).color === colorPref);
+            if (idx >= 0) return state.drawPile.splice(idx, 1)[0];
+            if (state.discardPile.some((c) => (cardById(c.id) || {}).color === colorPref)) {
+              state.drawPile = shuffle(state.drawPile.concat(state.discardPile));
+              state.discardPile = [];
+              const idx2 = state.drawPile.findIndex((c) => (cardById(c.id) || {}).color === colorPref);
+              if (idx2 >= 0) return state.drawPile.splice(idx2, 1)[0];
+            }
+          }
+          return state.drawPile.pop() || null;
+        };
+        let drawn = 0;
+        const neededColors = (balanced && count >= 3) ? ["red", "blue", "green"].filter((col) => !state.hand.some((c) => (cardById(c.id) || {}).color === col)) : [];
+        for (let i = 0; i < count; i++) {
+          if (state.hand.length >= 6) break;
+          const pref = neededColors.shift() || null;
+          const card = takeOne(pref);
+          if (!card) break;
+          state.hand.push(card);
           drawn++;
         }
         return drawn;
@@ -2928,24 +3029,52 @@
       let theEndTimer = null;
       let afterEventAction = null;
 
+      /* ─── Speaker Silhouette SVGs (Hooded Doctor & Mystery NPC) ─── */
+      const DOCTOR_SILHOUETTE_SVG = `<svg viewBox="0 0 220 260" aria-hidden="true">
+        <path d="M24 260 L44 162 Q68 122 110 118 Q152 122 176 162 L196 260 Z" fill="#182231" stroke="#6f8cb5" stroke-width="2.5"/>
+        <path d="M58 148 Q74 114 110 108 Q146 114 162 148 L152 162 L68 162 Z" fill="#233146" stroke="#8aa8d1" stroke-width="2"/>
+        <path d="M62 118 Q60 44 110 34 Q160 44 158 118 L142 136 Q110 148 78 136 Z" fill="#182231" stroke="#8aa8d1" stroke-width="2.5"/>
+        <path d="M84 74 Q110 64 136 74 L132 116 Q110 128 88 116 Z" fill="#0f1723"/>
+        <path d="M88 126 L110 164 L132 126" fill="none" stroke="#dce6f5" stroke-width="2.5" stroke-linejoin="round"/>
+        <rect x="92" y="182" width="36" height="4" fill="#d9b56a" opacity="0.85"/>
+      </svg>`;
+      const MYSTERY_NPC_SVG = `<svg viewBox="0 0 220 260" aria-hidden="true">
+        <path d="M36 260 L54 168 Q78 134 110 130 Q142 134 166 168 L184 260 Z" fill="#1b2535" stroke="#6d84a6" stroke-width="2.5"/>
+        <circle cx="110" cy="88" r="42" fill="#151d2a" stroke="#8ca6cc" stroke-width="2.5"/>
+        <path d="M98 76 Q98 63 110 63 Q123 63 123 76 Q123 86 110 91 L110 98" fill="none" stroke="#d9b56a" stroke-width="6" stroke-linecap="round"/>
+        <rect x="106" y="106" width="8" height="8" rx="1" fill="#d9b56a"/>
+      </svg>`;
+
       function renderAvgStep() {
         if (!activeAvgStory || !Array.isArray(activeAvgStory.avgSteps)) return;
         const steps = activeAvgStory.avgSteps;
         const step = steps[activeAvgIdx];
         if (!step) return;
         const isLast = activeAvgIdx >= steps.length - 1;
-        const moodMap = (DATA.META.assets && DATA.META.assets.partner) || {};
-        const src = moodMap[step.mood] || moodMap.idle || "";
+        const speaker = step.speaker || "";
+        const isPartner = speaker === "哈基米";
+        const isSelf = speaker === "我";
         const img = $("avgPortrait");
-        if (src) img.setAttribute("src", src);
+        const sil = $("avgSilhouette");
         img.classList.remove("is-shake");
-        if (step.shake) {
-          void img.offsetWidth;
-          img.classList.add("is-shake");
+        sil.classList.remove("is-shake");
+        if (isPartner) {
+          const moodMap = (DATA.META.assets && DATA.META.assets.partner) || {};
+          const src = moodMap[step.mood] || moodMap.idle || "";
+          if (src) img.setAttribute("src", src);
+          img.classList.remove("hidden");
+          sil.classList.add("hidden");
+          if (step.shake) { void img.offsetWidth; img.classList.add("is-shake"); }
+        } else {
+          img.classList.add("hidden");
+          sil.innerHTML = isSelf ? DOCTOR_SILHOUETTE_SVG : MYSTERY_NPC_SVG;
+          sil.classList.remove("hidden");
+          if (step.shake) { void sil.offsetWidth; sil.classList.add("is-shake"); }
         }
         const sp = $("avgSpeaker");
-        sp.textContent = step.speaker || "";
-        sp.classList.toggle("is-self", step.speaker === "我");
+        sp.textContent = speaker;
+        sp.classList.toggle("is-self", isSelf);
+        sp.classList.toggle("is-mystery", !isSelf && !isPartner);
         $("avgText").textContent = step.text || "";
         $("avgProg").textContent = `${activeAvgIdx + 1} / ${steps.length}`;
         $("avgNextHint").classList.toggle("hidden", isLast);
@@ -3279,9 +3408,11 @@
         state.playedCardIdsThisTurn = new Set();
         state.ultGainedThisTurn = 0;
         state.ultCapNotified = false;
+        state.redrawSelectMode = false;
+        state.redrawPicked = new Set();
         state.redrawLeft = v2Cfg().redrawPerTurn || 1;
         const drawN = Math.max(3, (v2Cfg().drawPerTurn || 5) + modSum("drawBonus") - modPropSum("drawPenalty"));
-        drawCards(drawN);
+        drawCards(drawN, { balanced: true });
         state.phase = "battle";
         render();
       }
@@ -3300,6 +3431,15 @@
 
       function queueCard(uid) {
         if (state.phase !== "battle") return;
+        if (state.redrawSelectMode) {
+          if (!state.redrawPicked) state.redrawPicked = new Set();
+          if (state.redrawPicked.has(uid)) state.redrawPicked.delete(uid);
+          else if (state.redrawPicked.size >= 2) { showToast("最多同时换掉 2 张牌", "warn"); return; }
+          else state.redrawPicked.add(uid);
+          playSfx("select");
+          render();
+          return;
+        }
         const maxQ = v2Cfg().queueSize || 3;
         if (state.queue.length >= maxQ) {
           showToast("队列已满 3 张，可点上方槽位退回或直接出击", "warn");
@@ -3321,14 +3461,48 @@
         render();
       }
 
+      function redrawPickedCards() {
+        if (state.phase !== "battle" || state.redrawLeft <= 0) return;
+        if (!state.redrawSelectMode) {
+          state.redrawSelectMode = true;
+          state.redrawPicked = new Set();
+          showToast("请点选 1–2 张手牌，再点「换掉 X 张」");
+          render();
+          return;
+        }
+        const picked = Array.from(state.redrawPicked || []);
+        if (!picked.length) {
+          state.redrawSelectMode = false;
+          render();
+          return;
+        }
+        state.redrawSelectMode = false;
+        state.redrawPicked = new Set();
+        state.redrawLeft--;
+        let removed = 0;
+        picked.forEach((uid) => {
+          const i = state.hand.findIndex((c) => c.uid === uid);
+          if (i >= 0) {
+            state.discardPile.push(state.hand.splice(i, 1)[0]);
+            removed++;
+          }
+        });
+        drawCards(removed, { balanced: true });
+        playSfx("shield");
+        showToast(`已换掉 ${removed} 张手牌`);
+        render();
+      }
+
       function redrawHand() {
         if (state.phase !== "battle" || state.redrawLeft <= 0) return;
+        state.redrawSelectMode = false;
+        state.redrawPicked = new Set();
         state.redrawLeft--;
         while (state.hand.length) state.discardPile.push(state.hand.pop());
         const need = Math.max(1, (v2Cfg().drawPerTurn || 5) - state.queue.length);
-        drawCards(need);
+        drawCards(need, { balanced: true });
         playSfx("shield");
-        showToast("已重新洗抽手牌");
+        showToast("已整手重洗补抽（已均衡红/蓝/绿）");
         render();
       }
 
@@ -3668,9 +3842,16 @@
             spawnFloat($("heroSpriteWrap"), `+${gCh.heal}命 +${gCh.chargePct}%`, "heal");
           } else if (isRainbow) {
             const rCh = DATA.CHAINS.rainbow;
-            aliveEnemies().forEach((e) => shredEnemy(e, rCh.shredAll || 1));
+            const rDmg = Number(rCh.dmgAll || 12);
+            aliveEnemies().forEach((e) => {
+              shredEnemy(e, rCh.shredAll || 1);
+              dealDamage(e, rDmg, { isCrit: true });
+            });
             state.shield += rCh.shield || 8;
             addUlt(rCh.chargePct || 12);
+            spawnFloat($("heroSpriteWrap"), `彩虹！全伤${rDmg} · +${rCh.shield || 8}盾 · +${rCh.chargePct || 12}%`, "crit");
+            await resolvePendingBossPhase2();
+            await sleep(280);
           }
         }
 
@@ -4232,7 +4413,13 @@
           else bHtml += `<button type="button" class="item-slot c-${escapeHtml(def.color)}" data-item-idx="${i}" title="${escapeHtml(def.name)}：${escapeHtml(def.short)}">${svgIcon(def.iconKey, 18)}<span class="item-slot-lbl">${escapeHtml(def.name.slice(0, 2))}</span></button>`;
         }
         $("itemBelt").innerHTML = bHtml;
-        $("btnRedraw").textContent = `重抽手牌 ${state.redrawLeft}/1`;
+        const isPick = Boolean(state.redrawSelectMode);
+        const pickCnt = state.redrawPicked ? state.redrawPicked.size : 0;
+        const pickBtn = $("btnRedrawPick");
+        pickBtn.textContent = isPick ? (pickCnt > 0 ? `换掉 ${pickCnt} 张` : "取消选择") : "换掉选中";
+        pickBtn.classList.toggle("is-picking", isPick);
+        pickBtn.disabled = state.phase !== "battle" || state.redrawLeft <= 0;
+        $("btnRedraw").textContent = "整手重抽";
         $("btnRedraw").disabled = state.phase !== "battle" || state.redrawLeft <= 0;
         $("drawCount").textContent = state.drawPile.length;
         $("discardCount").textContent = state.discardPile.length;
@@ -4243,8 +4430,9 @@
           const cm = DATA.META.colors[d.color] || { short: "" };
           const isHit = !d.isJunk && tgt && cardCounters(d, tgt);
           const isText = /[\u4e00-\u9fa5]/.test(String(d.heroVal || "")) && String(d.heroVal).length >= 2;
+          const isPicked = Boolean(state.redrawSelectMode && state.redrawPicked && state.redrawPicked.has(inst.uid));
           return `
-            <button type="button" class="game-card color-${escapeHtml(d.color)}${isHit ? " is-counter" : ""}" data-card-uid="${inst.uid}" title="${escapeHtml(d.note || d.short)}">
+            <button type="button" class="game-card color-${escapeHtml(d.color)}${isHit ? " is-counter" : ""}${isPicked ? " is-redraw-sel" : ""}" data-card-uid="${inst.uid}" title="${escapeHtml(d.note || d.short)}">
               <div class="card-head">
                 <span>${escapeHtml(cm.short)}</span>
                 <span class="card-badges">
@@ -4296,6 +4484,7 @@
       $("btnEndHome").addEventListener("click", () => { $("endOverlay").classList.add("hidden"); $("titleOverlay").classList.remove("hidden"); });
       $("btnRoute").addEventListener("click", openRouteMap);
       $("btnMute").addEventListener("click", () => { muted = !muted; $("btnMute").innerHTML = svgIcon(muted ? "soundOff" : "soundOn", 18); });
+      $("btnRedrawPick").addEventListener("click", redrawPickedCards);
       $("btnRedraw").addEventListener("click", redrawHand);
       $("btnFire").addEventListener("click", fireVolley);
       $("btnUlt").addEventListener("click", triggerUlt);
@@ -4508,6 +4697,7 @@
         $("titleFooter").innerHTML = `${escapeHtml(DATA.META.disclaimerLine1)} · ${escapeHtml(DATA.META.disclaimerLine2)}`;
         $("titleHeroImg").setAttribute("src", DATA.META.assets.ultWide || DATA.META.assets.ult);
         $("heroImg").setAttribute("src", DATA.META.assets.partner.idle);
+        if ($("heroDocSil")) $("heroDocSil").innerHTML = DOCTOR_SILHOUETTE_SVG;
         $("btnMute").innerHTML = svgIcon("soundOn", 18);
         render();
       }
