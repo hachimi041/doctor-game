@@ -3,36 +3,38 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>疯狂急诊室 · 床旁反制战</title>
+  <title>夜班回响</title>
   <style>
     :root {
-      --bg: #f6f3ec;
-      --paper: #fffdf8;
-      --surface: #efeae0;
-      --line: #1b2220;
-      --line-soft: #c5bba7;
-      --ink: #1b2220;
-      --muted: #5b625c;
-      --er: #0f4c43;
-      --er-dark: #0a362f;
-      --er-soft: #e0ece8;
-      --red: #c93b2b;
-      --red-dark: #9c271a;
-      --red-soft: #fae9e6;
-      --blue: #23538c;
-      --blue-dark: #183a64;
-      --blue-soft: #e6eff9;
-      --green: #1c6b50;
-      --green-dark: #124d39;
-      --green-soft: #e1f1ea;
-      --amber: #c98212;
-      --amber-dark: #965d07;
-      --amber-soft: #fbf0d8;
-      --purple: #4b54b0;
-      --purple-soft: #ececfb;
-      --sh-sm: 2px 2px 0 #1b2220;
-      --sh-md: 3px 3px 0 #1b2220;
-      --sh-lg: 4px 4px 0 #1b2220;
+      --bg: #131823;
+      --panel-dark: #1c2433;
+      --paper: #eef2f7;
+      --surface: #dfe6f0;
+      --line: #161b26;
+      --line-soft: #9bb0cf;
+      --ink: #161b26;
+      --ink-light: #eceef4;
+      --muted: #4d5a70;
+      --er: #5d82c7;
+      --er-dark: #4567a8;
+      --er-soft: #e3ebf7;
+      --red: #d14b4b;
+      --red-dark: #a63434;
+      --red-soft: #f7e6e6;
+      --blue: #5d82c7;
+      --blue-dark: #4567a8;
+      --blue-soft: #e3ebf7;
+      --green: #3f7d8c;
+      --green-dark: #2c5e6a;
+      --green-soft: #e0eef2;
+      --amber: #e2b354;
+      --amber-dark: #bf8f30;
+      --amber-soft: #f7eed6;
+      --purple: #5d82c7;
+      --purple-soft: #e3ebf7;
+      --sh-sm: 2px 2px 0 #090d14;
+      --sh-md: 3px 3px 0 #090d14;
+      --sh-lg: 4px 4px 0 #090d14;
       --r: 2px;
       --r-card: 4px;
     }
@@ -51,7 +53,7 @@
       height: 100%;
       overflow: hidden;
       background: var(--bg);
-      color: var(--ink);
+      color: var(--ink-light);
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
     }
 
@@ -60,8 +62,8 @@
       justify-content: center;
       align-items: center;
       background-image:
-        linear-gradient(to right, rgba(27, 34, 32, 0.04) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(27, 34, 32, 0.04) 1px, transparent 1px);
+        linear-gradient(to right, rgba(148, 178, 224, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 178, 224, 0.055) 1px, transparent 1px);
       background-size: 24px 24px;
     }
 
@@ -89,70 +91,71 @@
       75% { transform: translate(-2px, 1px); }
     }
 
-    /* ─── Boss Dark Night-Shift Theme ─── */
+    /* ─── Boss Dark Night-Shift Theme (Midnight Casefile Escalation) ─── */
     .app.boss-mode {
-      background: #1b1620;
-      color: #f6f3ec;
+      background: #101520;
+      color: #eceef4;
     }
-    .app.boss-mode.boss-theme-sepsis { background: #241819; }
-    .app.boss-mode.boss-theme-media { background: #19162b; }
+    .app.boss-mode.boss-theme-sepsis { background: #1a1219; }
+    .app.boss-mode.boss-theme-media { background: #121728; }
     .app.boss-mode .topbar-chip,
     .app.boss-mode .node-banner {
-      background: #2b232e;
-      color: #f6f3ec;
-      border-color: #f6f3ec;
-      box-shadow: 2px 2px 0 #090609;
+      background: #1c2433;
+      color: #eceef4;
+      border-color: #9bb0cf;
+      box-shadow: 2px 2px 0 #090d14;
     }
     .app.boss-mode .vs-stage {
-      background: linear-gradient(to bottom, #2c1e24 0 60%, #492a2e 60% 62%, #24181c 62% 100%);
-      border-color: #f6f3ec;
-      box-shadow: 3px 3px 0 #090609;
+      background: linear-gradient(to bottom, #1e1622 0 60%, #442732 60% 62%, #14101a 62% 100%);
+      border-color: #d14b4b;
+      box-shadow: 3px 3px 0 #090d14;
     }
     .app.boss-mode.boss-theme-media .vs-stage {
-      background: linear-gradient(to bottom, #231e3b 0 60%, #453875 60% 62%, #1a1530 62% 100%);
+      background: linear-gradient(to bottom, #182038 0 60%, #3a4f7e 60% 62%, #111626 62% 100%);
+      border-color: #8ba8de;
     }
     .app.boss-mode.phase-2 .vs-stage {
-      border-color: #ff6b57;
+      border-color: #d14b4b;
       background:
-        repeating-linear-gradient(-45deg, transparent 0 24px, rgba(255, 107, 87, 0.08) 24px 36px),
-        linear-gradient(to bottom, #281115 0 60%, #6e231e 60% 62%, #1f0d10 62% 100%);
+        repeating-linear-gradient(-45deg, transparent 0 24px, rgba(209, 75, 75, 0.09) 24px 36px),
+        linear-gradient(to bottom, #241219 0 60%, #5c2529 60% 62%, #160d12 62% 100%);
     }
     .app.boss-mode.boss-theme-media.phase-2 .vs-stage {
-      border-color: #9ba4ff;
+      border-color: #d14b4b;
       background:
-        repeating-linear-gradient(-45deg, transparent 0 24px, rgba(145, 155, 255, 0.09) 24px 36px),
-        linear-gradient(to bottom, #1b1436 0 60%, #4d42a6 60% 62%, #130f29 62% 100%);
+        repeating-linear-gradient(-45deg, transparent 0 24px, rgba(93, 130, 199, 0.1) 24px 36px),
+        linear-gradient(to bottom, #141c34 0 60%, #485e96 60% 62%, #0e1424 62% 100%);
     }
     .app.boss-mode .volley-bar {
-      background: #241d27;
-      border-color: #f6f3ec;
-      color: #f6f3ec;
-      box-shadow: 3px 3px 0 #090609;
+      background: #1c2433;
+      border-color: #9bb0cf;
+      color: #eceef4;
+      box-shadow: 3px 3px 0 #090d14;
     }
     .app.boss-mode .q-slot.empty {
-      background: #17121a;
-      border-color: rgba(246, 243, 236, 0.45);
-      color: #b7afc2;
+      background: #131823;
+      border-color: rgba(155, 176, 207, 0.45);
+      color: #9db0cd;
     }
     .app.boss-mode .enemy-hud,
     .app.boss-mode .hero-hud {
-      background: #231c26;
-      color: #f6f3ec;
-      border-color: #f6f3ec;
-      box-shadow: 2px 2px 0 #090609;
+      background: #1c2433;
+      color: #eceef4;
+      border-color: #b7c8e2;
+      box-shadow: 2px 2px 0 #090d14;
     }
     .app.boss-mode .item-slot.empty {
-      background: #251d28;
-      border-color: rgba(246, 243, 236, 0.35);
-      color: #b7afc2;
+      background: #1c2433;
+      border-color: rgba(155, 176, 207, 0.42);
+      color: #9db0cd;
     }
     .app.boss-mode .btn-redraw {
-      background: #2b232e;
-      color: #f6f3ec;
-      border-color: #f6f3ec;
+      background: #1c2433;
+      color: #eceef4;
+      border-color: #9bb0cf;
     }
-    .app.boss-mode .enemy-name { color: #f6f3ec; }
-    .app.boss-mode .enemy-meta-row .tag-chip { border-color: #1b2220; }
+    .app.boss-mode .enemy-name { color: #eceef4; }
+    .app.boss-mode .enemy-meta-row .tag-chip { border-color: #161b26; }
 
     /* ─── Top Bar ─── */
     .topbar {
@@ -174,8 +177,9 @@
     .node-banner {
       height: 32px;
       padding: 0 14px;
-      background: var(--paper);
-      border: 2px solid var(--line);
+      background: var(--panel-dark);
+      color: var(--ink-light);
+      border: 2px solid var(--line-soft);
       border-radius: var(--r);
       box-shadow: var(--sh-sm);
       display: inline-flex;
@@ -201,16 +205,16 @@
     .node-turn {
       font-size: 11.5px;
       font-weight: 500;
-      color: var(--muted);
+      color: #b7c6de;
     }
-    .app.boss-mode .node-turn { color: #d6cfc2; }
+    .app.boss-mode .node-turn { color: #d6dfee; }
 
     .topbar-chip {
       height: 32px;
       padding: 0 10px;
-      background: var(--paper);
-      color: var(--ink);
-      border: 2px solid var(--line);
+      background: var(--panel-dark);
+      color: var(--ink-light);
+      border: 2px solid var(--line-soft);
       border-radius: var(--r);
       box-shadow: var(--sh-sm);
       font-size: 12px;
@@ -223,39 +227,45 @@
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
     }
-    .topbar-chip:hover { background: var(--surface); }
+    .topbar-chip:hover { background: #293449; color: var(--ink-light); }
     .topbar-chip:active { transform: translate(1px, 1px); box-shadow: none; }
     .topbar-chip.icon-btn { width: 32px; padding: 0; }
-    .topbar-chip.gold-chip { background: var(--amber-soft); color: var(--ink); }
+    .topbar-chip.gold-chip { background: var(--amber); color: var(--ink); border-color: var(--line); }
+    .topbar-chip.gold-chip:hover { background: #ecc26c; color: var(--ink); }
 
-    /* ─── Horizontal Side-by-Side VS Corridor Stage (NO giant black ECG!) ─── */
+    /* ─── Midnight Cool Cyan-Blue Perspective Corridor Stage ─── */
     .vs-stage {
       flex: 1;
       min-height: 0;
       position: relative;
-      border: 2px solid var(--line);
+      border: 2px solid var(--line-soft);
       border-radius: var(--r-card);
       box-shadow: var(--sh-md);
-      background: linear-gradient(to bottom, #f0ece2 0 60%, #c8dbd3 60% 62%, #e0ebe6 62% 100%);
+      background: linear-gradient(to bottom, #1b2436 0 60%, #344663 60% 62%, #141c2b 62% 100%);
       display: grid;
       grid-template-columns: 36% 1fr;
       align-items: end;
-      padding: 18px 28px 18px;
+      padding: 18px 28px 24px;
       overflow: hidden;
     }
-    /* Subtle hospital corridor perspective decor (light, low-contrast, zero clutter) */
+    /* Subtle midnight corridor perspective decor */
     .vs-stage::before {
       content: "";
       position: absolute;
       inset: 0 0 40% 0;
       background-image:
-        linear-gradient(to right, rgba(15, 76, 67, 0.05) 1px, transparent 1px);
+        linear-gradient(to right, rgba(164, 194, 240, 0.06) 1px, transparent 1px);
       background-size: 64px 100%;
       pointer-events: none;
     }
-    .app.boss-mode .vs-stage::before {
+    .vs-stage::after {
+      content: "";
+      position: absolute;
+      inset: 62% 0 0 0;
       background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+        linear-gradient(to right, rgba(164, 194, 240, 0.04) 1px, transparent 1px);
+      background-size: 88px 100%;
+      pointer-events: none;
     }
     .corridor-sign {
       position: absolute;
@@ -265,35 +275,38 @@
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 1px;
-      color: var(--muted);
+      color: #c2d2eb;
       padding: 2px 10px;
-      background: rgba(255, 253, 248, 0.72);
+      background: rgba(20, 28, 43, 0.86);
+      border: 2px solid rgba(155, 176, 207, 0.35);
       border-radius: var(--r);
       pointer-events: none;
       white-space: nowrap;
     }
     .app.boss-mode .corridor-sign {
-      background: rgba(20, 12, 22, 0.65);
+      background: rgba(20, 14, 24, 0.82);
       color: #ff9c8e;
+      border-color: rgba(209, 75, 75, 0.55);
     }
     .app.boss-mode.boss-theme-media .corridor-sign {
-      color: #b7beff;
+      color: #b7cff8;
+      border-color: rgba(93, 130, 199, 0.6);
     }
     .corridor-window {
       position: absolute;
       top: 34px;
-      width: 112px;
-      height: 116px;
-      border: 2px solid rgba(27, 34, 32, 0.14);
-      background: linear-gradient(to bottom, rgba(214, 234, 238, 0.55), rgba(246, 243, 236, 0.25));
+      width: 114px;
+      height: 118px;
+      border: 2px solid rgba(182, 206, 242, 0.24);
+      background: linear-gradient(to bottom, rgba(168, 198, 245, 0.22), rgba(28, 38, 56, 0.08));
       border-radius: var(--r);
       pointer-events: none;
     }
     .corridor-window.w1 { left: 36%; }
     .corridor-window.w2 { right: 24%; }
     .app.boss-mode .corridor-window {
-      border-color: rgba(246, 243, 236, 0.12);
-      background: linear-gradient(to bottom, rgba(120, 60, 90, 0.24), rgba(16, 12, 28, 0.1));
+      border-color: rgba(226, 179, 84, 0.18);
+      background: linear-gradient(to bottom, rgba(145, 80, 96, 0.2), rgba(16, 14, 28, 0.08));
     }
 
     /* ─── Left: Heroine Unit ─── */
@@ -401,8 +414,9 @@
       z-index: 5;
       width: 248px;
       margin-top: 2px;
-      background: var(--paper);
-      border: 2px solid var(--line);
+      background: var(--panel-dark);
+      color: var(--ink-light);
+      border: 2px solid var(--line-soft);
       border-radius: var(--r-card);
       box-shadow: var(--sh-sm);
       padding: 6px 8px;
@@ -432,14 +446,14 @@
       font-weight: 700;
     }
     .shield-pill.zero {
-      background: var(--surface);
-      color: var(--muted);
+      background: #283347;
+      color: #a4b5cf;
     }
     .bar-track {
       width: 100%;
       height: 14px;
-      border: 2px solid var(--line);
-      background: #232b28;
+      border: 2px solid #0e131c;
+      background: #10151f;
       position: relative;
       overflow: hidden;
       border-radius: 1px;
@@ -449,7 +463,7 @@
       background: var(--red);
       transition: width 0.2s ease;
     }
-    .bar-fill-hp.hero { background: #d43c2e; }
+    .bar-fill-hp.hero { background: var(--red); }
     .bar-text {
       position: absolute;
       inset: 0;
@@ -459,7 +473,7 @@
       font-size: 10px;
       font-weight: 700;
       color: #fff;
-      text-shadow: 1px 1px 0 #1b2220;
+      text-shadow: 1px 1px 0 #090d14;
     }
     .hero-mini-stats {
       display: flex;
@@ -467,13 +481,13 @@
       justify-content: space-between;
       font-size: 10.5px;
       font-weight: 500;
-      color: var(--muted);
+      color: #b4c2d9;
     }
-    .app.boss-mode .hero-mini-stats { color: #d6cfc2; }
-    .hero-mini-stats strong { font-weight: 700; color: var(--ink); }
-    .app.boss-mode .hero-mini-stats strong { color: #f6f3ec; }
+    .app.boss-mode .hero-mini-stats { color: #c8d6eb; }
+    .hero-mini-stats strong { font-weight: 700; color: #eceef4; }
+    .app.boss-mode .hero-mini-stats strong { color: #eceef4; }
 
-    /* ─── Right: Frameless Enemy Lineup (1–3 enemies or Giant Frameless Boss) ─── */
+    /* ─── Right: Diagonal 3D-Depth Enemy Lineup (far top-left → near bottom-right) ─── */
     .enemy-lineup {
       position: relative;
       z-index: 4;
@@ -481,8 +495,8 @@
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      gap: 24px;
-      padding: 0 12px 0 28px;
+      gap: 20px;
+      padding: 0 12px 10px 28px;
       min-height: 0;
     }
     .enemy-unit {
@@ -496,11 +510,16 @@
       transition: transform 0.14s ease, opacity 0.2s ease;
     }
     .enemy-unit.count-1:not(.is-boss) { width: 224px; }
+    .enemy-unit.count-2:nth-child(1) { transform: translateY(-24px) scale(0.89); z-index: 2; transform-origin: bottom center; }
+    .enemy-unit.count-2:nth-child(2) { transform: translateY(14px) scale(1.0); z-index: 4; transform-origin: bottom center; }
     .enemy-unit.count-3 { width: 162px; }
-    .enemy-unit.is-boss { width: 340px; }
+    .enemy-unit.count-3:nth-child(1) { transform: translateY(-32px) scale(0.82); z-index: 1; transform-origin: bottom center; }
+    .enemy-unit.count-3:nth-child(2) { transform: translateY(-6px) scale(0.92); z-index: 2; transform-origin: bottom center; }
+    .enemy-unit.count-3:nth-child(3) { transform: translateY(18px) scale(1.02); z-index: 4; transform-origin: bottom center; }
+    .enemy-unit.is-boss { width: 340px; transform: translateY(6px); z-index: 4; }
     .enemy-unit.dead {
       opacity: 0;
-      transform: scale(0.8) translateY(14px);
+      transform: scale(0.76) translateY(14px);
       pointer-events: none;
     }
     .enemy-unit.is-target .enemy-hud {
@@ -624,8 +643,9 @@
     /* Compact enemy bar: ONLY red HP + yellow Toughness bar + name & tiny tags */
     .enemy-hud {
       width: 100%;
-      background: var(--paper);
-      border: 2px solid var(--line);
+      background: var(--panel-dark);
+      color: var(--ink-light);
+      border: 2px solid var(--line-soft);
       border-radius: var(--r-card);
       box-shadow: var(--sh-sm);
       padding: 5px 7px 6px;
@@ -645,7 +665,7 @@
     .enemy-name {
       font-size: 12px;
       font-weight: 700;
-      color: var(--ink);
+      color: var(--ink-light);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -673,7 +693,7 @@
     }
     .tough-bar-fill {
       height: 100%;
-      background: #f5b82e;
+      background: #e2b354;
       transition: width 0.2s ease;
     }
     .enemy-meta-row {
@@ -719,8 +739,9 @@
     .volley-bar {
       height: 54px;
       flex-shrink: 0;
-      background: var(--paper);
-      border: 2px solid var(--line);
+      background: var(--panel-dark);
+      color: var(--ink-light);
+      border: 2px solid var(--line-soft);
       border-radius: var(--r-card);
       box-shadow: var(--sh-sm);
       padding: 5px 12px;
@@ -732,12 +753,13 @@
       z-index: 10;
     }
     .volley-bar.chain-lit {
-      background: var(--amber-soft);
-      border-color: var(--amber-dark);
+      background: #2f2a1d;
+      border-color: var(--amber);
+      color: #fff;
     }
     .app.boss-mode .volley-bar.chain-lit {
-      background: #3e2e14;
-      border-color: #ffda6b;
+      background: #362c18;
+      border-color: var(--amber);
       color: #fff;
     }
     .queue-slots {
@@ -750,7 +772,7 @@
     .q-arrow {
       font-size: 13px;
       font-weight: 700;
-      color: var(--muted);
+      color: #9eb0cb;
       flex-shrink: 0;
     }
     .q-slot {
@@ -773,10 +795,10 @@
       cursor: pointer;
     }
     .q-slot.empty {
-      background: var(--surface);
+      background: #131823;
       border-style: dashed;
-      border-color: var(--line-soft);
-      color: var(--muted);
+      border-color: rgba(155, 176, 207, 0.42);
+      color: #9ab0ce;
       cursor: default;
       font-weight: 500;
     }
@@ -861,11 +883,11 @@
       cursor: pointer;
     }
     .item-slot.empty {
-      background: var(--surface);
+      background: var(--panel-dark);
       border-style: dashed;
-      border-color: var(--line-soft);
+      border-color: rgba(155, 176, 207, 0.42);
       box-shadow: none;
-      color: var(--muted);
+      color: #9ab0ce;
       font-size: 10px;
       font-weight: 500;
       cursor: default;
@@ -879,9 +901,9 @@
     .btn-redraw {
       height: 40px;
       padding: 0 8px;
-      background: var(--paper);
-      color: var(--ink);
-      border: 2px solid var(--line);
+      background: var(--panel-dark);
+      color: var(--ink-light);
+      border: 2px solid var(--line-soft);
       border-radius: var(--r);
       box-shadow: var(--sh-sm);
       font-size: 12px;
@@ -893,7 +915,7 @@
       gap: 4px;
       white-space: nowrap;
     }
-    .btn-redraw:hover:not(:disabled) { background: var(--amber-soft); }
+    .btn-redraw:hover:not(:disabled) { background: #293449; color: var(--ink-light); }
     .btn-redraw:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
 
     .pile-mini-row {
@@ -903,9 +925,9 @@
     }
     .pile-chip {
       height: 30px;
-      background: var(--paper);
-      color: var(--ink);
-      border: 2px solid var(--line);
+      background: var(--panel-dark);
+      color: var(--ink-light);
+      border: 2px solid var(--line-soft);
       border-radius: var(--r);
       font-size: 11px;
       font-weight: 700;
@@ -1118,7 +1140,7 @@
       right: 0;
       bottom: 0;
       height: 0%;
-      background: #f5b82e;
+      background: #e2b354;
       transition: height 0.25s ease;
       z-index: 0;
     }
@@ -1256,15 +1278,15 @@
     .ult-img-box { width: 160px; height: 160px; border: 2px solid var(--line); border-radius: var(--r); overflow: hidden; flex-shrink: 0; }
     .ult-img-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-    /* ─── Overlays: Title / Route Map / Shop / Reward / End / Modal ─── */
+    /* ─── Overlays: Midnight Casefile Canvas + Moon-White Paper Panels ─── */
     .overlay {
       position: fixed;
       inset: 0;
       z-index: 220;
       background: var(--bg);
       background-image:
-        linear-gradient(to right, rgba(27, 34, 32, 0.04) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(27, 34, 32, 0.04) 1px, transparent 1px);
+        linear-gradient(to right, rgba(148, 178, 224, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 178, 224, 0.055) 1px, transparent 1px);
       background-size: 24px 24px;
       display: flex;
       align-items: center;
@@ -1272,7 +1294,7 @@
       padding: 14px;
       overflow-y: auto;
     }
-    .overlay.dim { background: rgba(27, 34, 32, 0.62); background-image: none; }
+    .overlay.dim { background: rgba(12, 16, 26, 0.68); background-image: none; }
     .overlay.hidden { display: none; }
     .panel {
       width: 100%;
@@ -1283,7 +1305,7 @@
       color: var(--ink);
       border: 2px solid var(--line);
       border-radius: var(--r-card);
-      box-shadow: 4px 4px 0 #1b2220;
+      box-shadow: 4px 4px 0 #090d14;
       padding: 18px 20px;
       display: flex;
       flex-direction: column;
@@ -1606,9 +1628,14 @@
       .bar-text { font-size: 8.5px; }
       .hero-mini-stats { font-size: 9px; }
 
-      .enemy-lineup { gap: 4px; padding: 0 2px; }
+      .enemy-lineup { gap: 4px; padding: 0 2px 10px; }
       .enemy-unit, .enemy-unit.count-1:not(.is-boss), .enemy-unit.count-3 { width: 100%; max-width: 122px; min-width: 0; flex: 1; }
-      .enemy-unit.is-boss { max-width: 210px; width: 210px; }
+      .enemy-unit.count-2:nth-child(1) { transform: translateY(-16px) scale(0.9); }
+      .enemy-unit.count-2:nth-child(2) { transform: translateY(10px) scale(1.0); }
+      .enemy-unit.count-3:nth-child(1) { transform: translateY(-20px) scale(0.84); }
+      .enemy-unit.count-3:nth-child(2) { transform: translateY(-3px) scale(0.92); }
+      .enemy-unit.count-3:nth-child(3) { transform: translateY(12px) scale(1.0); }
+      .enemy-unit.is-boss { max-width: 210px; width: 210px; transform: translateY(4px); }
       .enemy-sprite { height: 136px; }
       .enemy-unit.count-3 .enemy-sprite { height: 96px; }
       .enemy-unit.is-boss .enemy-sprite { height: 196px; }
@@ -2017,16 +2044,16 @@
     }
     .story-replay-btn:hover { border-color: var(--green); }
 
-    /* ─── AVG Bottom Dialogue Layer (Prologue, no blur, sharp 2px frame) ─── */
+    /* ─── Unified Moon-White Bottom AVG Dialogue Bar (No blur, sharp double border) ─── */
     .avg-overlay {
       position: fixed;
       inset: 0;
       z-index: 220;
-      background: rgba(11, 14, 17, 0.44);
+      background: rgba(12, 16, 26, 0.42);
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      padding: 16px;
+      padding: 16px 20px 18px;
       cursor: pointer;
       user-select: none;
     }
@@ -2038,32 +2065,32 @@
       top: 54px;
       right: 18px;
       z-index: 4;
-      min-height: 34px;
-      padding: 0 14px;
-      background: #14191d;
-      color: #f4f6f4;
-      border: 2px solid #eef1ef;
+      min-height: 36px;
+      padding: 0 16px;
+      background: var(--paper);
+      color: var(--ink);
+      border: 2px solid var(--line);
       border-radius: 4px;
-      box-shadow: 2px 2px 0 #090c0f;
-      font-size: 12.5px;
+      box-shadow: 2px 2px 0 #090d14;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
     }
-    .avg-skip-btn:hover { background: #262f37; color: #f4f6f4; }
+    .avg-skip-btn:hover { background: var(--surface); color: var(--ink); }
     .avg-skip-btn:active { transform: translate(1px, 1px); box-shadow: none; }
     .avg-stage-row {
       position: relative;
       display: flex;
       justify-content: flex-end;
       align-items: flex-end;
-      padding-right: clamp(4px, 4vw, 56px);
+      padding-right: clamp(8px, 5vw, 72px);
       margin-bottom: -2px;
       pointer-events: none;
       z-index: 1;
     }
     .app.avg-active .hero-zone { visibility: hidden; }
     .avg-portrait {
-      width: clamp(190px, 28vw, 310px);
+      width: clamp(200px, 28vw, 316px);
       max-height: 54vh;
       object-fit: contain;
       display: block;
@@ -2080,47 +2107,47 @@
       position: relative;
       z-index: 2;
       width: 100%;
-      max-width: 920px;
+      max-width: 960px;
       margin: 0 auto;
     }
     .avg-speaker {
       position: absolute;
-      top: -27px;
-      left: 12px;
-      padding: 4px 14px;
-      background: #8b94e6;
-      color: #10131a;
-      border: 2px solid #eef1ef;
+      top: -29px;
+      left: 14px;
+      padding: 4px 16px;
+      background: #5d82c7;
+      color: #ffffff;
+      border: 2px solid #161b26;
       border-bottom: 0;
       border-radius: 4px 4px 0 0;
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 700;
       z-index: 3;
     }
     .avg-speaker.is-self {
-      background: #f6f3ec;
-      color: #1b2220;
+      background: #1c2433;
+      color: #eceef4;
     }
     .avg-box {
-      background: #14191d;
-      color: #eef1ef;
-      border: 2px solid #eef1ef;
+      background: rgba(238, 242, 247, 0.96);
+      color: #161b26;
+      border: 2px solid #161b26;
       border-radius: 4px;
-      padding: 16px 20px 14px;
-      box-shadow: 0 0 0 2px #14191d, 3px 3px 0 #090c0f;
-      outline: 2px solid #3c4752;
+      padding: 18px 24px 15px;
+      box-shadow: 0 0 0 2px #eef2f7, 4px 4px 0 #090d14;
+      outline: 2px solid #5d82c7;
       outline-offset: -6px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      min-height: 124px;
+      min-height: 134px;
     }
     .avg-text {
       margin: 0;
-      font-size: 15px;
-      font-weight: 400;
-      line-height: 1.72;
-      color: #f2f5f3;
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.7;
+      color: #161b26;
       white-space: pre-line;
     }
     .avg-foot {
@@ -2131,23 +2158,23 @@
       margin-top: auto;
     }
     .avg-prog {
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 500;
-      color: #9ba5a8;
+      color: #4d5a70;
       font-variant-numeric: tabular-nums;
     }
     .avg-next-hint {
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 700;
-      color: #b7bff8;
+      color: #365694;
     }
     @media (max-width: 760px) {
-      .avg-overlay { padding: 10px; }
-      .avg-skip-btn { top: 72px; right: 10px; min-height: 32px; padding: 0 11px; font-size: 12px; }
+      .avg-overlay { padding: 0 8px 8px; }
+      .avg-skip-btn { top: 72px; right: 10px; min-height: 34px; padding: 0 12px; font-size: 12px; }
       .avg-stage-row { justify-content: center; padding-right: 0; margin-bottom: -2px; }
-      .avg-portrait { width: 176px; max-height: 40vh; }
-      .avg-box { padding: 13px 14px 12px; min-height: 116px; }
-      .avg-text { font-size: 14px; line-height: 1.65; }
+      .avg-portrait { width: 184px; max-height: 40vh; }
+      .avg-box { padding: 14px 16px 12px; min-height: 124px; }
+      .avg-text { font-size: 15px; line-height: 1.65; }
     }
   </style>
 </head>
@@ -2471,7 +2498,7 @@
         wave: '<path d="M2 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0M2 17c2-3 4-3 6 0s4 3 6 0 4-3 6 0" fill="none" stroke="#1b2220" stroke-width="2" stroke-linecap="round"/>',
         ivbag: '<rect x="7" y="4" width="10" height="12" rx="2" fill="#9ec5f0" stroke="#1b2220" stroke-width="2"/><path d="M12 16v5M9 21h6M12 4V2M9 10h6M12 7v6" stroke="#1b2220" stroke-width="2" stroke-linecap="round"/>',
         mic: '<rect x="9" y="3" width="6" height="10" rx="2" fill="#c7cbf6" stroke="#1b2220" stroke-width="2"/><path d="M6 11a6 6 0 0012 0M12 17v4M9 21h6" fill="none" stroke="#1b2220" stroke-width="2" stroke-linecap="round"/>',
-        clipboard: '<rect x="6" y="5" width="12" height="16" rx="1" fill="#fffdf8" stroke="#1b2220" stroke-width="2"/><rect x="9" y="3" width="6" height="4" fill="#c98212" stroke="#1b2220" stroke-width="2"/><path d="M9 11h6M9 15h6" stroke="#1b2220" stroke-width="2"/>',
+        clipboard: '<rect x="6" y="5" width="12" height="16" rx="1" fill="#eef2f7" stroke="#161b26" stroke-width="2"/><rect x="9" y="3" width="6" height="4" fill="#e2b354" stroke="#161b26" stroke-width="2"/><path d="M9 11h6M9 15h6" stroke="#161b26" stroke-width="2"/>',
         shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z" fill="#9ec5f0" stroke="#1b2220" stroke-width="2" stroke-linejoin="round"/><path d="M12 8v8M8 12h8" stroke="#1b2220" stroke-width="2"/>',
         book: '<path d="M5 4h11a2 2 0 012 2v14H7a2 2 0 01-2-2V4z" fill="#dce9f9" stroke="#1b2220" stroke-width="2"/><path d="M10 8h5M10 12h4" stroke="#1b2220" stroke-width="2"/>',
         coffee: '<path d="M6 8h10l-1 12H7L6 8z" fill="#b88454" stroke="#1b2220" stroke-width="2" stroke-linejoin="round"/><path d="M5 8h12M11 8l2-5" stroke="#1b2220" stroke-width="2" stroke-linecap="round"/>',
@@ -2579,7 +2606,7 @@
       const crisisById = (id) => DATA.CRISES.find((c) => c.id === id);
       const modById = (id) => DATA.MODS.find((m) => m.id === id);
       const itemById = (id) => (DATA.ITEMS || []).find((it) => it.id === id);
-      const tagById = (id) => DATA.TAGS[id] || { id, name: id, short: id, iconKey: "pulse", color: "#5b625c", soft: "#efeae0" };
+      const tagById = (id) => DATA.TAGS[id] || { id, name: id, short: id, iconKey: "pulse", color: "#4d5a70", soft: "#dfe6f0" };
       const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
       const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
       const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -3606,7 +3633,7 @@
                 const jShield = (eff.consumeJunkShield || 0) * junks.length;
                 if (jShield > 0) state.shield += jShield;
                 if (target && eff.consumeJunkDmg) dealDamage(target, eff.consumeJunkDmg * junks.length, { isCrit: true });
-                showToast(`反诉清掉 ${junks.length} 张废牌！`, "gold");
+                showToast(`已清除 ${junks.length} 张废牌！`, "gold");
               }
             }
             if (def.selfStatus && def.selfStatus.id === "palpitation" && !skipSelfStatus) {
@@ -3844,7 +3871,7 @@
           if (node && node.id === "n1" && DATA.STORY && DATA.STORY.afterWave1) {
             openStoryOverlay(DATA.STORY.afterWave1, () => {
               if (DATA.STORY.unit1Intro) {
-                openStoryOverlay(DATA.STORY.unit1Intro, goNext);
+                setTimeout(() => openStoryOverlay(DATA.STORY.unit1Intro, goNext), 320);
               } else {
                 goNext();
               }
@@ -4151,7 +4178,7 @@
               <div class="enemy-sprite">
                 ${sprite}
                 <svg class="enemy-shadow" viewBox="0 0 180 16" aria-hidden="true">
-                  <ellipse cx="90" cy="8" rx="78" ry="6" fill="rgba(16,12,18,0.34)" />
+                  <ellipse cx="90" cy="8" rx="78" ry="6" fill="rgba(6,10,18,0.52)" />
                 </svg>
               </div>
               <div class="enemy-hud">
