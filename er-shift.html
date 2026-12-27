@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>夜班回响</title>
   <style>
     :root {
@@ -51,8 +51,10 @@
       margin: 0;
       padding: 0;
       width: 100%;
+      max-width: 100%;
       height: 100%;
       overflow: hidden;
+      overflow-x: hidden;
       background: var(--bg);
       color: var(--ink-light);
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
@@ -984,26 +986,27 @@
     }
 
     .pile-mini-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+      display: flex;
       gap: 5px;
     }
     .pile-chip {
       height: 30px;
+      width: 100%;
       background: var(--panel-dark);
       color: var(--ink-light);
       border: 2px solid var(--line-soft);
       border-radius: var(--r);
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 7px;
+      padding: 0 9px;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
-    .pile-chip:hover { background: var(--surface); }
+    .pile-chip:hover { background: #3f526e; color: #eef2f7; }
 
     /* Hand Cards (5 big-number cards, ZERO energy lock!) */
     .hand-area {
@@ -1040,6 +1043,24 @@
       border-color: var(--amber-dark);
       box-shadow: 3px 3px 0 var(--amber-dark);
     }
+    .game-card.is-forbid-live {
+      border-color: #d93848;
+      box-shadow: 3px 3px 0 #7a1420;
+    }
+    .game-card.is-forbid-live .card-head {
+      background: #9f202c;
+      color: #fff;
+    }
+    .game-card.is-forbid-live .card-hero {
+      background: #f5d8dc;
+    }
+    .game-card.is-forbid-live .card-foot {
+      background: #f7e4e7;
+    }
+    .game-card.is-forbid-live .card-sub {
+      color: #9f202c;
+      font-weight: 700;
+    }
     .card-head {
       height: 26px;
       border-bottom: 2px solid var(--line);
@@ -1073,6 +1094,7 @@
     }
     .c-badge.mult { background: #ffda6b; color: var(--ink); }
     .c-badge.forbid { background: #fff; color: var(--red-dark); }
+    .c-badge.forbid-live { background: #c92a38; color: #fff; border-color: #ffd5da; gap: 2px; }
     .c-badge.exhaust { background: var(--line); color: #fff; }
     .c-badge.upg { background: var(--amber); color: var(--ink); }
     .game-card.is-upgraded {
@@ -1339,24 +1361,31 @@
       display: none;
       align-items: center;
       justify-content: center;
-      background: rgba(27, 34, 32, 0.56);
+      background: rgba(13, 19, 30, 0.78);
       pointer-events: none;
+      padding: 12px;
     }
     .ult-cutin.active { display: flex; }
     .ult-frame {
       display: flex;
       align-items: center;
       gap: 16px;
-      background: #fff;
-      color: var(--ink);
-      border: 2px solid var(--line);
+      background: #202b3c;
+      color: #eef2f7;
+      border: 2px solid #9bb1cf;
       border-radius: var(--r-card);
-      box-shadow: 6px 6px 0 var(--line);
-      padding: 12px 20px 12px 12px;
-      max-width: min(92vw, 560px);
+      box-shadow: 4px 4px 0 #0b111b;
+      padding: 14px 20px 14px 14px;
+      max-width: min(calc(100vw - 24px), 540px);
     }
-    .ult-img-box { width: 160px; height: 160px; border: 2px solid var(--line); border-radius: var(--r); overflow: hidden; flex-shrink: 0; }
+    .ult-frame .kicker {
+      background: #1a2433;
+      color: #d9b56a;
+      border-color: #d9b56a;
+    }
+    .ult-img-box { width: 148px; height: 148px; border: 2px solid #9bb1cf; border-radius: var(--r); overflow: hidden; flex-shrink: 0; background: #141c28; }
     .ult-img-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ult-sub-txt { font-size: 13px; font-weight: 400; color: #b9c9e0; line-height: 1.5; }
 
     /* ─── Overlays: Midnight Casefile Canvas + Moon-White Paper Panels ─── */
     .overlay {
@@ -1676,12 +1705,35 @@
       .hero-sprite-wrap { margin-left: 40px; }
     }
 
-    /* ─── Mobile 390×844 Responsive Layout ─── */
-    @media (max-width: 760px) {
-      body { align-items: stretch; }
-      .app { height: 100dvh; padding: 6px 6px 6px; gap: 5px; }
+    /* ─── Mobile <= 768px Responsive Layout (Guarantees scrollWidth <= innerWidth) ─── */
+    @media (max-width: 768px) {
+      body { align-items: stretch; overflow-x: hidden; }
+      .app {
+        width: 100%;
+        max-width: 100vw;
+        height: 100dvh;
+        padding: 6px;
+        gap: 5px;
+        overflow-x: hidden;
+      }
+      .overlay {
+        padding: 8px;
+        overflow-x: hidden;
+        overflow-y: auto;
+        align-items: flex-start;
+      }
+      .panel, .panel.narrow {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding: 14px 12px;
+        max-height: calc(100dvh - 16px);
+      }
+      .modal-head { flex-wrap: wrap; }
       .topbar {
         height: auto;
+        width: 100%;
+        min-width: 0;
         display: grid;
         grid-template-columns: auto 1fr;
         grid-template-areas:
@@ -1690,94 +1742,108 @@
         align-items: center;
         gap: 4px 6px;
       }
-      .topbar > .topbar-group:first-child { grid-area: left; gap: 4px; }
+      .topbar > .topbar-group:first-child { grid-area: left; gap: 4px; min-width: 0; }
       .topbar > .node-banner {
         grid-area: banner;
         width: 100%;
+        max-width: 100%;
         justify-content: center;
         height: 28px;
-        padding: 0 10px;
+        padding: 0 8px;
         font-size: 12px;
       }
       .topbar > .topbar-group:last-child {
         grid-area: right;
         justify-content: flex-end;
-        gap: 4px;
+        gap: 3px;
+        min-width: 0;
+        flex-wrap: wrap;
       }
       .topbar-chip { height: 28px; padding: 0 6px; font-size: 10.5px; }
       .topbar-chip.icon-btn { width: 28px; }
       .node-turn { display: none; }
 
       .vs-stage {
-        grid-template-columns: 36% 64%;
-        padding: 26px 6px 8px;
+        width: 100%;
+        min-width: 0;
+        grid-template-columns: 35% 65%;
+        padding: 24px 4px 8px;
+        overflow: hidden;
       }
-      .corridor-door { width: 84px; height: 38%; }
-      .corridor-lamp { width: 42px; }
+      .corridor-door { width: 76px; height: 38%; }
+      .corridor-lamp { width: 40px; }
       .hero-silhouette-bg { display: none; }
-      .corridor-sign { font-size: 9px; top: 6px; }
+      .corridor-sign { font-size: 9px; top: 5px; max-width: calc(100% - 16px); overflow: hidden; text-overflow: ellipsis; }
       .hero-bubble { display: none; }
-      .hero-sprite-wrap { width: 132px; height: 140px; margin-left: 0; }
-      .ground-shadow { width: 98px; height: 12px; margin-top: -6px; }
-      .hero-hud { width: 126px; padding: 4px 5px; gap: 2px; }
+      .hero-zone { min-width: 0; width: 100%; }
+      .hero-sprite-wrap { width: 112px; height: 124px; margin-left: 0; max-width: 100%; }
+      .ground-shadow { width: 88px; height: 10px; margin-top: -6px; }
+      .hero-hud { width: 100%; max-width: 122px; padding: 4px 5px; gap: 2px; }
       .hero-hud-top { font-size: 9.5px; }
       .shield-pill { height: 14px; font-size: 9px; padding: 0 3px; }
       .bar-track { height: 11px; }
       .bar-text { font-size: 8.5px; }
-      .hero-mini-stats { font-size: 9px; }
+      .hero-mini-stats { font-size: 9px; justify-content: center; }
 
-      .enemy-lineup { gap: 4px; padding: 0 2px 10px; }
-      .enemy-unit, .enemy-unit.count-1:not(.is-boss), .enemy-unit.count-3 { width: 100%; max-width: 122px; min-width: 0; flex: 1; }
-      .enemy-unit.count-2:nth-child(1) { transform: translateY(-16px) scale(0.9); }
-      .enemy-unit.count-2:nth-child(2) { transform: translateY(10px) scale(1.0); }
-      .enemy-unit.count-3:nth-child(1) { transform: translateY(-20px) scale(0.84); }
+      .enemy-lineup { min-width: 0; width: 100%; gap: 3px; padding: 0 2px 8px; overflow: hidden; }
+      .enemy-unit, .enemy-unit.count-1:not(.is-boss), .enemy-unit.count-3 { width: 100%; max-width: 116px; min-width: 0; flex: 1 1 0; }
+      .enemy-unit.count-2:nth-child(1) { transform: translateY(-14px) scale(0.9); }
+      .enemy-unit.count-2:nth-child(2) { transform: translateY(8px) scale(1.0); }
+      .enemy-unit.count-3:nth-child(1) { transform: translateY(-18px) scale(0.84); }
       .enemy-unit.count-3:nth-child(2) { transform: translateY(-3px) scale(0.92); }
-      .enemy-unit.count-3:nth-child(3) { transform: translateY(12px) scale(1.0); }
-      .enemy-unit.is-boss { max-width: 210px; width: 210px; transform: translateY(4px); }
-      .enemy-sprite { height: 136px; }
-      .enemy-unit.count-3 .enemy-sprite { height: 96px; }
-      .enemy-unit.is-boss .enemy-sprite { height: 196px; }
-      .enemy-sprite > svg.px { width: 88px; height: 88px; }
-      .enemy-unit.count-3 .enemy-sprite > svg.px { width: 62px; height: 62px; }
-      .enemy-shadow { width: 72px; height: 10px; margin-top: -5px; }
-      .intent-chip { height: 19px; font-size: 9.5px; padding: 0 5px; }
-      .enemy-hud { padding: 3px 4px; gap: 2px; }
+      .enemy-unit.count-3:nth-child(3) { transform: translateY(10px) scale(1.0); }
+      .enemy-unit.is-boss { max-width: 100%; width: 100%; min-width: 0; transform: translateY(4px); }
+      .enemy-sprite { height: 124px; max-width: 100%; }
+      .enemy-unit.count-3 .enemy-sprite { height: 92px; }
+      .enemy-unit.is-boss .enemy-sprite { height: 176px; }
+      .enemy-sprite > svg.px { width: 80px; height: 80px; max-width: 100%; }
+      .enemy-unit.count-3 .enemy-sprite > svg.px { width: 58px; height: 58px; }
+      .enemy-shadow { width: 68px; max-width: 90%; height: 10px; margin-top: -5px; }
+      .charge-warn-pill { font-size: 9px; padding: 1px 4px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+      .intent-chip { height: 19px; font-size: 9.5px; padding: 0 5px; max-width: 100%; }
+      .enemy-hud { padding: 3px 4px; gap: 2px; min-width: 0; }
       .enemy-name { font-size: 9.5px; }
       .tag-chip, .forbid-tag, .diag-tag { font-size: 8px; padding: 0 2px; line-height: 12px; }
       .tough-bar-track { height: 6px; }
       .lock-pill { font-size: 8.5px; padding: 0 4px; line-height: 13px; margin-bottom: 2px; }
 
-      .volley-bar { height: 42px; padding: 4px 6px; gap: 4px; }
-      .queue-slots { gap: 3px; }
+      .volley-bar { height: 42px; width: 100%; min-width: 0; padding: 4px 6px; gap: 4px; overflow: hidden; }
+      .queue-slots { gap: 3px; min-width: 0; }
       .q-arrow { font-size: 9px; }
-      .q-slot { height: 30px; padding: 0 4px; font-size: 9.5px; gap: 3px; }
+      .q-slot { height: 30px; min-width: 0; padding: 0 3px; font-size: 9.5px; gap: 2px; }
       .q-idx { width: 14px; height: 14px; font-size: 8.5px; }
       .q-val { display: none; }
       .combo-callout { font-size: 9px; padding: 2px 5px; }
 
       .command-dock {
         height: auto;
+        width: 100%;
+        min-width: 0;
         display: flex;
         flex-direction: column;
         gap: 5px;
       }
       .hand-area {
         order: 1;
-        gap: 4px;
+        width: 100%;
+        min-width: 0;
+        gap: 3px;
         justify-content: center;
       }
       .game-card {
         height: 108px;
-        width: 72px;
-        flex: 0 1 74px;
+        width: auto;
+        flex: 1 1 0;
+        min-width: 0;
+        max-width: 78px;
         box-shadow: var(--sh-sm);
       }
       .game-card:hover { transform: none; }
-      .card-head { height: 18px; padding: 0 3px; font-size: 8.5px; }
-      .c-badge { height: 12px; font-size: 7.5px; padding: 0 2px; }
+      .card-head { height: 18px; padding: 0 2px; font-size: 8px; }
+      .c-badge { height: 12px; font-size: 7px; padding: 0 2px; }
       .card-hero { padding: 2px 1px; gap: 0; }
-      .card-hero-val { font-size: 16px; }
-      .card-hero-val.is-text { font-size: 12px; }
+      .card-hero-val { font-size: 15px; }
+      .card-hero-val.is-text { font-size: 11px; }
       .card-hero-unit { font-size: 8.5px; }
       .card-foot { padding: 2px 2px 3px; }
       .card-foot svg { display: none; }
@@ -1786,6 +1852,8 @@
 
       .dock-left {
         order: 2;
+        width: 100%;
+        min-width: 0;
         display: grid;
         grid-template-columns: auto 1fr auto;
         grid-template-areas:
@@ -1796,26 +1864,30 @@
       }
       .item-belt { grid-area: belt; gap: 3px; }
       .redraw-meta { grid-area: meta; text-align: left; font-size: 9.5px; padding-left: 2px; }
-      .redraw-pair { grid-area: redraw; }
+      .redraw-pair { grid-area: redraw; min-width: 0; }
       .item-slot { width: 32px; height: 32px; box-shadow: none; }
       .item-slot-lbl { display: none; }
-      .btn-redraw { height: 32px; font-size: 10px; padding: 0 4px; }
-      .pile-mini-row { grid-area: piles; display: flex; gap: 3px; }
-      .pile-chip { height: 32px; font-size: 9.5px; padding: 0 5px; gap: 2px; }
+      .btn-redraw { height: 32px; font-size: 10px; padding: 0 3px; min-width: 0; }
+      .pile-mini-row { grid-area: piles; display: flex; }
+      .pile-chip { height: 32px; width: auto; font-size: 10px; padding: 0 6px; gap: 4px; }
 
       .dock-right {
         order: 3;
+        width: 100%;
         grid-template-columns: 1fr 1fr;
         gap: 6px;
       }
-      .btn-fire, .btn-ult { height: 48px; font-size: 15px; flex-direction: row; gap: 6px; }
+      .btn-fire, .btn-ult { height: 46px; font-size: 15px; flex-direction: row; gap: 6px; }
       .btn-fire small, .btn-ult small { font-size: 10px; }
 
+      .ult-frame { flex-direction: column; text-align: center; padding: 12px; gap: 10px; }
+      .ult-img-box { width: 120px; height: 120px; }
       .toast { top: 44px; left: 50%; transform: translateX(-50%); max-width: calc(100vw - 24px); font-size: 11px; }
       .title-grid { grid-template-columns: 1fr; justify-items: center; text-align: center; }
       .title-hero-frame { width: 160px; height: 160px; }
-      .route-track { grid-template-columns: repeat(2, 1fr); }
-      .reward-grid { grid-template-columns: 1fr; }
+      .route-track { grid-template-columns: 1fr; gap: 8px; }
+      .route-col, .route-node { min-width: 0; width: 100%; }
+      .reward-grid, .reward-grid.shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .talent-grid { grid-template-columns: 1fr; }
       .stats-grid { grid-template-columns: repeat(2, 1fr); }
     }
@@ -2029,6 +2101,7 @@
       color: #dce5f2;
       white-space: pre-line;
       text-align: center;
+      text-wrap: pretty;
     }
     .end-bottom-meta {
       display: flex;
@@ -2090,7 +2163,7 @@
       color: #8fa4c0;
       padding-top: 10px;
     }
-    @media (max-width: 760px) {
+    @media (max-width: 768px) {
       .panel.story-end {
         padding: 24px 18px 16px;
         min-height: 76dvh;
@@ -2274,7 +2347,14 @@
       color: var(--ink);
       cursor: pointer;
     }
-    .story-replay-btn:hover { border-color: var(--er); }
+    .story-replay-btn:hover:not(:disabled) { border-color: var(--er); }
+    .story-replay-btn.is-locked,
+    .story-replay-btn:disabled {
+      opacity: 0.5;
+      border-style: dashed;
+      cursor: not-allowed;
+      color: var(--muted);
+    }
 
     /* ─── Scoped Mist-Blue Bottom AVG Dialogue Bar (STRICTLY inside .app!) ─── */
     .avg-overlay {
@@ -2402,6 +2482,7 @@
       line-height: 1.72;
       color: #eef2f7;
       white-space: pre-line;
+      text-wrap: pretty;
     }
     .avg-foot {
       display: flex;
@@ -2421,20 +2502,21 @@
       font-weight: 700;
       color: #d9b56a;
     }
-    @media (max-width: 760px) {
-      .avg-overlay { padding: 0 8px 8px; }
-      .avg-skip-btn { top: 70px; right: 10px; min-height: 34px; padding: 0 12px; font-size: 12.5px; }
+    @media (max-width: 768px) {
+      .avg-overlay { padding: 8px; }
+      .avg-skip-btn { top: 10px; right: 10px; min-height: 34px; padding: 0 12px; font-size: 12.5px; }
       .avg-stage-row { justify-content: center; padding-right: 0; margin-bottom: -2px; }
-      .avg-portrait { width: 184px; max-height: 38vh; }
-      .avg-silhouette-slot { width: 158px; height: 188px; }
-      .avg-box { padding: 14px 16px 12px; min-height: 126px; }
+      .avg-portrait { width: 176px; max-height: 36vh; }
+      .avg-silhouette-slot { width: 150px; height: 180px; }
+      .avg-box-wrap { width: 100%; max-width: 100%; }
+      .avg-box { padding: 14px 14px 12px; min-height: 122px; }
       .avg-text { font-size: 15.5px; line-height: 1.66; }
     }
 
-    /* ─── 4-Act Chapter Strip, Post-Boss Present Evidence & Cinema Hook ─── */
+    /* ─── 4-Act Chapter Strip, D6 Dice, Post-Boss Present Evidence & Cinema Hook (2px hard edge) ─── */
     .act-strip {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 8px;
       margin-bottom: 4px;
     }
@@ -2443,19 +2525,20 @@
       flex-direction: column;
       gap: 2px;
       padding: 8px 10px;
-      border-radius: 10px;
-      border: 1.5px solid #cbd3dc;
-      background: #f5f7fa;
-      color: #2c3745;
+      border-radius: 4px;
+      border: 2px solid #7d96b8;
+      background: #edf2f8;
+      color: #1f2b3c;
       text-align: left;
       cursor: pointer;
+      min-width: 0;
     }
-    .act-tab:hover:not(:disabled) { border-color: #4f6b91; background: #eef3f9; }
-    .act-tab.is-active { border-color: #2d4669; background: #e3ecf7; color: #162336; }
-    .act-tab.is-cleared { border-color: #46786b; background: #ebf4f1; }
+    .act-tab:hover:not(:disabled) { border-color: #3e6199; background: #dfe8f3; }
+    .act-tab.is-active { border-color: #1d2736; background: #c9d9ee; color: #162336; box-shadow: 2px 2px 0 #111926; }
+    .act-tab.is-cleared { border-color: #2c5e69; background: #dbe9ec; }
     .act-tab:disabled { opacity: 0.48; cursor: not-allowed; }
     .act-tab-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; gap: 4px; }
-    .act-tab-sub { font-size: 10.5px; color: #5b6978; }
+    .act-tab-sub { font-size: 10.5px; font-weight: 500; color: #4b5d75; }
     .act-meta-bar {
       display: flex;
       justify-content: space-between;
@@ -2463,14 +2546,16 @@
       flex-wrap: wrap;
       gap: 6px;
       padding: 6px 10px;
-      border-radius: 8px;
+      border: 2px solid #9bb1cf;
+      border-radius: 4px;
       background: #eef2f6;
       font-size: 12px;
+      font-weight: 500;
       color: #2d3b4d;
     }
     .present-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
     }
     .present-card {
@@ -2478,35 +2563,35 @@
       flex-direction: column;
       gap: 6px;
       padding: 12px;
-      border-radius: 10px;
-      border: 1.5px solid #35455c;
+      border-radius: 4px;
+      border: 2px solid #536e91;
       background: #1a2433;
       color: #e6edf7;
       text-align: left;
       cursor: pointer;
-      transition: border-color 0.14s ease, transform 0.14s ease;
+      min-width: 0;
     }
-    .present-card:hover { border-color: #8aa8d1; background: #202d40; }
+    .present-card:hover { border-color: #9bb1cf; background: #223044; }
     .present-card.is-selected {
       border-color: #d9b56a;
-      background: #283042;
-      box-shadow: 0 0 0 1px #d9b56a;
+      background: #283244;
+      box-shadow: 2px 2px 0 #d9b56a;
       transform: translateY(-2px);
     }
-    .present-card-k { font-size: 10.5px; color: #8fa6c9; letter-spacing: 0.06em; font-weight: 700; }
+    .present-card-k { font-size: 10.5px; color: #9ab1d1; letter-spacing: 0.06em; font-weight: 700; }
     .present-card-t { font-size: 14px; font-weight: 700; color: #f6f8fb; }
-    .present-card-txt { font-size: 12px; line-height: 1.62; color: #c4d1e3; }
+    .present-card-txt { font-size: 12px; font-weight: 400; line-height: 1.62; color: #c4d1e3; }
     .btn.present-cta {
       background: #d9b56a;
       color: #141a24;
-      border-color: #ebd094;
+      border-color: #1d2736;
       font-weight: 700;
       min-width: 140px;
     }
     .btn.present-cta:disabled { opacity: 0.42; cursor: not-allowed; }
     .end-headline-cin {
       font-size: 14.5px;
-      font-weight: 600;
+      font-weight: 500;
       color: #e3c888;
       letter-spacing: 0.03em;
       max-width: 520px;
@@ -2515,17 +2600,56 @@
     .end-next-hook {
       margin-top: 8px;
       padding: 8px 14px;
-      border-left: 2px solid #8aa8d1;
-      background: rgba(138, 168, 209, 0.1);
+      border-left: 3px solid #8aa8d1;
+      background: rgba(138, 168, 209, 0.12);
       color: #c9d6e8;
       font-size: 12.5px;
+      font-weight: 400;
       line-height: 1.65;
       max-width: 520px;
       text-align: left;
     }
     .end-next-hook.hidden { display: none; }
-    @media (max-width: 760px) {
-      .act-strip { grid-template-columns: repeat(2, 1fr); }
+    .end-portrait-sm svg { width: 100%; height: 100%; display: block; }
+    .dice-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 10px 8px;
+      text-align: center;
+    }
+    .dice-die {
+      width: 68px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dice-die.is-rolling { animation: diceShake 0.45s steps(6); }
+    @keyframes diceShake {
+      0%, 100% { transform: rotate(0deg) translate(0, 0); }
+      20% { transform: rotate(-10deg) translate(-3px, -2px); }
+      40% { transform: rotate(9deg) translate(3px, 1px); }
+      60% { transform: rotate(-8deg) translate(-2px, 2px); }
+      80% { transform: rotate(6deg) translate(2px, -2px); }
+    }
+    .dice-result-badge {
+      padding: 2px 10px;
+      border: 2px solid #1d2736;
+      border-radius: 2px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: #d9b56a;
+      color: #1a2330;
+    }
+    .dice-result-badge.is-fail {
+      background: #3a4c66;
+      color: #eef2f7;
+      border-color: #9bb1cf;
+    }
+    @media (max-width: 768px) {
+      .act-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .present-grid { grid-template-columns: 1fr; }
     }
   </style>
@@ -2543,7 +2667,7 @@
         <span class="node-turn" id="turnText">第 1 回合</span>
       </div>
       <div class="topbar-group">
-        <button class="topbar-chip" id="btnMods" type="button">遗物 <span id="modCount">0</span></button>
+        <button class="topbar-chip" id="btnMods" type="button">器具 <span id="modCount">0</span></button>
         <button class="topbar-chip" id="btnArchiveTop" type="button">病历</button>
         <button class="topbar-chip" id="btnProfileTop" type="button">天赋</button>
         <button class="topbar-chip icon-btn" id="btnHelp" type="button" title="玩法手册">?</button>
@@ -2577,9 +2701,7 @@
             <div class="bar-text" id="heroHpText">60/60</div>
           </div>
           <div class="hero-mini-stats">
-            <span>心悸 <strong id="heroPalp">0/3</strong></span>
-            <span>连克 <strong id="heroCombo">0</strong></span>
-            <span>勋章 <strong id="heroMedals">0</strong></span>
+            <span>值班勋章 <strong id="heroMedals">0</strong></span>
           </div>
         </div>
       </section>
@@ -2604,8 +2726,7 @@
           <button class="btn-redraw" id="btnRedraw" type="button">整手重抽</button>
         </div>
         <div class="pile-mini-row">
-          <button class="pile-chip" id="btnDrawPile" type="button"><span>抽</span><span id="drawCount">0</span></button>
-          <button class="pile-chip" id="btnDiscardPile" type="button"><span>弃</span><span id="discardCount">0</span></button>
+          <button class="pile-chip" id="btnDeckPile" type="button" title="点击查看牌库（抽空自动重洗弃牌堆）"><span>牌库</span><span id="deckPileCount">0</span></button>
         </div>
       </div>
 
@@ -2660,9 +2781,9 @@
     <div class="ult-frame">
       <div class="ult-img-box"><img id="ultImg" alt="大招特写" /></div>
       <div style="display:flex;flex-direction:column;gap:6px;">
-        <span class="kicker">满能必杀</span>
-        <div style="font-size:22px;font-weight:700;" id="ultTitle"></div>
-        <div style="font-size:13px;font-weight:500;color:var(--muted);" id="ultSub"></div>
+        <span class="kicker">战术支援</span>
+        <div style="font-size:20px;font-weight:700;color:#eef2f7;" id="ultTitle"></div>
+        <div class="ult-sub-txt" id="ultSub"></div>
       </div>
     </div>
   </div>
@@ -2702,7 +2823,7 @@
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="topbar-chip" id="btnRouteArchive" type="button">病历</button>
           <button class="topbar-chip" id="btnRouteProfile" type="button">天赋</button>
-          <button class="topbar-chip" id="btnRouteDeck" type="button">卡组/遗物</button>
+          <button class="topbar-chip" id="btnRouteDeck" type="button">卡组/器具</button>
           <button class="topbar-chip" id="btnRouteHome" type="button">标题</button>
         </div>
       </div>
@@ -2750,7 +2871,7 @@
   <div class="overlay dim hidden" id="endOverlay">
     <div class="panel story-end">
       <div class="end-curtain-stage">
-        <div class="end-portrait-sm"><img id="endPortraitImg" alt="结算搭档" /></div>
+        <div class="end-portrait-sm"><img id="endPortraitImg" alt="结算搭档" /><div id="endSealSlot" class="hidden" style="width:100%;height:100%;"></div></div>
         <div class="end-kicker-cin" id="endKicker">ENDING</div>
         <h2 class="end-title-cin" id="endTitle"></h2>
         <div class="end-headline-cin" id="endHeadline"></div>
@@ -2825,7 +2946,7 @@
     <div class="panel dark-mode" style="max-width:720px;gap:14px;">
       <div class="story-kicker" id="presentKicker">CASE CLOSING</div>
       <h2 class="story-title" id="presentTitle">出示证物</h2>
-      <div class="story-event-body" id="presentQuestion" style="font-size:15px;font-weight:600;color:#f3f6fa;"></div>
+      <div class="story-event-body" id="presentQuestion" style="font-size:15px;font-weight:700;color:#eef2f7;"></div>
       <div style="font-size:12px;color:#9eb0c8;" id="presentSub"></div>
       <div class="present-grid" id="presentGrid"></div>
       <div class="story-foot">
@@ -2841,7 +2962,7 @@
     <div class="the-end-sub">点击继续</div>
   </div>
 
-  <script src="er-shift-data.js?v=3.0.0"></script>
+  <script src="er-shift-data.js?v=3.1.0"></script>
   <script>
     (function () {
       "use strict";
@@ -2951,7 +3072,7 @@
 
       /* ─── Permanent Profile / Talents / Act Saves (localStorage) ─── */
       function loadProfile() {
-        const base = { medals: 0, wins: 0, kills: 0, talents: {}, seenEnemies: [], unlockedAct: 1, clearedActs: [], collectedClues: [] };
+        const base = { medals: 0, wins: 0, kills: 0, talents: {}, seenEnemies: [], unlockedAct: 1, clearedActs: [], collectedClues: [], unlockedStories: [], unlockedNotes: [] };
         try {
           const raw = localStorage.getItem(PROFILE_KEY);
           if (!raw) return base;
@@ -2965,6 +3086,8 @@
             unlockedAct: Math.max(1, Number(p.unlockedAct || 1)),
             clearedActs: Array.isArray(p.clearedActs) ? p.clearedActs : [],
             collectedClues: Array.isArray(p.collectedClues) ? p.collectedClues : [],
+            unlockedStories: Array.isArray(p.unlockedStories) ? p.unlockedStories : [],
+            unlockedNotes: Array.isArray(p.unlockedNotes) ? p.unlockedNotes : [],
           };
         } catch (_) {
           return base;
@@ -3119,13 +3242,14 @@
         const ignoreCap = Boolean(opts && opts.ignoreCap);
         const bonus = modSum("ultChargeBonus");
         let add = Math.max(0, Math.round(pct + (pct > 0 && bonus ? Math.round(bonus * 0.35) : 0)));
+        if (state.ultCharge >= state.ultMax) return 0;
         if (!ignoreCap && add > 0) {
-          const turnCap = Number(v2Cfg().maxUltPerTurn || 25);
+          const turnCap = Number(v2Cfg().maxUltPerTurn || 45);
           const left = Math.max(0, turnCap - (state.ultGainedThisTurn || 0));
           if (left <= 0) {
-            if (!state.ultCapNotified) {
+            if (!state.ultCapNotified && state.ultCharge < state.ultMax) {
               state.ultCapNotified = true;
-              showToast(`本回大招充能已达上限 +${turnCap}%`);
+              showToast(`本回充能已满（+${turnCap}%），下回合继续`);
             }
             return 0;
           }
@@ -3135,8 +3259,10 @@
         state.ultCharge = Math.min(state.ultMax, state.ultCharge + add);
         return add;
       }
-      function getPalpCap() {
-        return ((DATA.STATUSES.palpitation && DATA.STATUSES.palpitation.max) || 3) + modSum("palpitationCapPlus");
+      function reactOnHeroDamage(isMedia) {
+        const ratio = state.hp / Math.max(1, state.maxHp);
+        if (ratio <= 0.35) setHeroMood("panic", "panic");
+        else if (isMedia) setHeroMood("idle", "hit");
       }
 
       /* ─── FX & Helpers ─── */
@@ -3329,6 +3455,7 @@
       /* ─── Acts / Route & New Run ─── */
       function hideAllOverlays() {
         $("titleOverlay").classList.add("hidden");
+        $("routeOverlay").classList.add("hidden");
         $("endOverlay").classList.add("hidden");
         $("endBuildDrawer").classList.add("hidden");
         $("btnToggleEndBuild").setAttribute("aria-expanded", "false");
@@ -3339,6 +3466,7 @@
         $("storyOverlay").classList.add("hidden");
         $("avgOverlay").classList.add("hidden");
         $("presentOverlay").classList.add("hidden");
+        $("bossPhaseBanner").classList.add("hidden");
         $("app").classList.remove("avg-active");
         $("lootStrip").classList.add("hidden");
         $("theEndCurtain").classList.add("hidden");
@@ -3352,7 +3480,16 @@
         state.actIdx = idx;
         state.routeIdx = 0;
         state.routeDone = [];
-        state.activeNode = null;
+        const nodesInit = currentActNodes();
+        state.activeNode = nodesInit[0] || null;
+        state.turn = 1;
+        state.enemies = [];
+        state.hand = [];
+        state.queue = [];
+        state.isBossNode = false;
+        state.bossTheme = "";
+        state.phase2Active = false;
+        state.ultCharge = 0;
         state.nextBattleShield = 0;
         state.bossPrep = null;
         state.endingRoute = "normal";
@@ -3391,6 +3528,7 @@
           state.shield = 0;
         }
         hideAllOverlays();
+        render();
         const openStory = act.openStoryKey && DATA.STORY ? DATA.STORY[act.openStoryKey] : null;
         const enterFirst = () => {
           const nodes = currentActNodes();
@@ -3424,6 +3562,7 @@
               state.items = starterItem && itemById(starterItem) ? [starterItem] : [];
             }
             hideAllOverlays();
+            render();
             openRouteMap();
             return;
           }
@@ -3552,7 +3691,32 @@
         }
       }
 
+      function diceSvg(face, isWin) {
+        const pips = {
+          1: [[32, 32]],
+          2: [[18, 18], [46, 46]],
+          3: [[18, 18], [32, 32], [46, 46]],
+          4: [[18, 18], [46, 18], [18, 46], [46, 46]],
+          5: [[18, 18], [46, 18], [32, 32], [18, 46], [46, 46]],
+          6: [[18, 16], [46, 16], [18, 32], [46, 32], [18, 48], [46, 48]],
+        }[face] || [[32, 32]];
+        const bg = isWin === true ? "#f4e1ad" : (isWin === false ? "#cfd9e6" : "#eef2f7");
+        const bd = isWin === true ? "#ad893e" : "#1d2736";
+        return `<svg class="px" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="4" y="4" width="56" height="56" rx="4" fill="${bg}" stroke="${bd}" stroke-width="3"/>
+          ${pips.map(([x, y]) => `<rect x="${x - 5}" y="${y - 5}" width="10" height="10" rx="1" fill="#1a2330"/>`).join("")}
+        </svg>`;
+      }
+      const CASE_SEAL_SVG = `<svg viewBox="0 0 80 80" aria-hidden="true">
+        <rect x="6" y="6" width="68" height="68" rx="4" fill="#1c2738" stroke="#9bb1cf" stroke-width="3"/>
+        <rect x="14" y="14" width="52" height="52" rx="2" fill="none" stroke="#537ab8" stroke-width="2" stroke-dasharray="4 3"/>
+        <line x1="22" y1="30" x2="58" y2="30" stroke="#d9b56a" stroke-width="3"/>
+        <line x1="22" y1="42" x2="58" y2="42" stroke="#9bb1cf" stroke-width="2"/>
+        <line x1="22" y1="52" x2="46" y2="52" stroke="#9bb1cf" stroke-width="2"/>
+      </svg>`;
+
       function openAvgOverlay(storyObj, onDone) {
+        $("routeOverlay").classList.add("hidden");
         activeAvgStory = storyObj;
         activeAvgIdx = 0;
         activeAvgDone = onDone || null;
@@ -3562,10 +3726,15 @@
         $("avgOverlay").classList.remove("hidden");
       }
 
-      function openStoryOverlay(storyObj, onDone) {
+      function openStoryOverlay(storyObj, onDone, opts) {
         if (!storyObj) { if (onDone) onDone(); return; }
-        if (storyObj.id && Array.isArray(state.seenStories) && !state.seenStories.includes(storyObj.id)) {
-          state.seenStories.push(storyObj.id);
+        $("routeOverlay").classList.add("hidden");
+        if (storyObj.id && !(opts && opts.isReplay)) {
+          if (!Array.isArray(profile.unlockedStories)) profile.unlockedStories = [];
+          if (!profile.unlockedStories.includes(storyObj.id)) {
+            profile.unlockedStories.push(storyObj.id);
+            saveProfile();
+          }
         }
         if (Array.isArray(storyObj.avgSteps) && storyObj.avgSteps.length) {
           openAvgOverlay(storyObj, onDone);
@@ -3633,11 +3802,11 @@
             const isActive = idx === state.actIdx;
             return `
               <button type="button" class="act-tab${isActive ? " is-active" : ""}${cleared ? " is-cleared" : ""}" data-act-idx="${idx}" ${unlocked ? "" : "disabled"}>
-                <div class="act-tab-top"><span>${escapeHtml(a.short)}</span><span>${cleared ? "✓" : (unlocked ? "" : "🔒")}</span></div>
+                <div class="act-tab-top"><span>${escapeHtml(a.short)}</span><span>${cleared ? "已通关" : (unlocked ? "" : "未解锁")}</span></div>
                 <div class="act-tab-sub">${escapeHtml(a.badge || "")}</div>
               </button>`;
           }).join("");
-          $("actMetaBar").innerHTML = `<span>${escapeHtml(act.desc || "")}</span><span style="font-weight:600;color:#2c4364;">点上方已解锁章节可切换重玩</span>`;
+          $("actMetaBar").innerHTML = `<span>${escapeHtml(act.desc || "")}</span><span style="font-weight:700;color:#2c4364;">点上方已解锁章节可切换重玩</span>`;
         } else {
           $("actStrip").innerHTML = "";
           $("actMetaBar").innerHTML = "";
@@ -3647,7 +3816,7 @@
           <span>金币 <strong>${state.coins}</strong></span>
           <span>证物 <strong>${Math.max(state.clues.length, (profile.collectedClues || []).length)}/${(DATA.CLUES || []).length}</strong></span>
           <span>道具 <strong>${state.items.length}/3</strong></span>
-          <span>遗物 <strong>${state.mods.length}</strong></span>
+          <span>器具 <strong>${state.mods.length}</strong></span>
           <span>勋章 <strong>${profile.medals}</strong></span>
         `;
         $("routeTrack").innerHTML = nodes.map((n, i) => {
@@ -3665,7 +3834,7 @@
               </button>
             </div>`;
         }).join("");
-        $("routeFooter").innerHTML = `${escapeHtml(DATA.META.disclaimerLine1)} · ${escapeHtml(DATA.META.disclaimerLine2)}`;
+        $("routeFooter").innerHTML = `刷新页面将重置局内进度，已解锁幕次、勋章与天赋保留 · ${escapeHtml(DATA.META.disclaimerLine1)} · ${escapeHtml(DATA.META.disclaimerLine2)}`;
         $("routeOverlay").classList.remove("hidden");
       }
 
@@ -3675,7 +3844,14 @@
         const node = nodes[stepIdx] || nodes.find((o) => o.id === nodeId);
         if (!node) return;
         state.activeNode = node;
+        state.turn = 1;
+        state.isBossNode = node.type === "boss";
+        state.phase2Active = false;
+        state.enemies = [];
+        state.hand = [];
+        state.queue = [];
         $("routeOverlay").classList.add("hidden");
+        render();
         if (node.type === "shop") {
           openShop(node);
         } else if (node.type === "event") {
@@ -3702,6 +3878,7 @@
         saveProfile();
         const nextIdx = state.actIdx + 1;
         const outro = act.outroStoryKey && DATA.STORY ? DATA.STORY[act.outroStoryKey] : null;
+        const clueId = act.grantClue || null;
         const goNext = () => {
           if (nextIdx < list.length) {
             startAct(nextIdx, true);
@@ -3709,8 +3886,16 @@
             openRouteMap();
           }
         };
-        if (outro) openStoryOverlay(outro, goNext);
-        else goNext();
+        const afterOutro = () => {
+          if (clueId) {
+            addClue(clueId, true);
+            showLootClueDrop(clueId, goNext);
+          } else {
+            goNext();
+          }
+        };
+        if (outro) openStoryOverlay(outro, afterOutro);
+        else afterOutro();
       }
 
       function markNodeDoneAndAdvance() {
@@ -3771,19 +3956,26 @@
       function openArchiveModal() {
         clearPurge();
         const stories = DATA.STORY || {};
+        const unlockedStories = Array.isArray(profile.unlockedStories) ? profile.unlockedStories : [];
         const replayDefs = [
-          stories.globalIntro && { key: "globalIntro", label: "第 1 幕 · 值班室" },
-          stories.afterWave1 && { key: "afterWave1", label: "异象 · 哈基米" },
-          stories.act1Outro && { key: "act1Outro", label: "第 1 幕末 · 账单" },
-          stories.act2Intro && { key: "act2Intro", label: "第 2 幕 · 林晚" },
-          stories.act2Outro && { key: "act2Outro", label: "第 2 幕末 · 裂缝" },
-          stories.act3Intro && { key: "act3Intro", label: "第 3 幕 · 暗流" },
-          stories.act3Outro && { key: "act3Outro", label: "第 3 幕末 · 黑手" },
-          stories.act4Intro && { key: "act4Intro", label: "第 4 幕 · 开场" },
+          stories.globalIntro && { key: "globalIntro", label: "第 1 幕 · 开场", lockedLabel: "第 1 幕 · 未解锁" },
+          stories.afterWave1 && { key: "afterWave1", label: "第 1 幕 · 异象", lockedLabel: "异象片段 · 未解锁" },
+          stories.act1Outro && { key: "act1Outro", label: "第 1 幕 · 尾声", lockedLabel: "第 1 幕尾声 · 未解锁" },
+          stories.act2Intro && { key: "act2Intro", label: "第 2 幕 · 开场", lockedLabel: "第 2 幕 · 未解锁" },
+          stories.act2Outro && { key: "act2Outro", label: "第 2 幕 · 尾声", lockedLabel: "第 2 幕尾声 · 未解锁" },
+          stories.act3Intro && { key: "act3Intro", label: "第 3 幕 · 开场", lockedLabel: "第 3 幕 · 未解锁" },
+          stories.act3Outro && { key: "act3Outro", label: "第 3 幕 · 尾声", lockedLabel: "第 3 幕尾声 · 未解锁" },
+          stories.act4Intro && { key: "act4Intro", label: "第 4 幕 · 开场", lockedLabel: "第 4 幕 · 未解锁" },
         ].filter(Boolean);
         const ownedClues = Array.from(new Set([].concat(state.clues || [], profile.collectedClues || [])));
         const replayHtml = replayDefs.length
-          ? `<div style="font-size:12px;font-weight:700;">剧情回看</div><div class="story-replay-row">${replayDefs.map((r) => `<button type="button" class="story-replay-btn" data-replay-story="${escapeHtml(r.key)}">${escapeHtml(r.label)}</button>`).join("")}</div>`
+          ? `<div style="font-size:12px;font-weight:700;">剧情回看（通关/触发后解锁）</div><div class="story-replay-row">${replayDefs.map((r) => {
+            const sObj = stories[r.key];
+            const unlocked = Boolean(sObj && unlockedStories.includes(sObj.id));
+            return unlocked
+              ? `<button type="button" class="story-replay-btn" data-replay-story="${escapeHtml(r.key)}">${escapeHtml(r.label)}</button>`
+              : `<button type="button" class="story-replay-btn is-locked" disabled>${escapeHtml(r.lockedLabel)}</button>`;
+          }).join("")}</div>`
           : "";
         const profHtml = (DATA.PROFILES || []).map((p) => {
           const unlocked = p.unlock === "always" || (p.unlockByEnemy && profile.seenEnemies.includes(p.unlockByEnemy));
@@ -3791,14 +3983,19 @@
             ? `<div class="archive-card"><div class="archive-head"><span>${escapeHtml(p.name)}</span><span class="archive-role">${escapeHtml(p.role)}</span></div><div class="archive-bio">${escapeHtml(p.bio)}</div></div>`
             : `<div class="archive-card locked"><div class="archive-head"><span>？？？</span><span class="archive-role">${escapeHtml(p.role)}</span></div><div class="archive-bio">尚未遭遇，继续值班解锁档案。</div></div>`;
         }).join("");
+        const noteList = Array.isArray(profile.unlockedNotes) ? profile.unlockedNotes : [];
         const clueHtml = (DATA.CLUES || []).map((c) => {
           const got = ownedClues.includes(c.id);
           return `<div class="clue-row${got ? " got" : ""}"><strong>${got ? escapeHtml(c.title) : "未发现证物"}</strong><span style="color:var(--muted);">${got ? escapeHtml(c.text) : `（${escapeHtml(c.source)}）`}</span></div>`;
         }).join("");
+        const notesHtml = noteList.length
+          ? `<div style="font-size:12px;font-weight:700;margin-top:4px;">检定追加批注</div>${noteList.map((n) => `<div class="clue-row got">${escapeHtml(n)}</div>`).join("")}`
+          : "";
         openModal("病历档案与证物", `
           ${replayHtml}
           <div style="font-size:12px;font-weight:700;">已收集证物（${ownedClues.length}/${(DATA.CLUES || []).length}）</div>
           <div style="display:flex;flex-direction:column;gap:6px;">${clueHtml}</div>
+          ${notesHtml}
           <div style="font-size:12px;font-weight:700;margin-top:6px;">人物与危机档案</div>
           <div class="archive-grid">${profHtml}</div>
         `);
@@ -3820,6 +4017,7 @@
         state.isBossNode = node.type === "boss";
         state.selectedItemIdx = null;
         state.queue = [];
+        state.ultCharge = 0;
         state.ultGainedThisTurn = 0;
         state.ultCapNotified = false;
         const startUlt = modSum("startUltCharge");
@@ -4026,12 +4224,18 @@
           state.stats.breaks++;
           const refund = (v2Cfg().breakRefundUltPct || 15) + talentBonus("breakUltPlus");
           addUlt(refund);
+          let interruptedMsg = "";
+          if (e.chargeSkill && e.chargeCountdown >= 0) {
+            e.chargeCountdown = Math.max(1, (e.chargeSkill.cycle || 3) - 1);
+            e.chargeInterrupted = true;
+            interruptedMsg = " · 蓄力打断!";
+          }
           shakeScreen();
           playSfx("crit");
           const el = $("enemyLineup").querySelector(`[data-enemy-uid="${e.uid}"]`);
           spawnBurst(el, "red");
-          spawnFloat(el, "破防!", "crit", -28);
-          showQuickBanner("BREAK", "破防！", `跳过本回攻击 · 易伤×${v2Cfg().brokenMult || 1.6} · 充能+${refund}%`, "c-rainbow", 420);
+          spawnFloat(el, interruptedMsg ? "蓄力打断!" : "破防!", "crit", -28);
+          showQuickBanner("BREAK", interruptedMsg ? "破防 · 蓄力打断!" : "破防！", `跳过本回攻击 · 易伤×${v2Cfg().brokenMult || 1.6} · 充能+${refund}%`, "c-rainbow", 440);
           setHeroMood("happy", "crit");
         }
       }
@@ -4163,6 +4367,7 @@
           shakeScreen();
           spawnFloat($("heroSpriteWrap"), isForbid ? `反伤 -${dmg}` : `-${dmg}`, "warn");
           if (isMedia) state.ultCharge = Math.max(0, state.ultCharge - (DATA.META.mediaUltLossPct || 8));
+          reactOnHeroDamage(isMedia);
         } else if (blocked > 0) {
           spawnFloat($("heroSpriteWrap"), `挡 ${blocked}`, "shield");
         }
@@ -4182,7 +4387,7 @@
         const isSameBlue = combo.kind === "blue";
         const isSameGreen = combo.kind === "green";
         const isRainbow = combo.kind === "rainbow";
-        const volleyMult = isSameRed ? ((v2Cfg().chainSameDmgMult || 1.5) + talentBonus("chainDmgPct")) : 1;
+        const volleyMult = isSameRed ? ((v2Cfg().chainSameDmgMult || 1.25) + talentBonus("chainDmgPct")) : 1;
         const shieldMult = isSameBlue ? 2 : 1;
         if (combo.kind !== "none" && combo.kind !== "mixed") {
           state.stats.chains++;
@@ -4305,7 +4510,7 @@
             if (eff.cleanse) {
               state.forbidImmune = 0;
               state.statuses = {};
-              spawnFloat($("heroSpriteWrap"), "清负面!", "heal");
+              spawnFloat($("heroSpriteWrap"), "状态清空", "heal");
             }
             if (eff.ultCharge) addUlt(eff.ultCharge);
             if (eff.consumeJunkDmg || eff.consumeJunkShield) {
@@ -4319,13 +4524,6 @@
                 if (jShield > 0) state.shield += jShield;
                 if (target && eff.consumeJunkDmg) dealDamage(target, eff.consumeJunkDmg * junks.length, { isCrit: true });
                 showToast(`已清除 ${junks.length} 张废牌！`, "gold");
-              }
-            }
-            if (def.selfStatus && def.selfStatus.id === "palpitation" && !skipSelfStatus) {
-              state.statuses.palpitation = (state.statuses.palpitation || 0) + Number(def.selfStatus.add || 1);
-              if (state.statuses.palpitation >= getPalpCap()) {
-                state.statuses.palpitation = 0;
-                showToast("心悸满层！下回自动缓解", "warn");
               }
             }
           }
@@ -4391,7 +4589,10 @@
           if (e.brokenTurns > 0) {
             e.brokenTurns = 0;
             e.toughness = e.maxToughness;
-            if (e.chargeSkill && e.chargeCountdown === 0) {
+            if (e.chargeInterrupted) {
+              e.chargeInterrupted = false;
+              spawnFloat(el, "恢复韧性", "shield");
+            } else if (e.chargeSkill && e.chargeCountdown === 0) {
               e.chargeCountdown = Math.max(1, (e.chargeSkill.cycle || 3) - 1);
               spawnFloat(el, "蓄力打断!", "crit");
             } else {
@@ -4422,7 +4623,6 @@
             const res = damageHero(cs.dmg + e.atkBonus, cs.kind === "media", false);
             playSfx(res.dmg > 0 ? "forbid" : "shield");
             showQuickBanner("CHARGE HIT", cs.label || "蓄力重击!", res.dmg > 0 ? `承受 ${res.dmg} 伤害` : "护盾完美挡下!", "c-red", 480);
-            if (res.dmg > 0) setHeroMood("panic", "panic");
             if (cs.addJunk) {
               const jDef = cardById(cs.addJunk);
               if (jDef) {
@@ -4448,7 +4648,6 @@
           } else {
             const res = damageHero(intent.val + e.atkBonus, intent.kind === "media", false);
             playSfx(res.dmg > 0 ? "hit" : "shield");
-            if (res.dmg > 0) setHeroMood("panic", "panic");
             if (state.reflectPct > 0 && res.blocked > 0) {
               dealDamage(e, Math.max(1, Math.round(res.blocked * state.reflectPct)), { isCrit: false });
             }
@@ -4493,10 +4692,11 @@
         state.statuses = {};
         if (u.heal) state.hp = Math.min(state.maxHp, state.hp + u.heal);
         if (u.shield) state.shield += u.shield;
-        const dmg = (u.dmgAll || 24) + state.combo * (u.dmgPerCombo || 2);
+        const dmg = Number(u.dmgAll || 14);
+        const shred = Number(u.shredAll || 1);
         aliveEnemies().forEach((e) => {
-          shredEnemy(e, 1);
-          dealDamage(e, dmg, { isCrit: true, ignoreArmor: true });
+          shredEnemy(e, shred);
+          dealDamage(e, dmg, { isCrit: false });
         });
         await resolvePendingBossPhase2();
         render();
@@ -4519,6 +4719,7 @@
         if (eff.heal) { state.hp = Math.min(state.maxHp, state.hp + eff.heal); spawnFloat($("heroSpriteWrap"), `+${eff.heal} 命`, "heal"); }
         if (eff.diagnoseAll) aliveEnemies().forEach((e) => { e.diagnosed = Math.min(3, e.diagnosed + eff.diagnoseAll); shredEnemy(e, 1); });
         if (eff.energy || eff.draw) drawCards(eff.draw || 1);
+        if (eff.ultCharge) addUlt(eff.ultCharge);
         if (eff.shield) state.shield += eff.shield;
         if (eff.forbidImmune) state.forbidImmune += eff.forbidImmune;
         if (eff.shredJunkOrRedraw) {
@@ -4579,6 +4780,15 @@
             goNext();
           }
         };
+        const act = currentAct();
+        const nodesInAct = currentActNodes();
+        const isLastActNode = Boolean(act && act.outroStoryKey && state.routeIdx >= nodesInAct.length - 1);
+        if (isLastActNode) {
+          // Causal fix: play outro dialogue ("evidence dropped") BEFORE showing loot strip
+          if (node && node.grantClue) addClue(node.grantClue, true);
+          markNodeDoneAndAdvance();
+          return;
+        }
         if (node && node.grantClue) {
           addClue(node.grantClue, true);
           showLootClueDrop(node.grantClue, proceedAfterNode);
@@ -4628,7 +4838,9 @@
         state.phase = "shop";
         const cfg = DATA.SHOP || {};
         const owned = new Set(state.mods.map((m) => m.id));
-        const modPool = shuffle(DATA.MODS.filter((m) => !owned.has(m.id)));
+        const act = currentAct();
+        const noEcon = Boolean((node && node.noEconomyMods) || (act && act.num >= 4));
+        const modPool = shuffle(DATA.MODS.filter((m) => !owned.has(m.id) && (!noEcon || (m.modType !== "coinGainMult" && m.modType !== "coinBonusPerWave"))));
         const cardPool = shuffle(DATA.CARDS.filter((c) => c.rarity === "reward" && !c.isJunk));
         const itemPool = shuffle(DATA.ITEMS || []);
         const clueDef = node && node.grantClue && !state.clues.includes(node.grantClue)
@@ -4652,14 +4864,14 @@
 
       function renderShop() {
         $("shopCoins").textContent = `金 ${state.coins}`;
-        $("shopStatusLine").textContent = `生命 ${state.hp}/${state.maxHp} · 牌库 ${state.masterDeck.length} 张 · 每战换牌 ${getRedrawPerBattle()} 次 · 道具 ${state.items.length}/3 · 遗物 ${state.mods.length}`;
+        $("shopStatusLine").textContent = `生命 ${state.hp}/${state.maxHp} · 牌库 ${state.masterDeck.length} 张 · 每战换牌 ${getRedrawPerBattle()} 次 · 道具 ${state.items.length}/3 · 器具 ${state.mods.length}`;
         $("shopGrid").innerHTML = state.shopItems.map((slot, idx) => {
           const it = (slot.kind === "card" || slot.kind === "mod" || slot.kind === "item") ? slot.item : slot;
           const isCursed = slot.kind === "mod" && Boolean(it.isCursed);
           const isClue = slot.kind === "clue";
           const isUpg = slot.kind === "upgrade";
           const beltFull = slot.kind === "item" && state.items.length >= 3;
-          const tLabel = isClue ? "附赠残页" : (slot.kind === "card" ? "新卡" : (slot.kind === "mod" ? (isCursed ? "代价遗物" : "遗物") : (slot.kind === "item" ? "急救道具" : (isUpg ? "强化" : (slot.kind === "redraw_cap" ? "换牌扩容" : (slot.kind === "purge" ? "删牌" : "补给"))))));
+          const tLabel = isClue ? "附赠残页" : (slot.kind === "card" ? "新卡" : (slot.kind === "mod" ? (isCursed ? "风险器具" : "随身器具") : (slot.kind === "item" ? "急救道具" : (isUpg ? "强化" : (slot.kind === "redraw_cap" ? "换牌扩容" : (slot.kind === "purge" ? "删牌" : "补给"))))));
           const tCls = slot.kind === "card" ? "is-card" : (slot.kind === "item" || slot.kind === "redraw_cap" ? "is-item" : (isCursed ? "is-cursed" : (isUpg ? "is-upg" : (isClue ? "is-clue" : ""))));
           const priceTxt = slot.sold ? "已领取" : (isClue ? "免费" : (beltFull ? "腰带已满" : `${slot.price} 金`));
           return `
@@ -4776,7 +4988,9 @@
         state.phase = "reward";
         const cfg = DATA.SHOP || {};
         const owned = new Set(state.mods.map((m) => m.id));
-        const modPool = shuffle(DATA.MODS.filter((m) => !owned.has(m.id)));
+        const act = currentAct();
+        const noEcon = Boolean((node && node.noEconomyMods) || (act && act.num >= 4));
+        const modPool = shuffle(DATA.MODS.filter((m) => !owned.has(m.id) && (!noEcon || (m.modType !== "coinGainMult" && m.modType !== "coinBonusPerWave"))));
         const cardPool = shuffle(DATA.CARDS.filter((c) => c.rarity === "reward" && !c.isJunk));
         const hasUpgradable = state.masterDeck.some(canUpgradeCard);
         const thirdOpt = hasUpgradable
@@ -4795,7 +5009,7 @@
           return `
             <button type="button" class="reward-item${isCursed ? " is-cursed" : ""}${isUpg ? " is-upg" : ""}" data-reward-idx="${idx}">
               <div class="reward-icon c-${escapeHtml(it.color || "green")}">${svgIcon(it.iconKey, 28)}</div>
-              <span class="reward-type ${o.kind === "card" ? "is-card" : (isCursed ? "is-cursed" : (isUpg ? "is-upg" : ""))}">${o.kind === "card" ? "新卡" : (isCursed ? "代价遗物" : (isUpg ? "强化" : "遗物"))}</span>
+              <span class="reward-type ${o.kind === "card" ? "is-card" : (isCursed ? "is-cursed" : (isUpg ? "is-upg" : ""))}">${o.kind === "card" ? "新卡" : (isCursed ? "风险器具" : (isUpg ? "强化" : "随身器具"))}</span>
               <div style="font-size:15px;font-weight:700;">${escapeHtml(it.name)}</div>
               <div style="font-size:12px;font-weight:500;color:var(--muted);">${escapeHtml(it.short)}</div>
               ${isCursed && it.curseText ? `<div class="curse-line">代价：${escapeHtml(it.curseText)}</div>` : ""}
@@ -4809,8 +5023,20 @@
         state.phase = isWin ? "win" : "lose";
         const endKey = isWin ? (state.endingRoute || "normal") : "bad";
         const ed = (DATA.ENDINGS || {})[endKey] || {};
-        playSfx(isWin ? "win" : "lose");
-        $("endPortraitImg").setAttribute("src", isWin ? DATA.META.assets.partner.happy : DATA.META.assets.partner.oops);
+        playSfx(isWin && endKey === "happy" ? "win" : "lose");
+        const pImg = $("endPortraitImg");
+        const sealSlot = $("endSealSlot");
+        if (endKey === "happy") {
+          pImg.setAttribute("src", DATA.META.assets.partner.happy);
+          pImg.classList.remove("hidden");
+          if (sealSlot) sealSlot.classList.add("hidden");
+        } else {
+          pImg.classList.add("hidden");
+          if (sealSlot) {
+            sealSlot.innerHTML = endKey === "bad" ? DOCTOR_SILHOUETTE_SVG : CASE_SEAL_SVG;
+            sealSlot.classList.remove("hidden");
+          }
+        }
         $("endKicker").textContent = ed.kicker || (isWin ? "NORMAL ENDING" : "BAD ENDING");
         $("endTitle").textContent = ed.title || (isWin ? "夜班收工" : `止步第 ${(currentAct() && currentAct().num) || 1} 幕`);
         const hlEl = $("endHeadline");
@@ -4886,16 +5112,16 @@
             <span>累计击败 <strong>${profile.kills}</strong></span>
           </div>
           <div class="talent-grid">${tHtml}</div>
-          <div style="font-size:11px;font-weight:500;color:var(--muted);">击败任意敌人 +1 勋章，通关 Boss 额外 +5 勋章；天赋升级自动保存至浏览器本地。</div>
+          <div style="font-size:11px;font-weight:500;color:var(--muted);">击败任意敌人 +1 勋章，通关 Boss 额外 +5 勋章；刷新页面将重置局内进度，已解锁幕次、勋章与天赋保留。</div>
         `);
       }
       function openDeckModal() {
         clearPurge();
         const modsHtml = state.mods.length
           ? `<div class="build-list">${state.mods.map((m) => `<span class="build-chip ${m.isCursed ? "cursed" : "mod"}">${escapeHtml(m.name)}（${escapeHtml(m.short)}${m.curseText ? `｜代价：${escapeHtml(m.curseText)}` : ""}）</span>`).join("")}</div>`
-          : `<div style="font-size:12px;color:var(--muted);">暂无遗物</div>`;
-        openModal(`卡组（${state.masterDeck.length} 张）与遗物（${state.mods.length}）`, `
-          <div style="font-size:12px;font-weight:700;">当前遗物 · 每战换牌上限 ${getRedrawPerBattle()} 次</div>${modsHtml}
+          : `<div style="font-size:12px;color:var(--muted);">暂无随身器具</div>`;
+        openModal(`卡组（${state.masterDeck.length} 张）与随身器具（${state.mods.length}）`, `
+          <div style="font-size:12px;font-weight:700;">当前随身器具 · 每战换牌上限 ${getRedrawPerBattle()} 次</div>${modsHtml}
           <div style="font-size:12px;font-weight:700;">完整卡组</div>
           <div class="pile-grid">${state.masterDeck.map((c) => { const d = resolveCard(c); return d ? `<div class="mini-card c-${escapeHtml(d.color)}${d.upgradeLv ? " is-upgraded" : ""}"><div class="mini-card-top"><span>${escapeHtml(d.name)}</span></div><div class="mini-card-sub">${escapeHtml(d.short)}</div></div>` : ""; }).join("")}</div>
         `);
@@ -4904,11 +5130,11 @@
         clearPurge();
         openModal("玩法速览", `
           <div style="font-size:12.5px;font-weight:500;line-height:1.6;">
-            <strong>1. 路线与天赋</strong>：沿夜班路线推进，经历双危、商店、精英与终局 Boss；击败敌人获得勋章升级永久天赋。<br/>
-            <strong>2. 三牌齐射</strong>：每回合发 5 张牌，点击任意 3 张填入队列（点击队列槽可退回重排），点 <strong>出击!</strong> 按 1→2→3 顺序连发演出。<br/>
-            <strong>3. 三连爆发</strong>：3 张同色触发强化（3红强攻×1.5、3蓝护盾翻倍反震、3绿回血抽牌充能），红+蓝+绿触发彩虹连携全场削韧。<br/>
-            <strong>4. 硬甲与破防</strong>：敌人黄条未空时受击 ×0.45（硬甲）；敲碎黄条触发 <strong>破防!</strong>（跳过本回攻击、受击 ×1.6、返 +15% 充能）；单发倍率封顶 ×2.4。<br/>
-            <strong>5. 必杀与道具</strong>：左下 3 格急救道具 0 费即用，每战共用换牌次数（初始 2 次，可在商店扩容）；单回合大招充能上限 +25%，满 100% 点击即放。
+            <strong>1. 4 幕与存档</strong>：每幕通关自动解锁并保留证物、勋章与天赋；刷新页面仅重置局内战斗进度。<br/>
+            <strong>2. 三牌齐射</strong>：每回合发 5 张牌，点击任意 3 张填入队列（点击队列槽可退回重排），点 <strong>出击!</strong> 按 1→2→3 连发。<br/>
+            <strong>3. 三连爆发</strong>：3 张同色触发强化（3红威力×1.25并群伤6、3蓝护盾翻倍反震、3绿回血抽牌充能），红+蓝+绿触发彩虹连携。<br/>
+            <strong>4. 硬甲与破防</strong>：敌人黄条未空时受击 ×0.45；敲碎黄条触发 <strong>破防!</strong>（跳过本回攻击、受击 ×1.6、返 +15% 充能）；若敌人在蓄力则立刻打断！<br/>
+            <strong>5. 战术支援与换牌</strong>：每战大招从 0% 起手，2–3 回合可满；左下 <strong>牌库</strong> 抽空自动重洗，每战共用换牌次数（可在商店扩容）。
           </div>
           <div class="footer-note">${escapeHtml(DATA.META.disclaimerLine1)}<br/>${escapeHtml(DATA.META.disclaimerLine2)}</div>
         `);
@@ -4922,8 +5148,6 @@
         const sp = $("heroShieldPill");
         sp.textContent = `盾 ${state.shield}`;
         sp.className = "shield-pill" + (state.shield > 0 ? "" : " zero");
-        $("heroPalp").textContent = `${state.statuses.palpitation || 0}/${getPalpCap()}`;
-        $("heroCombo").textContent = state.combo;
         $("heroMedals").textContent = profile.medals;
       }
 
@@ -4966,9 +5190,11 @@
             return `<span class="tag-chip" style="background:${escapeHtml(td.soft)};color:${escapeHtml(td.color)}">${escapeHtml(td.short)}</span>`;
           }).join("");
           const chargeHtml = (e.chargeSkill && !dead)
-            ? (e.chargeCountdown === 0
-              ? `<div class="charge-warn-pill is-urgent">危险：下回合${escapeHtml(e.chargeSkill.label)}!</div>`
-              : `<div class="charge-warn-pill">蓄力：${e.chargeCountdown}回后${escapeHtml(e.chargeSkill.label)}</div>`)
+            ? (e.brokenTurns > 0 && e.chargeInterrupted
+              ? `<div class="charge-warn-pill">蓄力打断!</div>`
+              : (e.chargeCountdown === 0
+                ? `<div class="charge-warn-pill is-urgent">危险：下回合${escapeHtml(e.chargeSkill.label)}!</div>`
+                : `<div class="charge-warn-pill">蓄力：${e.chargeCountdown}回后${escapeHtml(e.chargeSkill.label)}</div>`))
             : "";
           const phaseChip = e.isBoss
             ? `<span class="boss-phase-chip${e.phase === 2 ? " is-p2" : ""}">P${e.phase} / 2</span>`
@@ -5047,25 +5273,28 @@
         pickBtn.disabled = state.phase !== "battle" || state.redrawLeft <= 0;
         $("btnRedraw").textContent = "整手重抽";
         $("btnRedraw").disabled = state.phase !== "battle" || state.redrawLeft <= 0 || state.hand.length === 0;
-        $("drawCount").textContent = state.drawPile.length;
-        $("discardCount").textContent = state.discardPile.length;
+        const deckBtn = $("btnDeckPile");
+        if (deckBtn) deckBtn.setAttribute("title", `待抽 ${state.drawPile.length} · 弃牌 ${state.discardPile.length}（抽空自动重洗弃牌堆）`);
+        if ($("deckPileCount")) $("deckPileCount").textContent = state.drawPile.length;
 
         const tgt = currentTarget();
         $("handArea").innerHTML = state.hand.map((inst) => {
           const d = resolveCard(inst); if (!d) return "";
           const cm = DATA.META.colors[d.color] || { short: "" };
           const isHit = !d.isJunk && tgt && cardCounters(d, tgt);
+          const isForbidLive = !d.isJunk && state.forbidImmune <= 0 && tgt && cardForbids(d, tgt) && tgt.diagnosed <= 0;
           const isText = /[\u4e00-\u9fa5]/.test(String(d.heroVal || "")) && String(d.heroVal).length >= 2;
           const isPicked = Boolean(state.redrawSelectMode && state.redrawPicked && state.redrawPicked.has(inst.uid));
           return `
-            <button type="button" class="game-card color-${escapeHtml(d.color)}${isHit ? " is-counter" : ""}${d.upgradeLv ? " is-upgraded" : ""}${isPicked ? " is-redraw-sel" : ""}" data-card-uid="${inst.uid}" title="${escapeHtml(d.note || d.short)}">
+            <button type="button" class="game-card color-${escapeHtml(d.color)}${isHit && !isForbidLive ? " is-counter" : ""}${isForbidLive ? " is-forbid-live" : ""}${d.upgradeLv ? " is-upgraded" : ""}${isPicked ? " is-redraw-sel" : ""}" data-card-uid="${inst.uid}" title="${escapeHtml(d.note || d.short)}">
               <div class="card-head">
                 <span>${escapeHtml(cm.short)}</span>
                 <span class="card-badges">
+                  ${isForbidLive ? `<span class="c-badge forbid-live">${svgIcon("hazard", 10)}禁用</span>` : ""}
                   ${d.upgradeLv ? `<span class="c-badge upg">+${d.upgradeLv > 1 ? d.upgradeLv : ""}</span>` : ""}
-                  ${isHit ? `<span class="c-badge mult">×${escapeHtml(d.counterMult || 2)}</span>` : ""}
+                  ${isHit && !isForbidLive ? `<span class="c-badge mult">×${escapeHtml(d.counterMult || 2)}</span>` : ""}
                   ${d.exhaust && !d.isJunk ? `<span class="c-badge exhaust">耗</span>` : ""}
-                  ${(d.forbidFlags || []).length ? `<span class="c-badge forbid">忌</span>` : ""}
+                  ${!isForbidLive && (d.forbidFlags || []).length ? `<span class="c-badge forbid">忌</span>` : ""}
                 </span>
               </div>
               <div class="card-hero">
@@ -5074,7 +5303,7 @@
               </div>
               <div class="card-foot">
                 <div class="card-name-row">${svgIcon(d.iconKey, 15)}<span class="card-name">${escapeHtml(d.name)}</span></div>
-                <div class="card-sub">${escapeHtml(d.sub || d.short)}</div>
+                <div class="card-sub">${escapeHtml(isForbidLive ? "当前目标禁用" : (d.sub || d.short))}</div>
               </div>
             </button>`;
         }).join("");
@@ -5179,8 +5408,17 @@
         if (ev.target === $("lootStrip")) dismissLootStrip(false);
       });
 
-      $("btnDrawPile").addEventListener("click", () => openModal(`待抽牌堆（${state.drawPile.length}）`, `<div class="pile-grid">${state.drawPile.map((c) => { const d = resolveCard(c); return d ? `<div class="mini-card c-${escapeHtml(d.color)}${d.upgradeLv ? " is-upgraded" : ""}"><div class="mini-card-top"><span>${escapeHtml(d.name)}</span></div><div class="mini-card-sub">${escapeHtml(d.short)}</div></div>` : ""; }).join("")}</div>`));
-      $("btnDiscardPile").addEventListener("click", () => openModal(`弃牌堆（${state.discardPile.length}）`, `<div class="pile-grid">${state.discardPile.map((c) => { const d = resolveCard(c); return d ? `<div class="mini-card c-${escapeHtml(d.color)}${d.upgradeLv ? " is-upgraded" : ""}"><div class="mini-card-top"><span>${escapeHtml(d.name)}</span></div><div class="mini-card-sub">${escapeHtml(d.short)}</div></div>` : ""; }).join("")}</div>`));
+      $("btnDeckPile").addEventListener("click", () => {
+        const renderCards = (arr) => arr.length
+          ? arr.map((c) => { const d = resolveCard(c); return d ? `<div class="mini-card c-${escapeHtml(d.color)}${d.upgradeLv ? " is-upgraded" : ""}"><div class="mini-card-top"><span>${escapeHtml(d.name)}</span></div><div class="mini-card-sub">${escapeHtml(d.short)}</div></div>` : ""; }).join("")
+          : `<div style="font-size:12px;color:var(--muted);">空</div>`;
+        openModal(`牌库（抽空自动重洗弃牌堆）`, `
+          <div style="font-size:12px;font-weight:700;">待抽（${state.drawPile.length}）</div>
+          <div class="pile-grid">${renderCards(state.drawPile)}</div>
+          <div style="font-size:12px;font-weight:700;margin-top:6px;">弃牌堆（${state.discardPile.length}）</div>
+          <div class="pile-grid">${renderCards(state.discardPile)}</div>
+        `);
+      });
 
       $("heroSpriteWrap").addEventListener("click", () => {
         playSfx("select");
@@ -5219,9 +5457,16 @@
         const map = DATA.PRESENT_CASE.mapping || {};
         state.endingRoute = map[selectedPresentId] || "normal";
         $("presentOverlay").classList.add("hidden");
-        playSfx("crit");
-        shakeScreen();
-        playTheEndAndFinish(true);
+        const afterMap = DATA.PRESENT_CASE.afterStories || {};
+        const afterStory = afterMap[state.endingRoute] || null;
+        if (afterStory) {
+          playSfx("forbid");
+          openStoryOverlay(afterStory, () => playTheEndAndFinish(true));
+        } else {
+          playSfx("crit");
+          shakeScreen();
+          playTheEndAndFinish(true);
+        }
       });
       $("routeTrack").addEventListener("click", (ev) => {
         const b = ev.target.closest("[data-route-step]");
@@ -5281,23 +5526,90 @@
       });
       $("modalBody").addEventListener("click", (ev) => {
         const replayBtn = ev.target.closest("[data-replay-story]");
-        if (replayBtn && DATA.STORY) {
+        if (replayBtn && !replayBtn.disabled && DATA.STORY) {
           const sObj = DATA.STORY[replayBtn.dataset.replayStory];
-          if (sObj) openStoryOverlay(sObj);
+          const unlocked = Boolean(sObj && Array.isArray(profile.unlockedStories) && profile.unlockedStories.includes(sObj.id));
+          if (unlocked) {
+            const returnToRoute = state.phase === "route";
+            closeModalClean();
+            openStoryOverlay(sObj, () => {
+              if (returnToRoute) openRouteMap();
+            }, { isReplay: true });
+          }
           return;
         }
         const evBtn = ev.target.closest("[data-event-choice]");
         if (evBtn && activeEventData) {
           const ch = activeEventData.choices[Number(evBtn.dataset.eventChoice)];
           const afterCb = afterEventAction;
-          activeEventData = null;
-          afterEventAction = null;
-          $("modalBody").innerHTML = "";
-          closeModalClean();
           const finishEvent = () => {
             if (afterCb) afterCb();
             else markNodeDoneAndAdvance();
           };
+          if (ch && ch.diceCheck) {
+            const dcCfg = ch.diceCheck;
+            activeEventData = null;
+            afterEventAction = null;
+            const rolled = 1 + Math.floor(Math.random() * 6);
+            const passed = rolled >= Number(dcCfg.dc || 4);
+            openModal(dcCfg.title || "D6 调查检定", `
+              <div class="dice-box">
+                <div class="dice-die is-rolling" id="diceDie">${diceSvg(1)}</div>
+                <div id="diceStatus" style="font-size:13px;font-weight:700;color:#dce5f2;">掷骰检定中…</div>
+              </div>
+            `, { dark: true });
+            let ticks = 0;
+            const spin = setInterval(() => {
+              ticks++;
+              const dieEl = $("diceDie");
+              if (!dieEl) { clearInterval(spin); return; }
+              if (ticks < 6) {
+                dieEl.innerHTML = diceSvg(1 + Math.floor(Math.random() * 6));
+                playSfx("select");
+              } else {
+                clearInterval(spin);
+                dieEl.classList.remove("is-rolling");
+                dieEl.innerHTML = diceSvg(rolled, passed);
+                const eff = passed ? (dcCfg.successEffect || {}) : (dcCfg.failEffect || {});
+                if (eff.heal) state.hp = Math.min(state.maxHp, state.hp + eff.heal);
+                if (eff.hpCost) state.hp = Math.max(1, state.hp - eff.hpCost);
+                if (eff.coins) gainCoins(eff.coins);
+                if (eff.coinCost) state.coins = Math.max(0, state.coins - eff.coinCost);
+                if (eff.randomItem) addItem(pick(DATA.ITEMS || []));
+                if (eff.clueId) addClue(eff.clueId, true);
+                if (eff.unlockNote && dcCfg.note) {
+                  if (!Array.isArray(profile.unlockedNotes)) profile.unlockedNotes = [];
+                  if (!profile.unlockedNotes.includes(dcCfg.note)) {
+                    profile.unlockedNotes.push(dcCfg.note);
+                    saveProfile();
+                  }
+                }
+                playSfx(passed ? "chain" : "forbid");
+                const box = $("modalBody");
+                if (box) {
+                  box.innerHTML = `
+                    <div class="dice-box">
+                      <div class="dice-die">${diceSvg(rolled, passed)}</div>
+                      <span class="dice-result-badge${passed ? "" : " is-fail"}">D6 = ${rolled} · ${escapeHtml(passed ? (dcCfg.successTitle || "成功") : (dcCfg.failTitle || "波折"))}</span>
+                      <div class="story-event-body" style="max-width:440px;">${escapeHtml(passed ? (dcCfg.successText || "") : (dcCfg.failText || ""))}</div>
+                      ${passed && dcCfg.note ? `<div class="story-event-note" style="align-self:center;">${escapeHtml(dcCfg.note)}</div>` : ""}
+                      <button type="button" class="btn story-cta" id="btnDiceDone" style="margin-top:6px;">继续</button>
+                    </div>`;
+                  const doneBtn = $("btnDiceDone");
+                  if (doneBtn) doneBtn.onclick = () => {
+                    closeModalClean();
+                    if (eff.clueId) showLootClueDrop(eff.clueId, finishEvent);
+                    else finishEvent();
+                  };
+                }
+              }
+            }, 75);
+            return;
+          }
+          activeEventData = null;
+          afterEventAction = null;
+          $("modalBody").innerHTML = "";
+          closeModalClean();
           if (ch && ch.effect) {
             if (ch.effect.heal) state.hp = Math.min(state.maxHp, state.hp + ch.effect.heal);
             if (ch.effect.hpCost) state.hp = Math.max(1, state.hp - ch.effect.hpCost);
@@ -5306,6 +5618,7 @@
               showToast(`下战开场护盾 +${ch.effect.nextShield}`, "gold");
             }
             if (ch.effect.coins) gainCoins(ch.effect.coins);
+            if (ch.effect.coinCost) state.coins = Math.max(0, state.coins - ch.effect.coinCost);
             if (ch.effect.randomItem) addItem(pick(DATA.ITEMS || []));
             if (ch.effect.addJunk) {
               const jDef = cardById(ch.effect.addJunk);
