@@ -7,11 +7,11 @@
 
   root.ER_SHIFT_DATA = {
     META: {
-      title: "疯狂急诊室 · 床旁反制战",
-      shortTitle: "ER-SHIFT V2 · 床旁反制",
+      title: "夜班回响",
+      shortTitle: "夜班回响",
       version: "V2.0",
-      difficultyLabel: "6 节点路线 · 选 3 齐射",
-      subtitle: "横版左右对峙 · 任意选 3 牌三连齐射 · 零精力卡死 · 慢慢思考",
+      difficultyLabel: "单元剧悬疑 · 多结局",
+      subtitle: "窗外灰透了。你看见的，是病人，还是他们的执念？",
       disclaimerLine1: "公益免费无广告 · 角色二创参考：ZipZipPipe",
       disclaimerLine2: "娱乐简化机制，不构成正式医疗建议",
       initial: {
@@ -167,7 +167,15 @@
           "输液架旁蹲着一只竖起猫耳的身影，正朝这边急急挥手：",
           "「别揉了！前面有东西醒了，小心！」",
         ],
-        cta: "迎战",
+        avgSteps: [
+          { speaker: "我", text: "我叫 ██████。\n二十三岁，规培第二年。", mood: "idle" },
+          { speaker: "我", text: "早上七点半查房，写了一下午的病历，晚八点扒拉了两口早就冷了的外卖。十一点半，值班室窗外黑透了。", mood: "idle" },
+          { speaker: "我", text: "敲下最后一行病程，点击保存，关掉屏幕。", mood: "idle" },
+          { speaker: "我", text: "顺手摸出手机查明天的排班，划过相册时，最底端那张大一的开学合照一闪而过——一直没删，也再没点开过。锁屏，收进兜里。", mood: "idle" },
+          { speaker: "我", text: "揉着酸胀的眼睛望向没人的走廊尽头——输液架旁蹲着一只竖起猫耳的身影，正朝这边急急挥手。", mood: "idle" },
+          { speaker: "哈基米", text: "「别揉了！前面有东西醒了，小心！」", mood: "panic", shake: true, cta: "迎战！" },
+        ],
+        cta: "迎战！",
       },
       afterWave1: {
         id: "after_wave1",
@@ -251,8 +259,8 @@
       { id: "prof_hakimi", name: "哈基米", role: "夜班助手", unlock: "always", bio: "不知从何时起出现在走廊里的猫耳助手，自称最得力的搭档，其余来历暂未多说。" },
       { id: "prof_linwan", name: "林晚", role: "单元 1 · 12 床家属", unlockByEnemy: "boss_media", bio: "急诊走廊里被近一万块检查单与沉默逼慌的女儿。从在线 3 人的求助，滑向再难按下的关闭键。" },
       { id: "prof_luming", name: "陆明", role: "同科师姐", unlockByEnemy: "rumor_storm", bio: "下周即将出科答辩的高年级师姐。站在交接灯下，把一张空白说明纸推过桌面。" },
-      { id: "prof_boss_media", name: "热搜投诉大风暴", role: "单元 1 Boss", unlockByEnemy: "boss_media", bio: "由失真的标题、围观的怒气与接连炸开的打赏凝成。连最初开口的那双手，都已经被它推着走。" },
-      { id: "prof_boss_sepsis", name: "复合急诊重症王", role: "后续 Boss", unlockByEnemy: "boss_sepsis", bio: "多重感染叠加的夜班噩梦，半血进入败血风暴并重置 5 格韧性，必须抓准破防窗口。" },
+      { id: "prof_boss_media", name: "热搜投诉大风暴", role: "终局 Boss · Ⅰ", unlockByEnemy: "boss_media", bio: "由失真的标题、围观的怒气与接连炸开的打赏凝成。连最初开口的那双手，都已经被它推着走。" },
+      { id: "prof_boss_sepsis", name: "复合急诊重症王", role: "终局 Boss · Ⅱ", unlockByEnemy: "boss_sepsis", bio: "多重感染叠加的夜班噩梦，半血进入败血风暴并重置 5 格韧性，必须抓准破防窗口。" },
     ],
 
     /* Boss 战前病例推理抉择 */

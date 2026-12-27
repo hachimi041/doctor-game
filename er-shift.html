@@ -1322,6 +1322,7 @@
     .btn.sec { background: var(--surface); color: var(--ink); }
     .btn.sec:hover:not(:disabled) { background: #e3dcd0; }
     .btn.gold { background: var(--amber); color: var(--ink); }
+    .btn.gold:hover:not(:disabled) { background: #e0961c; color: var(--ink); }
 
     /* ─── 6-Node Horizontal Route Map ─── */
     .route-status-bar {
@@ -1561,10 +1562,32 @@
     @media (max-width: 760px) {
       body { align-items: stretch; }
       .app { height: 100dvh; padding: 6px 6px 6px; gap: 5px; }
-      .topbar { height: 34px; gap: 4px; }
-      .topbar-chip { height: 30px; padding: 0 6px; font-size: 10.5px; }
-      .topbar-chip.icon-btn { width: 30px; }
-      .node-banner { height: 30px; padding: 0 7px; font-size: 11px; }
+      .topbar {
+        height: auto;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        grid-template-areas:
+          "banner banner"
+          "left right";
+        align-items: center;
+        gap: 4px 6px;
+      }
+      .topbar > .topbar-group:first-child { grid-area: left; gap: 4px; }
+      .topbar > .node-banner {
+        grid-area: banner;
+        width: 100%;
+        justify-content: center;
+        height: 28px;
+        padding: 0 10px;
+        font-size: 12px;
+      }
+      .topbar > .topbar-group:last-child {
+        grid-area: right;
+        justify-content: flex-end;
+        gap: 4px;
+      }
+      .topbar-chip { height: 28px; padding: 0 6px; font-size: 10.5px; }
+      .topbar-chip.icon-btn { width: 28px; }
       .node-turn { display: none; }
 
       .vs-stage {
@@ -1736,6 +1759,10 @@
       font-weight: 700;
       padding: 9px 22px;
     }
+    .btn.story-cta:hover:not(:disabled) {
+      background: #a4acf3;
+      color: #10131a;
+    }
     .panel.dark-mode .modal-head {
       border-bottom-color: #262e35;
     }
@@ -1894,6 +1921,139 @@
       cursor: pointer;
     }
     .story-replay-btn:hover { border-color: var(--green); }
+
+    /* ─── AVG Bottom Dialogue Layer (Prologue, no blur, sharp 2px frame) ─── */
+    .avg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 220;
+      background: rgba(11, 14, 17, 0.44);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 16px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .avg-overlay.hidden,
+    .avg-next-hint.hidden,
+    #btnAvgCta.hidden { display: none; }
+    .avg-skip-btn {
+      position: absolute;
+      top: 54px;
+      right: 18px;
+      z-index: 4;
+      min-height: 34px;
+      padding: 0 14px;
+      background: #14191d;
+      color: #f4f6f4;
+      border: 2px solid #eef1ef;
+      border-radius: 4px;
+      box-shadow: 2px 2px 0 #090c0f;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .avg-skip-btn:hover { background: #262f37; color: #f4f6f4; }
+    .avg-skip-btn:active { transform: translate(1px, 1px); box-shadow: none; }
+    .avg-stage-row {
+      position: relative;
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-end;
+      padding-right: clamp(4px, 4vw, 56px);
+      margin-bottom: -2px;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .app.avg-active .hero-zone { visibility: hidden; }
+    .avg-portrait {
+      width: clamp(190px, 28vw, 310px);
+      max-height: 54vh;
+      object-fit: contain;
+      display: block;
+    }
+    @keyframes avgShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(4px); }
+    }
+    .avg-portrait.is-shake { animation: avgShake 0.36s ease; }
+    .avg-box-wrap {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    .avg-speaker {
+      position: absolute;
+      top: -27px;
+      left: 12px;
+      padding: 4px 14px;
+      background: #8b94e6;
+      color: #10131a;
+      border: 2px solid #eef1ef;
+      border-bottom: 0;
+      border-radius: 4px 4px 0 0;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 3;
+    }
+    .avg-speaker.is-self {
+      background: #f6f3ec;
+      color: #1b2220;
+    }
+    .avg-box {
+      background: #14191d;
+      color: #eef1ef;
+      border: 2px solid #eef1ef;
+      border-radius: 4px;
+      padding: 16px 20px 14px;
+      box-shadow: 0 0 0 2px #14191d, 3px 3px 0 #090c0f;
+      outline: 2px solid #3c4752;
+      outline-offset: -6px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 124px;
+    }
+    .avg-text {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.72;
+      color: #f2f5f3;
+      white-space: pre-line;
+    }
+    .avg-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: auto;
+    }
+    .avg-prog {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #9ba5a8;
+      font-variant-numeric: tabular-nums;
+    }
+    .avg-next-hint {
+      font-size: 12px;
+      font-weight: 700;
+      color: #b7bff8;
+    }
+    @media (max-width: 760px) {
+      .avg-overlay { padding: 10px; }
+      .avg-skip-btn { top: 72px; right: 10px; min-height: 32px; padding: 0 11px; font-size: 12px; }
+      .avg-stage-row { justify-content: center; padding-right: 0; margin-bottom: -2px; }
+      .avg-portrait { width: 176px; max-height: 40vh; }
+      .avg-box { padding: 13px 14px 12px; min-height: 116px; }
+      .avg-text { font-size: 14px; line-height: 1.65; }
+    }
   </style>
 </head>
 <body>
@@ -1910,8 +2070,8 @@
       </div>
       <div class="topbar-group">
         <button class="topbar-chip" id="btnMods" type="button">遗物 <span id="modCount">0</span></button>
-        <button class="topbar-chip" id="btnArchiveTop" type="button">病历档案</button>
-        <button class="topbar-chip" id="btnProfileTop" type="button">档案</button>
+        <button class="topbar-chip" id="btnArchiveTop" type="button">病历</button>
+        <button class="topbar-chip" id="btnProfileTop" type="button">天赋</button>
         <button class="topbar-chip icon-btn" id="btnHelp" type="button" title="玩法手册">?</button>
         <button class="topbar-chip icon-btn" id="btnMute" type="button" title="静音"></button>
       </div>
@@ -1919,7 +2079,7 @@
 
     <!-- Horizontal Side-by-Side VS Corridor Stage -->
     <main class="vs-stage" id="stage">
-      <div class="corridor-sign" id="corridorSign">ER-SHIFT · 床旁反制走廊</div>
+      <div class="corridor-sign" id="corridorSign">夜班回响 · 急诊走廊</div>
       <div class="corridor-window w1" aria-hidden="true"></div>
       <div class="corridor-window w2" aria-hidden="true"></div>
 
@@ -2014,14 +2174,12 @@
       <div class="title-grid">
         <div class="title-hero-frame"><img id="titleHeroImg" alt="值班搭档" /></div>
         <div style="display:flex;flex-direction:column;gap:12px;">
-          <span class="kicker" id="titleKicker">ER-SHIFT V2.0 · 独立重塑</span>
-          <h1 class="title-h1" id="titleH1">疯狂急诊室 · 床旁反制战</h1>
+          <h1 class="title-h1" id="titleH1">夜班回响</h1>
           <p class="title-sub" id="titleSub"></p>
           <div class="pill-row">
-            <span class="info-tag">横版左右对峙</span>
-            <span class="info-tag">选 3 牌三连齐射</span>
-            <span class="info-tag">6 节点路线图</span>
-            <span class="info-tag">零倒计时 · 零体力条</span>
+            <span class="info-tag">单元剧悬疑 · 多结局</span>
+            <span class="info-tag">三牌齐射回合制</span>
+            <span class="info-tag">无倒计时慢玩</span>
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <button class="btn" id="btnStart" type="button" style="min-width:156px;">开始值班</button>
@@ -2043,7 +2201,7 @@
           <div style="font-size:12px;font-weight:500;color:var(--muted);margin-top:2px;">点击高亮当前节点出发，击败敌人获得「值班勋章」永久升级天赋</div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="topbar-chip" id="btnRouteArchive" type="button">病历档案</button>
+          <button class="topbar-chip" id="btnRouteArchive" type="button">病历</button>
           <button class="topbar-chip" id="btnRouteProfile" type="button">天赋</button>
           <button class="topbar-chip" id="btnRouteDeck" type="button">卡组/遗物</button>
           <button class="topbar-chip" id="btnRouteHome" type="button">标题</button>
@@ -2146,6 +2304,25 @@
         <span class="loot-chip-s">点空白处直接收进背包</span>
       </span>
     </button>
+  </div>
+
+  <!-- AVG Bottom Dialogue Bar (Prologue line-by-line + Skip) -->
+  <div class="avg-overlay hidden" id="avgOverlay" role="dialog" aria-label="序幕对话">
+    <button class="avg-skip-btn" id="btnAvgSkip" type="button">跳过</button>
+    <div class="avg-stage-row">
+      <img class="avg-portrait" id="avgPortrait" alt="值班搭档" />
+    </div>
+    <div class="avg-box-wrap">
+      <div class="avg-speaker" id="avgSpeaker">我</div>
+      <div class="avg-box">
+        <p class="avg-text" id="avgText"></p>
+        <div class="avg-foot">
+          <span class="avg-prog" id="avgProg">1 / 6</span>
+          <span class="avg-next-hint" id="avgNextHint">点击 / 空格继续 ▸</span>
+          <button class="btn story-cta hidden" id="btnAvgCta" type="button">迎战！</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- THE END Curtain -->
@@ -2564,6 +2741,8 @@
         $("rewardOverlay").classList.add("hidden");
         $("modalOverlay").classList.add("hidden");
         $("storyOverlay").classList.add("hidden");
+        $("avgOverlay").classList.add("hidden");
+        $("app").classList.remove("avg-active");
         $("lootStrip").classList.add("hidden");
         $("theEndCurtain").classList.add("hidden");
         state.seenStories = [];
@@ -2584,15 +2763,82 @@
       }
 
       let activeStoryDone = null;
+      let activeAvgStory = null;
+      let activeAvgIdx = 0;
+      let activeAvgDone = null;
       let activeLootClue = null;
       let lootAfterClose = null;
       let theEndTimer = null;
       let afterEventAction = null;
 
+      function renderAvgStep() {
+        if (!activeAvgStory || !Array.isArray(activeAvgStory.avgSteps)) return;
+        const steps = activeAvgStory.avgSteps;
+        const step = steps[activeAvgIdx];
+        if (!step) return;
+        const isLast = activeAvgIdx >= steps.length - 1;
+        const moodMap = (DATA.META.assets && DATA.META.assets.partner) || {};
+        const src = moodMap[step.mood] || moodMap.idle || "";
+        const img = $("avgPortrait");
+        if (src) img.setAttribute("src", src);
+        img.classList.remove("is-shake");
+        if (step.shake) {
+          void img.offsetWidth;
+          img.classList.add("is-shake");
+        }
+        const sp = $("avgSpeaker");
+        sp.textContent = step.speaker || "";
+        sp.classList.toggle("is-self", step.speaker === "我");
+        $("avgText").textContent = step.text || "";
+        $("avgProg").textContent = `${activeAvgIdx + 1} / ${steps.length}`;
+        $("avgNextHint").classList.toggle("hidden", isLast);
+        const cta = $("btnAvgCta");
+        cta.classList.toggle("hidden", !isLast);
+        if (isLast) cta.textContent = step.cta || activeAvgStory.cta || "迎战！";
+      }
+
+      function closeAvgOverlay() {
+        const cb = activeAvgDone;
+        activeAvgStory = null;
+        activeAvgDone = null;
+        activeAvgIdx = 0;
+        $("app").classList.remove("avg-active");
+        $("avgOverlay").classList.add("hidden");
+        $("app").classList.remove("avg-active");
+        if (cb) cb();
+      }
+
+      function advanceAvgStep() {
+        if (!activeAvgStory) return;
+        const steps = activeAvgStory.avgSteps || [];
+        if (activeAvgIdx < steps.length - 1) {
+          activeAvgIdx += 1;
+          playSfx("select");
+          renderAvgStep();
+        } else {
+          playSfx("select");
+          closeAvgOverlay();
+        }
+      }
+
+      function openAvgOverlay(storyObj, onDone) {
+        activeAvgStory = storyObj;
+        activeAvgIdx = 0;
+        activeAvgDone = onDone || null;
+        $("storyOverlay").classList.add("hidden");
+        $("app").classList.add("avg-active");
+        renderAvgStep();
+        $("avgOverlay").classList.remove("hidden");
+      }
+
       function openStoryOverlay(storyObj, onDone) {
         if (!storyObj) { if (onDone) onDone(); return; }
         if (storyObj.id && Array.isArray(state.seenStories) && !state.seenStories.includes(storyObj.id)) {
           state.seenStories.push(storyObj.id);
+        }
+        if (Array.isArray(storyObj.avgSteps) && storyObj.avgSteps.length) {
+          openAvgOverlay(storyObj, onDone);
+          return;
         }
         activeStoryDone = onDone || null;
         $("storyKicker").textContent = storyObj.kicker || "";
@@ -3591,10 +3837,10 @@
       }
       function openHelpModal() {
         clearPurge();
-        openModal("玩法速览（V2.0 横版三连齐射）", `
+        openModal("玩法速览", `
           <div style="font-size:12.5px;font-weight:500;line-height:1.6;">
-            <strong>1. 路线图与天赋</strong>：从 6 节点路线图出发，经历双危、商店、精英与无框大 Boss；击败敌人获得勋章升级永久天赋。<br/>
-            <strong>2. 零精力选 3 齐射</strong>：每回合发 5 张牌，无费用锁死！点击任意 3 张牌填入队列（点击队列槽可退回重排），点 <strong>出击!</strong> 按 1→2→3 顺序连发演出。<br/>
+            <strong>1. 路线与天赋</strong>：沿夜班路线推进，经历双危、商店、精英与终局 Boss；击败敌人获得勋章升级永久天赋。<br/>
+            <strong>2. 三牌齐射</strong>：每回合发 5 张牌，点击任意 3 张填入队列（点击队列槽可退回重排），点 <strong>出击!</strong> 按 1→2→3 顺序连发演出。<br/>
             <strong>3. 三连爆发</strong>：3 张同色触发强化（3红强攻×1.5、3蓝护盾翻倍反震、3绿回血抽牌充能），红+蓝+绿触发彩虹连携全场削韧。<br/>
             <strong>4. 韧性与破防</strong>：敌人黄条未空时受击 ×0.8（硬抗）；用克制/破韧牌敲碎触发 <strong>破防!</strong>（跳过本回攻击、受击 ×1.5、返 +15% 充能）。<br/>
             <strong>5. 必杀与道具</strong>：左下 3 格急救道具 0 费即用，每回合免费重抽手牌 1 次；右下角必杀大招满 100% 闪烁点击即放。
@@ -3629,8 +3875,8 @@
         $("modCount").textContent = state.mods.length;
         $("btnMute").innerHTML = svgIcon(muted ? "soundOff" : "soundOn", 18);
         $("corridorSign").textContent = state.isBossNode
-          ? (state.phase2Active ? "NIGHT SHIFT · 二阶段警戒" : "NIGHT SHIFT · 终局 Boss 厅")
-          : "ER-SHIFT · 床旁反制走廊";
+          ? (state.phase2Active ? "终局警示 · 二阶段警戒" : "终局警示 · 执念大厅")
+          : "夜班回响 · 急诊走廊";
 
         const aliveCnt = Math.max(1, state.enemies.length);
         $("enemyLineup").innerHTML = state.enemies.map((e) => {
@@ -3801,6 +4047,24 @@
         activeStoryDone = null;
         $("storyOverlay").classList.add("hidden");
         if (cb) cb();
+      });
+      $("btnAvgSkip").addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        playSfx("select");
+        closeAvgOverlay();
+      });
+      $("btnAvgCta").addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        playSfx("select");
+        closeAvgOverlay();
+      });
+      $("avgOverlay").addEventListener("click", () => advanceAvgStep());
+      document.addEventListener("keydown", (ev) => {
+        if (!activeAvgStory || $("avgOverlay").classList.contains("hidden")) return;
+        if (ev.key === " " || ev.key === "Enter") {
+          ev.preventDefault();
+          advanceAvgStep();
+        }
       });
       $("btnLootOpen").addEventListener("click", (ev) => {
         ev.stopPropagation();

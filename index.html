@@ -185,6 +185,38 @@
       .arcade-tab { padding: 0 8px; font-size: 11px; }
       .arcade-hide-sm { display: none; }
     }
+    .menu-dual-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+      margin-bottom: 10px;
+    }
+    .menu-dual-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; text-decoration: none;
+      background: #e7f0ee; color: #1b2220;
+      border: 2px solid #1b2220; border-radius: 4px;
+      box-shadow: 2px 2px 0 #1b2220;
+    }
+    .menu-dual-card.is-echo { background: #ecedfb; }
+    .menu-dual-card:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 #1b2220; }
+    .menu-dual-card:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #1b2220; }
+    .menu-dual-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .menu-dual-thumb {
+      width: 34px; height: 34px; flex-shrink: 0;
+      border: 2px solid #1b2220; border-radius: 4px; overflow: hidden; background: #fff;
+    }
+    .menu-dual-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .menu-dual-thumb.is-contain img { object-fit: contain; background: #ede8dc; }
+    .menu-dual-title { font-size: 14px; font-weight: 700; color: #1b2220; line-height: 1.25; }
+    .menu-dual-sub { font-size: 11px; font-weight: 500; color: #4a5753; font-variant-numeric: tabular-nums; }
+    .menu-dual-cta { font-size: 12px; font-weight: 700; color: #0f4c43; white-space: nowrap; flex-shrink: 0; }
+    .menu-dual-card.is-echo .menu-dual-cta { color: #2c356b; }
+    .menu-dual-note {
+      grid-column: 1 / -1; font-size: 11px; font-weight: 500; color: #56635f;
+      text-align: center; margin-top: -2px;
+    }
+    @media (max-width: 520px) {
+      .menu-dual-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -225,7 +257,7 @@
           <span class="arcade-dot" aria-hidden="true"></span><span>疯狂急诊室</span>
         </button>
         <button class="arcade-tab" id="arcade-tab-shift" data-game="er-shift" type="button" role="tab" aria-selected="false">
-          <span class="arcade-dot" aria-hidden="true"></span><span>床旁反制战</span>
+          <span class="arcade-dot" aria-hidden="true"></span><span>夜班回响</span>
         </button>
       </div>
       <div class="arcade-bar-group">
@@ -235,7 +267,7 @@
     </div>
     <div class="arcade-stage" id="arcade-stage">
       <iframe class="arcade-frame" id="frame-crazy-er" title="疯狂急诊室 · 像素回合制肉鸽" data-src="crazy-er-pixel.html" allow="autoplay"></iframe>
-      <iframe class="arcade-frame" id="frame-er-shift" title="疯狂急诊室 · 床旁反制战" data-src="er-shift.html" allow="autoplay"></iframe>
+      <iframe class="arcade-frame" id="frame-er-shift" title="夜班回响" data-src="er-shift.html" allow="autoplay"></iframe>
     </div>
   </div>
 
@@ -996,8 +1028,8 @@
       },
       "er-shift": {
         id: "er-shift",
-        title: "床旁反制战",
-        subtitle: "横版选 3 齐射 · 单元 1 剧情原型",
+        title: "夜班回响",
+        subtitle: "窗外灰透了。你看见的，是病人，还是他们的执念？",
         src: "er-shift.html",
         frameId: "frame-er-shift",
         tabId: "arcade-tab-shift",
@@ -1167,17 +1199,17 @@
           <button class="choose-card is-shift" id="pick-er-shift" type="button">
             <div class="choose-card-top">
               <div class="choose-thumb is-portrait">
-                <img src="assets/er-shift/partner-idle.webp" alt="猫耳实习医生" onerror="this.parentElement.textContent='战'" />
+                <img src="assets/er-shift/partner-idle.webp" alt="猫耳搭档" onerror="this.parentElement.textContent='夜'" />
               </div>
               <div class="choose-card-meta">
                 <div class="choose-badge-row">
-                  <span class="choose-tag story">单元 1 · 剧情卡战</span>
+                  <span class="choose-tag story">单元剧悬疑 · 多结局</span>
                   ${shLive ? `<span class="choose-tag live">运行中</span>` : ""}
                 </div>
-                <h3 class="choose-name">床旁反制战</h3>
+                <h3 class="choose-name">夜班回响</h3>
               </div>
             </div>
-            <p class="choose-desc">横版左右对峙走廊，每回合选 3 张牌三连齐射、破防反制，含序章/证物/多结局。</p>
+            <p class="choose-desc">窗外灰透了。你看见的，是病人，还是他们的执念？三牌齐射回合制 · 无倒计时慢玩。</p>
             <div class="choose-stats">
               <span>通关 <strong>${escapeHtml(String(sh.wins))}</strong></span>
               <span>勋章 <strong>${escapeHtml(String(sh.medals))}</strong></span>
@@ -1188,10 +1220,10 @@
         </div>
 
         <div class="choose-note">
-          <span>电路并联 · 存档隔离 · 互不干扰</span>
+          <span>独立存档 · 互不干扰</span>
           <span class="choose-direct-links">
             <a href="crazy-er-pixel.html" target="_blank" rel="noopener noreferrer">独立打开急诊室</a>
-            <a href="er-shift.html" target="_blank" rel="noopener noreferrer">独立打开反制战</a>
+            <a href="er-shift.html" target="_blank" rel="noopener noreferrer">独立打开夜班回响</a>
           </span>
         </div>`;
       animatePanel();
@@ -1353,6 +1385,8 @@
         erEndings = erRaw.endings && typeof erRaw.endings === "object" ? Object.keys(erRaw.endings).filter(k => erRaw.endings[k]).length : 0;
       } catch {}
 
+      const shMenu = readErShiftSummary();
+
       $screen.innerHTML = `
         <div class="hub-header" style="align-items:center;">
           <div>
@@ -1362,22 +1396,29 @@
           <button class="btn-icon" id="menu-back-splash" type="button">首页</button>
         </div>
 
-        <a class="er-hero-card" id="menu-go-crazy-er" href="crazy-er-pixel.html">
-          <div class="er-hero-left">
-            <span style="display:inline-flex;width:36px;height:36px;border-radius:50%;overflow:hidden;border:2px solid #6c76d9;flex-shrink:0;background:#fff;">
-              <img src="${stickerSrcMap["hakimi-yay.jpg"]}" alt="哈基米" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.parentElement.style.display='none'" />
-            </span>
-            <div style="min-width:0;">
-              <div class="er-hero-title"><span>疯狂急诊室</span><span class="er-entry-tag">94卡</span></div>
-              <div class="er-hero-stats">
-                <span>评级 <strong>${escapeHtml(String(erGrade))}</strong></span>
-                <span>结局 <strong>${escapeHtml(String(erEndings))}/6</strong></span>
-                <span>✦ <strong>${escapeHtml(String(erStars))}</strong></span>
+        <div class="menu-dual-grid">
+          <a class="menu-dual-card" id="menu-go-crazy-er" href="crazy-er-pixel.html">
+            <div class="menu-dual-left">
+              <span class="menu-dual-thumb"><img src="${stickerSrcMap["hakimi-yay.jpg"]}" alt="哈基米" onerror="this.parentElement.style.display='none'" /></span>
+              <div style="min-width:0;">
+                <div class="menu-dual-title">疯狂急诊室</div>
+                <div class="menu-dual-sub">评级 ${escapeHtml(String(erGrade))} · 结局 ${escapeHtml(String(erEndings))}/6 · 星币 ${escapeHtml(String(erStars))}</div>
               </div>
             </div>
-          </div>
-          <div class="er-hero-cta">续玩 ›</div>
-        </a>
+            <span class="menu-dual-cta">进入 ›</span>
+          </a>
+          <a class="menu-dual-card is-echo" id="menu-go-er-shift" href="er-shift.html">
+            <div class="menu-dual-left">
+              <span class="menu-dual-thumb is-contain"><img src="assets/er-shift/partner-idle.webp" alt="夜班回响" onerror="this.parentElement.style.display='none'" /></span>
+              <div style="min-width:0;">
+                <div class="menu-dual-title">夜班回响</div>
+                <div class="menu-dual-sub">通关 ${escapeHtml(String(shMenu.wins))} · 勋章 ${escapeHtml(String(shMenu.medals))} · 击败 ${escapeHtml(String(shMenu.kills))}</div>
+              </div>
+            </div>
+            <span class="menu-dual-cta">进入 ›</span>
+          </a>
+          <div class="menu-dual-note">两款游戏独立存档、互不干扰</div>
+        </div>
 
         <div class="clean-grid-2">
           <button class="clean-tile secondary-main" id="menu-go-game" type="button">
@@ -1420,6 +1461,13 @@
         e.preventDefault();
         playSound("click");
         openArcadeGame("crazy-er");
+      };
+      const menuShift = document.getElementById("menu-go-er-shift");
+      if (menuShift) menuShift.onclick = e => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+        e.preventDefault();
+        playSound("click");
+        openArcadeGame("er-shift");
       };
       document.getElementById("menu-go-game").onclick = () => { playSound("click"); renderHub(); };
       document.getElementById("menu-go-night").onclick = () => startNightShift();
