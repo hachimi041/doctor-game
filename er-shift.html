@@ -2430,6 +2430,104 @@
       .avg-box { padding: 14px 16px 12px; min-height: 126px; }
       .avg-text { font-size: 15.5px; line-height: 1.66; }
     }
+
+    /* ─── 4-Act Chapter Strip, Post-Boss Present Evidence & Cinema Hook ─── */
+    .act-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .act-tab {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd3dc;
+      background: #f5f7fa;
+      color: #2c3745;
+      text-align: left;
+      cursor: pointer;
+    }
+    .act-tab:hover:not(:disabled) { border-color: #4f6b91; background: #eef3f9; }
+    .act-tab.is-active { border-color: #2d4669; background: #e3ecf7; color: #162336; }
+    .act-tab.is-cleared { border-color: #46786b; background: #ebf4f1; }
+    .act-tab:disabled { opacity: 0.48; cursor: not-allowed; }
+    .act-tab-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; gap: 4px; }
+    .act-tab-sub { font-size: 10.5px; color: #5b6978; }
+    .act-meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: #eef2f6;
+      font-size: 12px;
+      color: #2d3b4d;
+    }
+    .present-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .present-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1.5px solid #35455c;
+      background: #1a2433;
+      color: #e6edf7;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.14s ease, transform 0.14s ease;
+    }
+    .present-card:hover { border-color: #8aa8d1; background: #202d40; }
+    .present-card.is-selected {
+      border-color: #d9b56a;
+      background: #283042;
+      box-shadow: 0 0 0 1px #d9b56a;
+      transform: translateY(-2px);
+    }
+    .present-card-k { font-size: 10.5px; color: #8fa6c9; letter-spacing: 0.06em; font-weight: 700; }
+    .present-card-t { font-size: 14px; font-weight: 700; color: #f6f8fb; }
+    .present-card-txt { font-size: 12px; line-height: 1.62; color: #c4d1e3; }
+    .btn.present-cta {
+      background: #d9b56a;
+      color: #141a24;
+      border-color: #ebd094;
+      font-weight: 700;
+      min-width: 140px;
+    }
+    .btn.present-cta:disabled { opacity: 0.42; cursor: not-allowed; }
+    .end-headline-cin {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #e3c888;
+      letter-spacing: 0.03em;
+      max-width: 520px;
+      line-height: 1.55;
+    }
+    .end-next-hook {
+      margin-top: 8px;
+      padding: 8px 14px;
+      border-left: 2px solid #8aa8d1;
+      background: rgba(138, 168, 209, 0.1);
+      color: #c9d6e8;
+      font-size: 12.5px;
+      line-height: 1.65;
+      max-width: 520px;
+      text-align: left;
+    }
+    .end-next-hook.hidden { display: none; }
+    @media (max-width: 760px) {
+      .act-strip { grid-template-columns: repeat(2, 1fr); }
+      .present-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -2593,13 +2691,13 @@
     </div>
   </div>
 
-  <!-- 6-Node Horizontal Shift Route Map -->
+  <!-- 4-Act Chapter Map & Nodes -->
   <div class="overlay hidden" id="routeOverlay">
     <div class="panel">
       <div class="modal-head">
         <div>
-          <h2 class="modal-title">夜班值班路线图（6 节点）</h2>
-          <div style="font-size:12px;font-weight:500;color:var(--muted);margin-top:2px;">点击高亮当前节点出发，击败敌人获得「值班勋章」永久升级天赋</div>
+          <h2 class="modal-title" id="routeHeading">单元 1 · 夜班回响（4 幕）</h2>
+          <div style="font-size:12px;font-weight:500;color:var(--muted);margin-top:2px;">每幕通关自动存档解锁，可随时切换已解锁章节重玩</div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="topbar-chip" id="btnRouteArchive" type="button">病历</button>
@@ -2608,6 +2706,8 @@
           <button class="topbar-chip" id="btnRouteHome" type="button">标题</button>
         </div>
       </div>
+      <div class="act-strip" id="actStrip"></div>
+      <div class="act-meta-bar" id="actMetaBar"></div>
       <div class="route-status-bar" id="routeStatusBar"></div>
       <div class="route-track" id="routeTrack"></div>
       <div class="footer-note" id="routeFooter"></div>
@@ -2653,8 +2753,10 @@
         <div class="end-portrait-sm"><img id="endPortraitImg" alt="结算搭档" /></div>
         <div class="end-kicker-cin" id="endKicker">ENDING</div>
         <h2 class="end-title-cin" id="endTitle"></h2>
+        <div class="end-headline-cin" id="endHeadline"></div>
         <div class="end-divider" aria-hidden="true"></div>
         <p class="end-quote-cin" id="endQuote"></p>
+        <div class="end-next-hook hidden" id="endNextHook"></div>
       </div>
       <div class="end-bottom-meta">
         <div class="end-stats-line" id="endStats"></div>
@@ -2718,13 +2820,28 @@
     </div>
   </div>
 
+  <!-- Post-Boss Ace Attorney Present Evidence Overlay -->
+  <div class="overlay story-dim hidden" id="presentOverlay">
+    <div class="panel dark-mode" style="max-width:720px;gap:14px;">
+      <div class="story-kicker" id="presentKicker">CASE CLOSING</div>
+      <h2 class="story-title" id="presentTitle">出示证物</h2>
+      <div class="story-event-body" id="presentQuestion" style="font-size:15px;font-weight:600;color:#f3f6fa;"></div>
+      <div style="font-size:12px;color:#9eb0c8;" id="presentSub"></div>
+      <div class="present-grid" id="presentGrid"></div>
+      <div class="story-foot">
+        <span class="story-hint" id="presentHint">点击选择 1 件证物</span>
+        <button class="btn present-cta" id="btnPresentConfirm" type="button" disabled>出示！</button>
+      </div>
+    </div>
+  </div>
+
   <!-- THE END Curtain -->
   <div class="the-end-curtain hidden" id="theEndCurtain">
     <div class="the-end-word">THE END</div>
     <div class="the-end-sub">点击继续</div>
   </div>
 
-  <script src="er-shift-data.js"></script>
+  <script src="er-shift-data.js?v=3.0.0"></script>
   <script>
     (function () {
       "use strict";
@@ -2832,9 +2949,9 @@
         } catch (_) {}
       }
 
-      /* ─── Permanent Profile / Talents (localStorage) ─── */
+      /* ─── Permanent Profile / Talents / Act Saves (localStorage) ─── */
       function loadProfile() {
-        const base = { medals: 0, wins: 0, kills: 0, talents: {}, seenEnemies: [] };
+        const base = { medals: 0, wins: 0, kills: 0, talents: {}, seenEnemies: [], unlockedAct: 1, clearedActs: [], collectedClues: [] };
         try {
           const raw = localStorage.getItem(PROFILE_KEY);
           if (!raw) return base;
@@ -2845,6 +2962,9 @@
             kills: Number(p.kills || 0),
             talents: (p.talents && typeof p.talents === "object") ? p.talents : {},
             seenEnemies: Array.isArray(p.seenEnemies) ? p.seenEnemies : [],
+            unlockedAct: Math.max(1, Number(p.unlockedAct || 1)),
+            clearedActs: Array.isArray(p.clearedActs) ? p.clearedActs : [],
+            collectedClues: Array.isArray(p.collectedClues) ? p.collectedClues : [],
           };
         } catch (_) {
           return base;
@@ -2919,11 +3039,13 @@
       /* ─── Runtime State ─── */
       let uidCounter = 1;
       const state = {
-        phase: "title", // title | route | battle | busy | shop | reward | win | lose
+        phase: "title", // title | route | battle | busy | shop | reward | present | win | lose
+        actIdx: 0,
         routeIdx: 0,
         routeDone: [],
         activeNode: null,
         clues: [],
+        nextBattleShield: 0,
         endingRoute: "normal",
         bossPrep: null,
         turn: 1,
@@ -3143,8 +3265,13 @@
         }
         return t;
       }
-      function createEnemy(def) {
-        const p1Hp = Number(def.phase1Hp || def.hp);
+      function createEnemy(def, actCfg) {
+        const isBoss = Boolean(def.isBoss);
+        const hpMult = (!isBoss && actCfg && actCfg.enemyHpMult) ? Number(actCfg.enemyHpMult) : 1;
+        const atkAdd = (!isBoss && actCfg && actCfg.enemyAtkAdd) ? Number(actCfg.enemyAtkAdd) : 0;
+        const tAdd = (!isBoss && actCfg && actCfg.toughnessAdd) ? Number(actCfg.toughnessAdd) : 0;
+        const rawP1 = Number(def.phase1Hp || def.hp);
+        const p1Hp = Math.max(12, Math.round(rawP1 * hpMult));
         const charge = def.chargeSkill ? Object.assign({}, def.chargeSkill) : null;
         return {
           uid: uidCounter++,
@@ -3155,8 +3282,8 @@
           phase: 1,
           phase1Hp: p1Hp,
           phase2Hp: Number(def.phase2Hp || 0),
-          toughness: Number(def.toughness || 2),
-          maxToughness: Number(def.toughness || 2),
+          toughness: Math.max(1, Number(def.toughness || 2) + tAdd),
+          maxToughness: Math.max(1, Number(def.toughness || 2) + tAdd),
           phase2Toughness: Number(def.phase2Toughness || 0),
           phase2Intents: (def.phase2Intents || []).slice(),
           phase2Line: def.phase2Line || "",
@@ -3165,11 +3292,11 @@
           brokenTurns: 0,
           delayed: false,
           diagnosed: 0,
-          atkBonus: 0,
+          atkBonus: atkAdd,
           tags: (def.tags || []).slice(),
           forbidFlags: (def.forbidFlags || []).slice(),
           forbidHint: def.forbidHint || "",
-          isBoss: Boolean(def.isBoss),
+          isBoss,
           isElite: Boolean(def.isElite),
           phase2Pct: Number(def.phase2Pct || 0),
           phase2Label: def.phase2Label || "二阶段爆发",
@@ -3187,8 +3314,126 @@
       const cardCounters = (def, e) => Boolean(def && e && (def.counters || []).some((t) => (e.tags || []).includes(t)));
       const cardForbids = (def, e) => Boolean(def && e && (def.forbidFlags || []).some((f) => (e.forbidFlags || []).includes(f)));
 
-      /* ─── Route & New Run ─── */
+      const actsList = () => Array.isArray(DATA.ACTS) && DATA.ACTS.length ? DATA.ACTS : null;
+      const getActCfg = (idx) => {
+        const list = actsList();
+        return list ? (list[idx] || list[0]) : null;
+      };
+      const currentAct = () => getActCfg(state.actIdx || 0);
+      const currentActNodes = () => {
+        const a = currentAct();
+        if (a && Array.isArray(a.nodes)) return a.nodes;
+        return (DATA.ROUTE || []).map((s) => (s.options ? s.options[0] : s));
+      };
+
+      /* ─── Acts / Route & New Run ─── */
+      function hideAllOverlays() {
+        $("titleOverlay").classList.add("hidden");
+        $("endOverlay").classList.add("hidden");
+        $("endBuildDrawer").classList.add("hidden");
+        $("btnToggleEndBuild").setAttribute("aria-expanded", "false");
+        $("btnToggleEndBuild").textContent = "查看本局构筑";
+        $("shopOverlay").classList.add("hidden");
+        $("rewardOverlay").classList.add("hidden");
+        $("modalOverlay").classList.add("hidden");
+        $("storyOverlay").classList.add("hidden");
+        $("avgOverlay").classList.add("hidden");
+        $("presentOverlay").classList.add("hidden");
+        $("app").classList.remove("avg-active");
+        $("lootStrip").classList.add("hidden");
+        $("theEndCurtain").classList.add("hidden");
+      }
+
+      function startAct(actIdx, carryOver) {
+        const list = actsList();
+        if (!list) { startNewRunLegacy(); return; }
+        const idx = Math.max(0, Math.min(list.length - 1, Number(actIdx || 0)));
+        const act = list[idx];
+        state.actIdx = idx;
+        state.routeIdx = 0;
+        state.routeDone = [];
+        state.activeNode = null;
+        state.nextBattleShield = 0;
+        state.bossPrep = null;
+        state.endingRoute = "normal";
+        // Sync persisted clues so players jumping into later acts keep discovered evidence
+        state.clues = Array.from(new Set([].concat(profile.collectedClues || [], carryOver ? (state.clues || []) : [])));
+        if (!carryOver) {
+          uidCounter = 1;
+          const baseHp = DATA.META.initial.hp + talentBonus("startHp");
+          state.maxHp = baseHp;
+          state.hp = baseHp;
+          state.shield = 0;
+          state.reflectPct = 0;
+          state.combo = 0;
+          state.maxCombo = 0;
+          state.coins = Number(act.startCoins || 0);
+          state.ultCharge = 0;
+          state.ultMax = DATA.META.initial.ultMax;
+          state.forbidImmune = 0;
+          state.redrawMaxBonus = 0;
+          state.redrawLeft = getRedrawPerBattle();
+          state.statuses = {};
+          state.mods = [];
+          state.stats = { breaks: 0, chains: 0, crits: 0, forbids: 0, itemsUsed: 0, maxHit: 0, shopSpent: 0, medalsEarned: 0 };
+          state.masterDeck = buildStarterDeck();
+          const starterItem = DATA.META.itemBelt && DATA.META.itemBelt.starterItem;
+          state.items = starterItem && itemById(starterItem) ? [starterItem] : [];
+          const extraSugar = talentBonus("extraSugar");
+          for (let i = 0; i < extraSugar; i++) {
+            if (state.items.length < 3 && starterItem && itemById(starterItem)) state.items.push(starterItem);
+          }
+          state.startTime = Date.now();
+        } else {
+          state.coins += Number(act.startCoins || 0);
+          state.hp = Math.min(state.maxHp, state.hp + Math.round(state.maxHp * 0.25));
+          state.statuses = {};
+          state.shield = 0;
+        }
+        hideAllOverlays();
+        const openStory = act.openStoryKey && DATA.STORY ? DATA.STORY[act.openStoryKey] : null;
+        const enterFirst = () => {
+          const nodes = currentActNodes();
+          const firstNode = nodes[0];
+          if (firstNode && act.num === 1 && firstNode.type === "battle") {
+            state.activeNode = firstNode;
+            startBattle(firstNode);
+          } else {
+            openRouteMap();
+          }
+        };
+        if (openStory) openStoryOverlay(openStory, enterFirst);
+        else enterFirst();
+      }
+
       function startNewRun() {
+        const list = actsList();
+        if (list) {
+          // Returning players who cleared Act 1+ open the 4-Act selector; new players dive right into Act 1
+          if ((profile.clearedActs || []).length > 0) {
+            state.actIdx = Math.min(list.length - 1, Math.max(0, (profile.unlockedAct || 1) - 1));
+            state.routeIdx = 0;
+            state.routeDone = [];
+            state.clues = Array.from(new Set(profile.collectedClues || []));
+            if (!state.masterDeck || !state.masterDeck.length) {
+              const baseHp = DATA.META.initial.hp + talentBonus("startHp");
+              state.maxHp = baseHp;
+              state.hp = baseHp;
+              state.masterDeck = buildStarterDeck();
+              const starterItem = DATA.META.itemBelt && DATA.META.itemBelt.starterItem;
+              state.items = starterItem && itemById(starterItem) ? [starterItem] : [];
+            }
+            hideAllOverlays();
+            openRouteMap();
+            return;
+          }
+          startAct(0, false);
+          return;
+        }
+        startNewRunLegacy();
+      }
+
+      function startNewRunLegacy() {
         uidCounter = 1;
         state.routeIdx = 0;
         state.routeDone = [];
@@ -3215,39 +3460,9 @@
         state.masterDeck = buildStarterDeck();
         const starterItem = DATA.META.itemBelt && DATA.META.itemBelt.starterItem;
         state.items = starterItem && itemById(starterItem) ? [starterItem] : [];
-        const extraSugar = talentBonus("extraSugar");
-        for (let i = 0; i < extraSugar; i++) {
-          if (state.items.length < 3 && starterItem && itemById(starterItem)) state.items.push(starterItem);
-        }
         state.startTime = Date.now();
-        $("titleOverlay").classList.add("hidden");
-        $("endOverlay").classList.add("hidden");
-        $("endBuildDrawer").classList.add("hidden");
-        $("btnToggleEndBuild").setAttribute("aria-expanded", "false");
-        $("btnToggleEndBuild").textContent = "查看本局构筑";
-        $("shopOverlay").classList.add("hidden");
-        $("rewardOverlay").classList.add("hidden");
-        $("modalOverlay").classList.add("hidden");
-        $("storyOverlay").classList.add("hidden");
-        $("avgOverlay").classList.add("hidden");
-        $("app").classList.remove("avg-active");
-        $("lootStrip").classList.add("hidden");
-        $("theEndCurtain").classList.add("hidden");
-        state.seenStories = [];
-        const intro = DATA.STORY && DATA.STORY.globalIntro;
-        if (intro) {
-          openStoryOverlay(intro, () => {
-            const firstNode = ((DATA.ROUTE || [])[0] || {}).options && DATA.ROUTE[0].options[0];
-            if (firstNode) {
-              state.activeNode = firstNode;
-              startBattle(firstNode);
-            } else {
-              openRouteMap();
-            }
-          });
-        } else {
-          openRouteMap();
-        }
+        hideAllOverlays();
+        openRouteMap();
       }
 
       let activeStoryDone = null;
@@ -3394,45 +3609,61 @@
       }
 
       function addClue(clueId, silentToast) {
-        if (!clueId || state.clues.includes(clueId)) return false;
-        state.clues.push(clueId);
+        if (!clueId) return false;
+        let added = false;
+        if (!state.clues.includes(clueId)) { state.clues.push(clueId); added = true; }
+        if (!Array.isArray(profile.collectedClues)) profile.collectedClues = [];
+        if (!profile.collectedClues.includes(clueId)) { profile.collectedClues.push(clueId); saveProfile(); }
         const cd = (DATA.CLUES || []).find((c) => c.id === clueId);
-        if (cd && !silentToast) showToast(`获得证物：${cd.title}`, "gold");
-        return true;
+        if (added && cd && !silentToast) showToast(`获得证物：${cd.title}`, "gold");
+        return added;
       }
 
       function openRouteMap() {
         clearQuickBanner();
         state.phase = "route";
-        const route = DATA.ROUTE || [];
-        if (state.routeIdx >= route.length) {
-          finishRun(true);
-          return;
+        const list = actsList();
+        const act = currentAct();
+        const nodes = currentActNodes();
+        if (list) {
+          $("routeHeading").textContent = `单元 1 · 夜班回响（第 ${act.num}/4 幕 · ${act.title}）`;
+          $("actStrip").innerHTML = list.map((a, idx) => {
+            const unlocked = a.num <= Math.max(1, profile.unlockedAct || 1);
+            const cleared = (profile.clearedActs || []).includes(a.id);
+            const isActive = idx === state.actIdx;
+            return `
+              <button type="button" class="act-tab${isActive ? " is-active" : ""}${cleared ? " is-cleared" : ""}" data-act-idx="${idx}" ${unlocked ? "" : "disabled"}>
+                <div class="act-tab-top"><span>${escapeHtml(a.short)}</span><span>${cleared ? "✓" : (unlocked ? "" : "🔒")}</span></div>
+                <div class="act-tab-sub">${escapeHtml(a.badge || "")}</div>
+              </button>`;
+          }).join("");
+          $("actMetaBar").innerHTML = `<span>${escapeHtml(act.desc || "")}</span><span style="font-weight:600;color:#2c4364;">点上方已解锁章节可切换重玩</span>`;
+        } else {
+          $("actStrip").innerHTML = "";
+          $("actMetaBar").innerHTML = "";
         }
         $("routeStatusBar").innerHTML = `
           <span>生命 <strong>${state.hp}/${state.maxHp}</strong></span>
           <span>金币 <strong>${state.coins}</strong></span>
-          <span>线索 <strong>${state.clues.length}/${(DATA.CLUES || []).length}</strong></span>
+          <span>证物 <strong>${Math.max(state.clues.length, (profile.collectedClues || []).length)}/${(DATA.CLUES || []).length}</strong></span>
           <span>道具 <strong>${state.items.length}/3</strong></span>
           <span>遗物 <strong>${state.mods.length}</strong></span>
           <span>勋章 <strong>${profile.medals}</strong></span>
         `;
-        $("routeTrack").innerHTML = route.map((stepObj, i) => {
-          const opts = stepObj.options || [stepObj];
+        $("routeTrack").innerHTML = nodes.map((n, i) => {
           const isCurrent = i === state.routeIdx;
-          const colHtml = opts.map((n) => {
-            const done = state.routeDone.includes(n.id);
-            const cls = `route-node${done ? " node-done" : ""}${isCurrent ? " node-current" : ""}${n.type === "boss" ? " is-boss-node" : ""}${n.type === "event" ? " is-event-node" : ""}`;
-            const cta = n.type === "shop" ? "进入商店" : (n.type === "event" ? "问诊线索" : (n.type === "boss" ? "推理开战" : "出发接诊"));
-            return `
+          const done = state.routeDone.includes(n.id);
+          const cls = `route-node${done ? " node-done" : ""}${isCurrent ? " node-current" : ""}${n.type === "boss" ? " is-boss-node" : ""}${n.type === "event" ? " is-event-node" : ""}`;
+          const cta = n.type === "shop" ? "进入商店" : (n.type === "event" ? "进入事件" : (n.type === "boss" ? "直面终局" : "出发接诊"));
+          return `
+            <div class="route-col">
               <button type="button" class="${cls}" data-route-step="${i}" data-node-id="${escapeHtml(n.id)}" ${isCurrent ? "" : "disabled"}>
                 <span class="rn-idx">${done ? svgIcon("check", 14) : escapeHtml(n.idx)}</span>
                 <span class="rn-title">${escapeHtml(n.title)}</span>
                 <span class="rn-desc">${escapeHtml(n.desc || "")}</span>
                 ${isCurrent ? `<span class="rn-cta">${cta}</span>` : ""}
-              </button>`;
-          }).join("");
-          return `<div class="route-col">${opts.length > 1 ? `<span class="route-branch-lbl">二选一</span>` : ""}${colHtml}</div>`;
+              </button>
+            </div>`;
         }).join("");
         $("routeFooter").innerHTML = `${escapeHtml(DATA.META.disclaimerLine1)} · ${escapeHtml(DATA.META.disclaimerLine2)}`;
         $("routeOverlay").classList.remove("hidden");
@@ -3440,10 +3671,8 @@
 
       function enterRouteNode(stepIdx, nodeId) {
         if (stepIdx !== state.routeIdx) return;
-        const stepObj = (DATA.ROUTE || [])[stepIdx];
-        if (!stepObj) return;
-        const opts = stepObj.options || [stepObj];
-        const node = opts.find((o) => o.id === nodeId) || opts[0];
+        const nodes = currentActNodes();
+        const node = nodes[stepIdx] || nodes.find((o) => o.id === nodeId);
         if (!node) return;
         state.activeNode = node;
         $("routeOverlay").classList.add("hidden");
@@ -3451,11 +3680,37 @@
           openShop(node);
         } else if (node.type === "event") {
           openEventModal(node);
-        } else if (node.type === "boss" && DATA.CASE_DECISION) {
-          openCaseDecision(node);
+        } else if (node.preStoryKey && DATA.STORY && DATA.STORY[node.preStoryKey]) {
+          openStoryOverlay(DATA.STORY[node.preStoryKey], () => startBattle(node));
+        } else if (node.type === "boss") {
+          // 4-Act design: no pre-battle choice modal; go straight into Boss battle!
+          if (DATA.CASE_DECISION) openCaseDecision(node);
+          else startBattle(node);
         } else {
           startBattle(node);
         }
+      }
+
+      function completeCurrentAct() {
+        const list = actsList();
+        const act = currentAct();
+        if (!list || !act) { finishRun(true); return; }
+        if (!Array.isArray(profile.clearedActs)) profile.clearedActs = [];
+        if (!profile.clearedActs.includes(act.id)) profile.clearedActs.push(act.id);
+        const nextNum = Math.min(list.length, act.num + 1);
+        profile.unlockedAct = Math.max(profile.unlockedAct || 1, nextNum);
+        saveProfile();
+        const nextIdx = state.actIdx + 1;
+        const outro = act.outroStoryKey && DATA.STORY ? DATA.STORY[act.outroStoryKey] : null;
+        const goNext = () => {
+          if (nextIdx < list.length) {
+            startAct(nextIdx, true);
+          } else {
+            openRouteMap();
+          }
+        };
+        if (outro) openStoryOverlay(outro, goNext);
+        else goNext();
       }
 
       function markNodeDoneAndAdvance() {
@@ -3463,8 +3718,9 @@
         if (node && !state.routeDone.includes(node.id)) state.routeDone.push(node.id);
         state.activeNode = null;
         state.routeIdx++;
-        if (state.routeIdx >= (DATA.ROUTE || []).length) {
-          finishRun(true);
+        const nodes = currentActNodes();
+        if (state.routeIdx >= nodes.length) {
+          completeCurrentAct();
         } else {
           openRouteMap();
         }
@@ -3516,10 +3772,16 @@
         clearPurge();
         const stories = DATA.STORY || {};
         const replayDefs = [
-          stories.globalIntro && { key: "globalIntro", label: "序章 · 值班室" },
+          stories.globalIntro && { key: "globalIntro", label: "第 1 幕 · 值班室" },
           stories.afterWave1 && { key: "afterWave1", label: "异象 · 哈基米" },
-          stories.unit1Intro && { key: "unit1Intro", label: "单元 1 · 林晚" },
+          stories.act1Outro && { key: "act1Outro", label: "第 1 幕末 · 账单" },
+          stories.act2Intro && { key: "act2Intro", label: "第 2 幕 · 林晚" },
+          stories.act2Outro && { key: "act2Outro", label: "第 2 幕末 · 裂缝" },
+          stories.act3Intro && { key: "act3Intro", label: "第 3 幕 · 暗流" },
+          stories.act3Outro && { key: "act3Outro", label: "第 3 幕末 · 黑手" },
+          stories.act4Intro && { key: "act4Intro", label: "第 4 幕 · 开场" },
         ].filter(Boolean);
+        const ownedClues = Array.from(new Set([].concat(state.clues || [], profile.collectedClues || [])));
         const replayHtml = replayDefs.length
           ? `<div style="font-size:12px;font-weight:700;">剧情回看</div><div class="story-replay-row">${replayDefs.map((r) => `<button type="button" class="story-replay-btn" data-replay-story="${escapeHtml(r.key)}">${escapeHtml(r.label)}</button>`).join("")}</div>`
           : "";
@@ -3530,12 +3792,12 @@
             : `<div class="archive-card locked"><div class="archive-head"><span>？？？</span><span class="archive-role">${escapeHtml(p.role)}</span></div><div class="archive-bio">尚未遭遇，继续值班解锁档案。</div></div>`;
         }).join("");
         const clueHtml = (DATA.CLUES || []).map((c) => {
-          const got = state.clues.includes(c.id);
+          const got = ownedClues.includes(c.id);
           return `<div class="clue-row${got ? " got" : ""}"><strong>${got ? escapeHtml(c.title) : "未发现证物"}</strong><span style="color:var(--muted);">${got ? escapeHtml(c.text) : `（${escapeHtml(c.source)}）`}</span></div>`;
         }).join("");
-        openModal("病历档案与本局证物", `
+        openModal("病历档案与证物", `
           ${replayHtml}
-          <div style="font-size:12px;font-weight:700;">本局收集证物（${state.clues.length}/${(DATA.CLUES || []).length}）</div>
+          <div style="font-size:12px;font-weight:700;">已收集证物（${ownedClues.length}/${(DATA.CLUES || []).length}）</div>
           <div style="display:flex;flex-direction:column;gap:6px;">${clueHtml}</div>
           <div style="font-size:12px;font-weight:700;margin-top:6px;">人物与危机档案</div>
           <div class="archive-grid">${profHtml}</div>
@@ -3547,8 +3809,10 @@
 
       /* ─── Battle Start & Turn Setup ─── */
       function startBattle(node) {
+        const act = currentAct();
         state.turn = 1;
-        state.shield = (v2Cfg().baseWaveShield || 0) + modSum("startShield");
+        state.shield = (v2Cfg().baseWaveShield || 0) + modSum("startShield") + Number((act && act.startShield) || 0) + Number(state.nextBattleShield || 0);
+        state.nextBattleShield = 0;
         state.reflectPct = modSum("shieldReflectPct");
         state.forbidImmune = 0;
         state.pokeRewarded = false;
@@ -3568,13 +3832,14 @@
           shuffle(node.pool).slice(0, 2).forEach((id) => { const d = crisisById(id); if (d) defs.push(d); });
         } else if (node.mode === "elite") {
           const e = crisisById(pick(node.pool)); if (e) defs.push(e);
-          shuffle(node.companionPool || []).slice(0, 2).forEach((id) => { const d = crisisById(id); if (d) defs.push(d); });
+          const compCount = (act && act.num === 1) ? 1 : 2;
+          shuffle(node.companionPool || []).slice(0, compCount).forEach((id) => { const d = crisisById(id); if (d) defs.push(d); });
         } else if (node.mode === "boss") {
           const b = crisisById(pick(node.pool)); if (b) defs.push(b);
         }
         state.enemies = defs.map((d, idx) => {
-          const inst = createEnemy(d);
-          // Stagger first companion intent on 3-enemy elite wave to avoid Turn-1 burst spike
+          const inst = createEnemy(d, act);
+          // Stagger first companion intent on multi-enemy elite wave to avoid Turn-1 burst spike
           if (node.mode === "elite" && idx === 1 && inst.intents.length >= 3) {
             inst.intentIdx = 2;
           }
@@ -4039,9 +4304,7 @@
             }
             if (eff.cleanse) {
               state.forbidImmune = 0;
-        state.redrawMaxBonus = 0;
-        state.redrawLeft = getRedrawPerBattle();
-        state.statuses = {};
+              state.statuses = {};
               spawnFloat($("heroSpriteWrap"), "清负面!", "heal");
             }
             if (eff.ultCharge) addUlt(eff.ultCharge);
@@ -4227,8 +4490,6 @@
         await sleep(580);
         $("ultCutin").classList.remove("active");
         state.forbidImmune = 0;
-        state.redrawMaxBonus = 0;
-        state.redrawLeft = getRedrawPerBattle();
         state.statuses = {};
         if (u.heal) state.hp = Math.min(state.maxHp, state.hp + u.heal);
         if (u.shield) state.shield += u.shield;
@@ -4290,8 +4551,17 @@
           profile.medals += bm;
           profile.wins++;
           state.stats.medalsEarned += bm;
+          const act = currentAct();
+          if (act) {
+            if (!Array.isArray(profile.clearedActs)) profile.clearedActs = [];
+            if (!profile.clearedActs.includes(act.id)) profile.clearedActs.push(act.id);
+          }
           saveProfile();
-          playTheEndAndFinish(true);
+          if (node && node.postBossPresent && DATA.PRESENT_CASE) {
+            openPresentOverlay();
+          } else {
+            playTheEndAndFinish(true);
+          }
           return;
         }
         showToast(`节点通关！+${waveCoins} 金${healWave > 0 ? ` · +${healWave} 命` : ""}`, "gold");
@@ -4300,14 +4570,9 @@
             if (node && node.reward) openReward();
             else markNodeDoneAndAdvance();
           };
-          if (node && node.id === "n1" && DATA.STORY && DATA.STORY.afterWave1) {
-            openStoryOverlay(DATA.STORY.afterWave1, () => {
-              if (DATA.STORY.unit1Intro) {
-                setTimeout(() => openStoryOverlay(DATA.STORY.unit1Intro, goNext), 320);
-              } else {
-                goNext();
-              }
-            });
+          const postStory = node && node.postStoryKey && DATA.STORY ? DATA.STORY[node.postStoryKey] : null;
+          if (postStory) {
+            openStoryOverlay(postStory, goNext);
           } else if (node && node.postEventId) {
             openEventModal({ eventId: node.postEventId }, goNext);
           } else {
@@ -4320,6 +4585,29 @@
         } else {
           setTimeout(proceedAfterNode, 420);
         }
+      }
+
+      let selectedPresentId = null;
+      function openPresentOverlay() {
+        const pc = DATA.PRESENT_CASE;
+        if (!pc) { playTheEndAndFinish(true); return; }
+        state.phase = "present";
+        selectedPresentId = null;
+        $("presentKicker").textContent = pc.kicker || "CASE CLOSING";
+        $("presentTitle").textContent = pc.title || "出示证物";
+        $("presentQuestion").textContent = pc.question || "";
+        $("presentSub").textContent = pc.sub || "";
+        $("btnPresentConfirm").textContent = pc.cta || "出示！";
+        $("btnPresentConfirm").disabled = true;
+        $("presentHint").textContent = "点击选择 1 件证物";
+        $("presentGrid").innerHTML = (DATA.CLUES || []).map((c, idx) => `
+          <button type="button" class="present-card" data-present-id="${escapeHtml(c.id)}">
+            <span class="present-card-k">证物 ${idx + 1}</span>
+            <span class="present-card-t">${escapeHtml(c.title)}</span>
+            <span class="present-card-txt">${escapeHtml(c.text)}</span>
+          </button>
+        `).join("");
+        $("presentOverlay").classList.remove("hidden");
       }
 
       function playTheEndAndFinish(isWin) {
@@ -4524,8 +4812,24 @@
         playSfx(isWin ? "win" : "lose");
         $("endPortraitImg").setAttribute("src", isWin ? DATA.META.assets.partner.happy : DATA.META.assets.partner.oops);
         $("endKicker").textContent = ed.kicker || (isWin ? "NORMAL ENDING" : "BAD ENDING");
-        $("endTitle").textContent = ed.title || (isWin ? "夜班收工" : `止步节点 ${state.routeIdx + 1}/6`);
+        $("endTitle").textContent = ed.title || (isWin ? "夜班收工" : `止步第 ${(currentAct() && currentAct().num) || 1} 幕`);
+        const hlEl = $("endHeadline");
+        if (hlEl) {
+          hlEl.textContent = ed.headline || "";
+          hlEl.style.display = ed.headline ? "" : "none";
+        }
         $("endQuote").textContent = ed.quote || pick(DATA.PARTNER_LINES[isWin ? "win" : "lose"]);
+        const hookEl = $("endNextHook");
+        const hookTxt = isWin && DATA.ENDINGS && DATA.ENDINGS.nextUnitHook;
+        if (hookEl) {
+          if (hookTxt) {
+            hookEl.textContent = hookTxt;
+            hookEl.classList.remove("hidden");
+          } else {
+            hookEl.classList.add("hidden");
+          }
+        }
+        $("btnRestart").textContent = actsList() ? "返回选幕" : "再来一局";
         $("endStats").textContent = `勋章 +${state.stats.medalsEarned} · 破防 ${state.stats.breaks} · 齐射 ${state.stats.chains} · 最高 ${state.stats.maxHit}`;
         $("endBuildDrawer").classList.add("hidden");
         $("btnToggleEndBuild").setAttribute("aria-expanded", "false");
@@ -4624,13 +4928,15 @@
       }
 
       function renderStage() {
-        const node = state.activeNode || { idx: state.routeIdx + 1, title: "热身接诊" };
+        const node = state.activeNode || { idx: `${state.routeIdx + 1}`, title: "热身接诊" };
+        const act = currentAct();
+        const totalInAct = currentActNodes().length;
         $("app").className = "app"
           + (state.isBossNode ? " boss-mode" : "")
           + (state.isBossNode && state.bossTheme ? " boss-theme-" + state.bossTheme : "")
           + (state.isBossNode && state.phase2Active ? " phase-2" : "");
-        $("nodeIdx").textContent = `${node.idx}/${(DATA.ROUTE || []).length}`;
-        $("nodeTitle").textContent = node.title;
+        $("nodeIdx").textContent = node.idx || `${state.routeIdx + 1}/${totalInAct}`;
+        $("nodeTitle").textContent = act ? `${act.num}幕·${node.title}` : node.title;
         $("turnText").textContent = `第 ${state.turn} 回合`;
         $("btnCoins").textContent = `金 ${state.coins}`;
         $("modCount").textContent = state.mods.length;
@@ -4889,6 +5195,34 @@
         }
       });
 
+      $("actStrip").addEventListener("click", (ev) => {
+        const b = ev.target.closest("[data-act-idx]");
+        if (!b || b.disabled) return;
+        const idx = Number(b.dataset.actIdx);
+        playSfx("select");
+        startAct(idx, false);
+      });
+      $("presentGrid").addEventListener("click", (ev) => {
+        const c = ev.target.closest("[data-present-id]");
+        if (!c) return;
+        selectedPresentId = c.dataset.presentId;
+        playSfx("select");
+        Array.from($("presentGrid").querySelectorAll(".present-card")).forEach((el) => {
+          el.classList.toggle("is-selected", el.dataset.presentId === selectedPresentId);
+        });
+        const def = (DATA.CLUES || []).find((x) => x.id === selectedPresentId);
+        $("presentHint").textContent = def ? `已选：${def.title}` : "点击选择 1 件证物";
+        $("btnPresentConfirm").disabled = !selectedPresentId;
+      });
+      $("btnPresentConfirm").addEventListener("click", () => {
+        if (!selectedPresentId || !DATA.PRESENT_CASE) return;
+        const map = DATA.PRESENT_CASE.mapping || {};
+        state.endingRoute = map[selectedPresentId] || "normal";
+        $("presentOverlay").classList.add("hidden");
+        playSfx("crit");
+        shakeScreen();
+        playTheEndAndFinish(true);
+      });
       $("routeTrack").addEventListener("click", (ev) => {
         const b = ev.target.closest("[data-route-step]");
         if (!b || b.disabled) return;
@@ -4967,6 +5301,10 @@
           if (ch && ch.effect) {
             if (ch.effect.heal) state.hp = Math.min(state.maxHp, state.hp + ch.effect.heal);
             if (ch.effect.hpCost) state.hp = Math.max(1, state.hp - ch.effect.hpCost);
+            if (ch.effect.nextShield) {
+              state.nextBattleShield = (state.nextBattleShield || 0) + Number(ch.effect.nextShield);
+              showToast(`下战开场护盾 +${ch.effect.nextShield}`, "gold");
+            }
             if (ch.effect.coins) gainCoins(ch.effect.coins);
             if (ch.effect.randomItem) addItem(pick(DATA.ITEMS || []));
             if (ch.effect.addJunk) {
