@@ -1,5 +1,5 @@
 /* =========================================================
- * 「疯狂急诊室 · 像素回合制肉鸽」原创数据层 (v2.9.1)
+ * 「疯狂急诊室 · 像素回合制肉鸽」原创数据层 (v2.9.2)
  * - 94 张 3 选 1 卡片（tier 1: 30 / tier 2: 40 / tier 3: 24，每卡 1 best / 1 ok / 1 bad）
  * - 3 大流派羁绊（抢救 / 法理 / 运营）+ 同稀有度能力卡（每卡专精 1 效果）
  * - 阶梯定价 6 节点策略树 + 固定星币经济 + 自愿第 2 大层加班 + 星级挑战
@@ -1467,7 +1467,8 @@
     { id: "ach_star3", icon: "clinic", stars: 2, rar: "good", name: "我就爱捡最难的接", desc: "单局完成 ≥ 2 次 ★3 高危挑战" },
     { id: "ach_act2", icon: "boss", stars: 3, rar: "perfect", name: "加班加出感情来了属于是", desc: "主动打通第 2 大层（2-8）" },
     { id: "ach_syn", icon: "coin", stars: 1, rar: "good", name: "懂不懂什么叫“羁绊”啊", desc: "单局任意流派凑满 2 件激活羁绊" },
-    { id: "ach_law3", icon: "rec", stars: 2, rar: "easter", name: "录音笔对准我我也没在怕", desc: "单局连续稳拿 ≥ 3 道「伦理法规」题" }
+    { id: "ach_law3", icon: "rec", stars: 2, rar: "easter", name: "录音笔对准我我也没在怕", desc: "单局连续稳拿 ≥ 3 道「伦理法规」题" },
+    { id: "ach_fav5", icon: "star", stars: 1, rar: "good", name: "这题真能救命，先马了", desc: "累计收藏满 5 道题目" }
   ];
 
   const LEGACY_ENDING_MAP = {

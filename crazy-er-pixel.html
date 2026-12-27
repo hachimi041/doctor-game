@@ -795,6 +795,56 @@
     .px-replay-item.is-ok { border-left-color: var(--amber); }
     .px-replay-note { margin-top: 3px; padding-top: 3px; border-top: 2px dashed var(--line-soft); color: var(--er); font-size: 11px; font-weight: 700; }
 
+    /* Favorites Star Button, Entry Row & Review Modal */
+    .px-fav-btn {
+      width: 32px; height: 32px; min-width: 32px; min-height: 32px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 2px solid var(--ink); border-radius: var(--r);
+      background: var(--paper); color: var(--muted);
+      font-size: 16px; font-weight: 700; line-height: 1; padding: 0; cursor: pointer;
+    }
+    .px-fav-btn:active { transform: translate(1px, 1px); }
+    .px-fav-btn.on { background: var(--amber-soft); border-color: var(--amber); color: #8a5600; }
+    .px-home-meta-row { display: grid; grid-template-columns: 1.35fr 1fr; gap: 7px; margin-bottom: 11px; }
+    .px-home-meta-btn {
+      width: 100%; text-align: left; cursor: pointer;
+      background: var(--surface); border: 2px solid var(--ink); border-radius: var(--r);
+      padding: 8px 9px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      box-shadow: var(--shadow-card);
+    }
+    .px-home-meta-btn:active { transform: translate(1px, 1px); box-shadow: none; }
+    .px-home-meta-title { font-size: 12.5px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+    .px-home-meta-sub { font-size: 10.5px; font-weight: 700; color: var(--muted); margin-top: 2px; line-height: 1.2; }
+    .px-fav-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .px-fav-chip {
+      border: 2px solid var(--ink); border-radius: var(--r);
+      background: var(--surface); color: var(--ink);
+      padding: 3px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .px-fav-chip.active { background: var(--er); color: #fff; }
+    .px-fav-list { display: flex; flex-direction: column; gap: 8px; max-height: 54vh; overflow-y: auto; padding-right: 1px; }
+    .px-fav-card {
+      background: var(--surface); border: 2px solid var(--ink); border-radius: var(--r);
+      padding: 9px 10px; display: flex; align-items: flex-start; gap: 8px; text-align: left;
+    }
+    .px-fav-body { flex: 1; min-width: 0; }
+    .px-fav-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 4px; }
+    .px-fav-tag { font-size: 13.5px; font-weight: 700; color: var(--ink); line-height: 1.3; word-break: break-word; }
+    .px-fav-sub { font-size: 11.5px; font-weight: 700; color: var(--muted); margin: 2px 0 5px; line-height: 1.35; word-break: break-word; }
+    .px-fav-best {
+      background: var(--er-soft); border-left: 3px solid var(--er);
+      padding: 4px 7px; font-size: 11.5px; font-weight: 700; color: var(--er); line-height: 1.4;
+      word-break: break-word;
+    }
+    .px-fav-roast { font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 4px; line-height: 1.35; }
+    .px-fav-empty {
+      background: var(--surface); border: 2px dashed var(--line-soft); border-radius: var(--r);
+      padding: 20px 14px; text-align: center; font-size: 12px; font-weight: 700; color: var(--muted); line-height: 1.6;
+    }
+    .px-fav-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 2px solid var(--line-soft); }
+    .px-replay-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .px-replay-body { flex: 1; min-width: 0; }
+
     .px-toast {
       position: fixed; top: 56px; left: 50%; transform: translateX(-50%) translateY(-8px);
       max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis;
@@ -846,14 +896,14 @@
     </div>
     <div id="view" style="flex:1 0 auto;display:flex;flex-direction:column;"></div>
     <div class="px-foot">
-      V2.9 · 94卡 · 14成就 · 角色参考：ZipZipPipe<br />
+      V2.9 · 94卡 · 15成就 · 角色参考：ZipZipPipe<br />
       奶蛙非盈利二创 · 娱乐简化机制，不构成医疗建议
     </div>
   </main>
 
   <div id="modal-root"></div>
 
-  <script src="crazy-er-pixel-data.js?v=2.9.1"></script>
+  <script src="crazy-er-pixel-data.js?v=2.9.2"></script>
   <script src="er-poster.js?v=1.3.0"></script>
   <script>
     (function () {
@@ -862,6 +912,8 @@
       const PENTA = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
       const ACHIEVEMENTS = DATA.ACHIEVEMENTS || [];
       const ACH_MAP = Object.fromEntries(ACHIEVEMENTS.map(a => [a.id, a]));
+      const CARD_MAP = Object.fromEntries(DATA.CARDS.map(c => [c.id, c]));
+      const FAV_KINDS = ["全部", "急诊红线", "用药避坑", "伦理法规", "医院生态"];
       const LEGACY_MAP = DATA.LEGACY_ENDING_MAP || {};
       const DIFF_MAP = Object.fromEntries(DATA.DIFFICULTIES.map(d => [d.id, d]));
       const AUG_MAP = Object.fromEntries(DATA.AUGMENTS.map(a => [a.id, a]));
@@ -890,6 +942,8 @@
           for (const [oldId, newId] of Object.entries(LEGACY_MAP)) {
             if (endings[oldId]) achievements[newId] = true;
           }
+          const rawFavs = Array.isArray(r.favIds) ? r.favIds : [];
+          const favIds = [...new Set(rawFavs.filter(x => typeof x === "string" && x.trim().length > 0))];
           return {
             bestScore: Number(r.bestScore) || 0,
             bestGrade: typeof r.bestGrade === "string" ? r.bestGrade : "",
@@ -899,6 +953,7 @@
             soundOn: r.soundOn === undefined ? true : Boolean(r.soundOn),
             endings,
             achievements,
+            favIds,
             clearedDiffs: (r.clearedDiffs && typeof r.clearedDiffs === "object") ? { ...r.clearedDiffs } : {},
             skills: (r.skills && typeof r.skills === "object") ? { ...r.skills } : {},
             recentIds: Array.isArray(r.recentIds) ? r.recentIds.slice(-60) : [],
@@ -907,7 +962,7 @@
             tipsSeen: (r.tipsSeen && typeof r.tipsSeen === "object") ? { ...r.tipsSeen } : {}
           };
         } catch {
-          return { bestScore: 0, bestGrade: "", bestCombo: 0, clears: 0, stars: 0, soundOn: true, endings: {}, achievements: {}, clearedDiffs: {}, skills: {}, recentIds: [], seenCounts: {}, tutorialDone: false, tipsSeen: {} };
+          return { bestScore: 0, bestGrade: "", bestCombo: 0, clears: 0, stars: 0, soundOn: true, endings: {}, achievements: {}, favIds: [], clearedDiffs: {}, skills: {}, recentIds: [], seenCounts: {}, tutorialDone: false, tipsSeen: {} };
         }
       }
       function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {} }
@@ -1504,12 +1559,144 @@
       }
 
       /* ---- Home Screen ---- */
+      function getValidFavIds() {
+        return (Array.isArray(save.favIds) ? save.favIds : []).filter(id => Boolean(CARD_MAP[id]));
+      }
+      function isFav(cardId) {
+        return Boolean(cardId && Array.isArray(save.favIds) && save.favIds.includes(cardId));
+      }
+      function syncFavBtnEl(btn, on) {
+        if (!btn) return;
+        btn.classList.toggle("on", on);
+        btn.textContent = on ? "★" : "☆";
+        btn.setAttribute("aria-label", on ? "取消收藏" : "收藏此题");
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+      }
+      function syncHomeFavCount() {
+        const cnt = getValidFavIds().length;
+        const el = document.getElementById("home-fav-sub");
+        if (el) el.textContent = `已收藏 ${cnt} 题`;
+        const titleEl = document.getElementById("home-fav-title");
+        if (titleEl) titleEl.textContent = `收藏 (${cnt})`;
+      }
+      function toggleFav(cardId) {
+        if (typeof cardId !== "string" || !cardId) return false;
+        if (!Array.isArray(save.favIds)) save.favIds = [];
+        const idx = save.favIds.indexOf(cardId);
+        let nowFav = false;
+        if (idx >= 0) {
+          save.favIds.splice(idx, 1);
+        } else {
+          save.favIds.push(cardId);
+          save.favIds = [...new Set(save.favIds)];
+          nowFav = true;
+        }
+        persist();
+        sfx("tap");
+        toast(nowFav ? "已收藏" : "已取消收藏");
+        if (nowFav && getValidFavIds().length >= 5) unlockAchievement("ach_fav5");
+        syncHomeFavCount();
+        return nowFav;
+      }
+      function favStarBtnHtml(cardId) {
+        const on = isFav(cardId);
+        return `<button class="px-fav-btn ${on ? "on" : ""}" data-fav="${esc(cardId)}" type="button" aria-label="${on ? "取消收藏" : "收藏此题"}" aria-pressed="${on ? "true" : "false"}">${on ? "★" : "☆"}</button>`;
+      }
+      function openFavoritesModal() {
+        const root = document.getElementById("modal-root");
+        let curKind = "全部";
+        let clearArmed = false;
+        let clearTimer = null;
+        const kindTierBadge = tier => tier === 3
+          ? `<span class="px-tier-pill t3">高危</span>`
+          : (tier === 2 ? `<span class="px-tier-pill">硬核</span>` : `<span class="px-tier-pill" style="border-color:var(--er);background:var(--er-soft);color:var(--er);">基础</span>`);
+
+        const render = () => {
+          const validCards = getValidFavIds().map(id => CARD_MAP[id]).filter(Boolean);
+          const filtered = curKind === "全部" ? validCards : validCards.filter(c => c.kind === curKind);
+          const chipsHtml = FAV_KINDS.map(k => {
+            const cnt = k === "全部" ? validCards.length : validCards.filter(c => c.kind === k).length;
+            return `<button class="px-fav-chip ${k === curKind ? "active" : ""}" data-fkind="${esc(k)}" type="button">${esc(k)}${cnt > 0 ? ` (${cnt})` : ""}</button>`;
+          }).join("");
+
+          const listHtml = filtered.length
+            ? `<div class="px-fav-list">${filtered.map(c => {
+                const best = c.opts.find(o => o.tier === "best") || c.opts[0];
+                return `<div class="px-fav-card">
+                  <div class="px-fav-body">
+                    <div class="px-fav-meta">
+                      <span class="px-kind-tag">${esc(c.kind)}</span>
+                      ${kindTierBadge(c.tier)}
+                    </div>
+                    <div class="px-fav-tag">${esc(c.tag)}</div>
+                    <div class="px-fav-sub">${esc(c.sub)}</div>
+                    <div class="px-fav-best">最佳：${esc(best.label)}</div>
+                    <div class="px-fav-roast">${esc(best.roast)}</div>
+                    ${c.note ? `<div class="px-replay-note">要点：${esc(c.note)}</div>` : ""}
+                  </div>
+                  ${favStarBtnHtml(c.id)}
+                </div>`;
+              }).join("")}</div>`
+            : `<div class="px-fav-empty">${validCards.length === 0
+                ? "还没有收藏的题目，答题或复盘时点右上角星标即可收进这里。"
+                : `「${esc(curKind)}」分类下暂无收藏题目。`}</div>`;
+
+          root.innerHTML = `<div class="er-mask" id="fav-mask"><div class="er-modal" style="max-width:420px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <h3 style="margin:0;font-size:16px;font-weight:700;">题目收藏夹（${validCards.length}）</h3>
+              <button class="er-chip-btn" id="fav-close" type="button">关闭</button>
+            </div>
+            <div class="px-fav-filters">${chipsHtml}</div>
+            ${listHtml}
+            <div class="px-fav-foot">
+              <button class="er-chip-btn" id="fav-clear" type="button" ${validCards.length === 0 ? "disabled" : ""} style="${clearArmed ? "background:var(--red);color:#fff;border-color:var(--ink);" : "color:var(--muted);"}">${clearArmed ? "确认清空全部？" : "清空收藏"}</button>
+              <button class="er-chip-btn" id="fav-done" type="button">关闭</button>
+            </div>
+          </div></div>`;
+
+          const close = () => { clearTimeout(clearTimer); root.innerHTML = ""; syncHomeFavCount(); updateTopChrome(); };
+          document.getElementById("fav-close").onclick = () => { sfx("tap"); close(); };
+          document.getElementById("fav-done").onclick = () => { sfx("tap"); close(); };
+          document.getElementById("fav-mask").onclick = e => { if (e.target.id === "fav-mask") close(); };
+          root.querySelectorAll("[data-fkind]").forEach(btn => {
+            btn.onclick = () => { sfx("tap"); curKind = btn.dataset.fkind; render(); };
+          });
+          root.querySelectorAll("[data-fav]").forEach(btn => {
+            btn.onclick = e => {
+              e.stopPropagation();
+              toggleFav(btn.dataset.fav);
+              render();
+            };
+          });
+          const clearBtn = document.getElementById("fav-clear");
+          if (clearBtn && validCards.length > 0) {
+            clearBtn.onclick = () => {
+              if (!clearArmed) {
+                clearArmed = true; sfx("tap"); render();
+                clearTimeout(clearTimer);
+                clearTimer = setTimeout(() => { clearArmed = false; if (document.getElementById("fav-mask")) render(); }, 4000);
+                return;
+              }
+              clearTimeout(clearTimer);
+              clearArmed = false;
+              save.favIds = [];
+              persist();
+              sfx("tap"); toast("已清空收藏");
+              syncHomeFavCount();
+              render();
+            };
+          }
+        };
+        render();
+      }
+
       function renderHome() {
         run = null;
         updateTopChrome();
         if (!isDiffUnlocked(DIFF_MAP[selectedDiffId] || DATA.DIFFICULTIES[0])) selectedDiffId = "intern";
         const selDiff = DIFF_MAP[selectedDiffId] || DATA.DIFFICULTIES[0];
         const unlockedCount = ACHIEVEMENTS.filter(a => save.achievements[a.id]).length;
+        const favCount = getValidFavIds().length;
         const skillOwned = DATA.SKILL_TREE.filter(s => save.skills[s.id]).length;
 
         const diffHtml = DATA.DIFFICULTIES.map(d => {
@@ -1540,16 +1727,22 @@
               <div class="px-sum-box"><div class="px-sum-v">${save.clears}</div><div class="px-sum-k">已通关</div></div>
               <div class="px-sum-box"><div class="px-sum-v">${unlockedCount}/${ACHIEVEMENTS.length}</div><div class="px-sum-k">成就进度</div></div>
             </div>
-            <button class="px-ach-entry" id="btn-open-ach" type="button">
-              <div style="display:flex;align-items:center;gap:9px;min-width:0;">
-                <div class="px-ach-badge" style="opacity:1;background:var(--amber-soft);">${itemSvg("star", 18)}</div>
+            <div class="px-home-meta-row">
+              <button class="px-home-meta-btn" id="btn-open-ach" type="button">
                 <div style="min-width:0;">
-                  <div style="font-size:13.5px;font-weight:700;color:var(--ink);">值班成就图鉴</div>
-                  <div style="font-size:11px;font-weight:700;color:var(--muted);">已达成 ${unlockedCount}/${ACHIEVEMENTS.length} · 含梗成就与星币奖励</div>
+                  <div class="px-home-meta-title">成就图鉴</div>
+                  <div class="px-home-meta-sub">已达成 ${unlockedCount}/${ACHIEVEMENTS.length}</div>
                 </div>
-              </div>
-              <span style="font-size:13px;font-weight:700;color:var(--er);white-space:nowrap;">查看 ›</span>
-            </button>
+                <span style="font-size:13px;font-weight:700;color:var(--er);flex-shrink:0;">›</span>
+              </button>
+              <button class="px-home-meta-btn" id="btn-open-fav" type="button">
+                <div style="min-width:0;">
+                  <div class="px-home-meta-title" id="home-fav-title">收藏 (${favCount})</div>
+                  <div class="px-home-meta-sub" id="home-fav-sub">已收藏 ${favCount} 题</div>
+                </div>
+                <span style="font-size:14px;font-weight:700;color:#8a5600;flex-shrink:0;">★</span>
+              </button>
+            </div>
             <div style="display:grid;grid-template-columns:1fr 1.45fr;gap:8px;margin-top:auto;">
               <button class="px-btn purple" id="btn-skill" type="button">策略树 <span class="px-btn-sub">${skillOwned}/6</span></button>
               <button class="px-btn" id="btn-start" type="button">开始值班</button>
@@ -1565,6 +1758,7 @@
           };
         });
         document.getElementById("btn-open-ach").onclick = () => { sfx("tap"); openAchievementsModal(); };
+        document.getElementById("btn-open-fav").onclick = () => { sfx("tap"); openFavoritesModal(); };
         document.getElementById("btn-skill").onclick = () => { sfx("tap"); openSkillTreeModal(); };
         document.getElementById("btn-start").onclick = () => { sfx("tap"); startRun(selDiff); };
       }
@@ -1942,7 +2136,7 @@
               ${goldenHtml}
               <div class="px-card-meta">
                 <span class="px-card-meta-left"><span class="px-kind-tag">${esc(c.kind)}</span>${tierBadgeHtml}${starCfg ? `<span class="px-tier-pill">${esc(starCfg.short)}</span>` : ""}</span>
-                <span class="px-card-meta-right"><span id="px-card-hk">${hakimiAvatarHtml(partnerMood, 28, false)}</span></span>
+                <span class="px-card-meta-right">${favStarBtnHtml(c.id)}<span id="px-card-hk">${hakimiAvatarHtml(partnerMood, 28, false)}</span></span>
               </div>
               <h2 class="px-card-tag">${esc(c.tag)}</h2>
               <div class="px-card-sub">${esc(c.sub)}</div>
@@ -1973,6 +2167,14 @@
           stageEl.onclick = e => {
             if (e.target.closest("#px-hakimi")) return;
             if (run && run.pendingAdvance) skipAnimWindow();
+          };
+        }
+        const cardFavBtn = $view.querySelector(".px-card-meta-right .px-fav-btn");
+        if (cardFavBtn) {
+          cardFavBtn.onclick = e => {
+            e.stopPropagation();
+            const nowFav = toggleFav(cardFavBtn.dataset.fav);
+            syncFavBtnEl(cardFavBtn, nowFav);
           };
         }
         $view.querySelectorAll(".px-opt-btn:not([disabled])").forEach(btn => {
@@ -2238,6 +2440,7 @@
           }
           run.solved++; run.okCount++;
           run.okLogs.push({
+            id: run.curCard.id,
             tag: run.curCard.tag,
             kind: run.curCard.kind,
             chosen: opt.label,
@@ -2271,6 +2474,7 @@
           if (run.curCard.id === "px_quiet") unlockAchievement("ach_flag");
           run.rehab = Math.max(0, run.rehab + DATA.REHAB.badDelta);
           run.mistakes.push({
+            id: run.curCard.id,
             tag: run.curCard.tag,
             kind: run.curCard.kind,
             chosen: opt.label,
@@ -2726,11 +2930,27 @@
         const initReviewTab = wrongCount > 0 ? "err" : "ok";
         const renderReviewItems = (items, isOk) => items.map(m => `
           <div class="px-replay-item ${isOk ? "is-ok" : ""}">
-            <div><strong>${esc(m.tag)}</strong> [${esc(m.kind)}]</div>
-            <div>你选：<span style="color:${isOk ? "#7d4e00" : "var(--red)"};font-weight:700;">${esc(m.chosen)}</span> · 最佳：<span style="color:var(--er);font-weight:700;">${esc(m.best)}</span></div>
-            <div style="color:var(--muted);">${esc(m.roast)}</div>
-            ${m.note ? `<div class="px-replay-note">要点：${esc(m.note)}</div>` : ""}
+            <div class="px-replay-row">
+              <div class="px-replay-body">
+                <div><strong>${esc(m.tag)}</strong> [${esc(m.kind)}]</div>
+                <div>你选：<span style="color:${isOk ? "#7d4e00" : "var(--red)"};font-weight:700;">${esc(m.chosen)}</span> · 最佳：<span style="color:var(--er);font-weight:700;">${esc(m.best)}</span></div>
+                <div style="color:var(--muted);">${esc(m.roast)}</div>
+                ${m.note ? `<div class="px-replay-note">要点：${esc(m.note)}</div>` : ""}
+              </div>
+              ${m.id ? favStarBtnHtml(m.id) : ""}
+            </div>
           </div>`).join("");
+        const bindReviewFavs = () => {
+          const listEl = document.getElementById("px-review-list");
+          if (!listEl) return;
+          listEl.querySelectorAll("[data-fav]").forEach(btn => {
+            btn.onclick = e => {
+              e.stopPropagation();
+              const nowFav = toggleFav(btn.dataset.fav);
+              syncFavBtnEl(btn, nowFav);
+            };
+          });
+        };
         const isTrueZeroMistake = cleared && wrongCount === 0 && snap.okCount === 0;
         const replayHtml = hasReview
           ? `<div class="px-replay">
@@ -2779,6 +2999,7 @@
             ${replayHtml}
           </section>`;
 
+        bindReviewFavs();
         $view.querySelectorAll("[data-rtab]").forEach(btn => {
           btn.onclick = () => {
             sfx("tap");
@@ -2791,6 +3012,7 @@
             } else {
               listEl.innerHTML = okLogCount ? renderReviewItems(snap.okLogs, true) : `<div style="font-size:11.5px;font-weight:700;color:var(--muted);text-align:center;padding:8px 0;">本局无次优记录</div>`;
             }
+            bindReviewFavs();
           };
         });
         document.getElementById("btn-poster").onclick = () => {
