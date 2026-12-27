@@ -3050,6 +3050,16 @@
       });
       $mute.onclick = () => { save.soundOn = !save.soundOn; persist(); updateTopChrome(); };
 
+      // Inside the unified parallel shell iframe, route "‹ 大厅" back to parent without nesting index.html
+      if (window.parent && window.parent !== window) {
+        document.addEventListener("click", e => {
+          const link = e.target && e.target.closest ? e.target.closest('a[href="index.html#menu"]') : null;
+          if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+          e.preventDefault();
+          try { window.parent.postMessage({ type: "doctor-arcade-nav", to: "menu" }, "*"); } catch {}
+        });
+      }
+
       renderHome();
     })();
   </script>

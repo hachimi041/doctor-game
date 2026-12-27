@@ -32,6 +32,159 @@
       min-height: 48px !important;
     }
     .px-splash-cta:active { transform: scale(0.985); }
+
+    /* Scoped Game Chooser (#choose) & Parallel Arcade Shell (#play/*) — crisp warm-paper tokens */
+    body.arcade-open { overflow: hidden; }
+    .choose-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 14px;
+    }
+    .choose-title {
+      margin: 0; font-size: 20px; font-weight: 700; color: #1b2220; letter-spacing: 0;
+    }
+    .choose-sub {
+      margin: 2px 0 0; font-size: 12px; font-weight: 500; color: #56635f;
+    }
+    .choose-back-btn {
+      border: 2px solid #1b2220; background: #f6f3ec; color: #1b2220;
+      border-radius: 4px; padding: 6px 12px; min-height: 36px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      box-shadow: 2px 2px 0 #1b2220; white-space: nowrap;
+    }
+    .choose-back-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #1b2220; }
+    .choose-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+    }
+    .choose-card {
+      display: flex; flex-direction: column; gap: 10px;
+      background: #f6f3ec; border: 2px solid #1b2220; border-radius: 4px;
+      box-shadow: 3px 3px 0 #1b2220; padding: 14px;
+      text-align: left; color: #1b2220; cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .choose-card:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #1b2220; }
+    .choose-card:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #1b2220; }
+    .choose-card.is-shift { background: #fbf8f1; border-color: #1b2220; }
+    .choose-card-top {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .choose-thumb {
+      width: 52px; height: 52px; flex-shrink: 0;
+      border: 2px solid #1b2220; border-radius: 4px;
+      background: #ffffff; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 700; color: #0f4c43;
+    }
+    .choose-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .choose-thumb.is-portrait img { object-fit: contain; background: #ede8dc; }
+    .choose-card-meta { min-width: 0; flex: 1; }
+    .choose-badge-row { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+    .choose-tag {
+      display: inline-block; padding: 1px 6px;
+      border: 2px solid #1b2220; border-radius: 2px;
+      font-size: 11px; font-weight: 700; background: #ffffff; color: #1b2220;
+      line-height: 1.4;
+    }
+    .choose-tag.live { background: #0f4c43; color: #ffffff; }
+    .choose-tag.story { background: #e8e9fa; color: #2b3278; }
+    .choose-name {
+      margin: 0; font-size: 16px; font-weight: 700; color: #1b2220; line-height: 1.3;
+    }
+    .choose-desc {
+      margin: 0; font-size: 12px; font-weight: 400; color: #4a5753; line-height: 1.55;
+      flex: 1;
+    }
+    .choose-stats {
+      display: flex; flex-wrap: wrap; gap: 6px 10px;
+      font-size: 11px; font-weight: 500; color: #36423f;
+      border-top: 2px solid #d8d2c5; padding-top: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+    .choose-stats strong { font-weight: 700; color: #1b2220; }
+    .choose-cta {
+      width: 100%; min-height: 40px;
+      border: 2px solid #1b2220; border-radius: 4px;
+      background: #0f4c43; color: #ffffff;
+      font-size: 14px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 2px 2px 0 #1b2220;
+    }
+    .choose-card.is-shift .choose-cta { background: #2c356b; }
+    .choose-note {
+      margin-top: 14px; padding: 9px 12px;
+      background: #f6f3ec; border: 2px solid #1b2220; border-radius: 4px;
+      font-size: 12px; font-weight: 400; color: #4a5753; line-height: 1.5;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px;
+    }
+    .choose-direct-links { display: flex; flex-wrap: wrap; gap: 10px; }
+    .choose-direct-links a {
+      color: #0f4c43; font-weight: 700; text-decoration: underline; text-underline-offset: 2px;
+    }
+    .arcade-shell {
+      position: fixed; inset: 0; z-index: 1200;
+      display: none; flex-direction: column;
+      width: 100%; height: 100dvh; max-height: 100dvh;
+      background: #f6f3ec; overflow: hidden;
+    }
+    .arcade-shell.open { display: flex; }
+    .arcade-bar {
+      flex: 0 0 46px; height: 46px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 0 8px;
+      background: #f6f3ec; border-bottom: 2px solid #1b2220;
+      box-sizing: border-box;
+    }
+    .arcade-bar-group {
+      display: flex; align-items: center; gap: 5px; min-width: 0; flex-shrink: 0;
+    }
+    .arcade-tabs {
+      display: flex; align-items: center; gap: 4px; min-width: 0;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .arcade-tabs::-webkit-scrollbar { display: none; }
+    .arcade-btn {
+      border: 2px solid #1b2220; border-radius: 4px;
+      background: #ffffff; color: #1b2220;
+      min-height: 30px; padding: 0 9px;
+      font-size: 12px; font-weight: 700; line-height: 1;
+      cursor: pointer; white-space: nowrap; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 2px 2px 0 #1b2220;
+    }
+    .arcade-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #1b2220; }
+    .arcade-tab {
+      border: 2px solid #1b2220; border-radius: 4px;
+      background: #ece7db; color: #36423f;
+      min-height: 30px; padding: 0 10px;
+      font-size: 12px; font-weight: 700; line-height: 1;
+      cursor: pointer; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .arcade-tab.active {
+      background: #0f4c43; color: #ffffff; box-shadow: 2px 2px 0 #1b2220;
+    }
+    .arcade-tab.active[data-game="er-shift"] { background: #2c356b; }
+    .arcade-dot {
+      display: none; width: 6px; height: 6px; background: #d98a12; border: 1px solid #1b2220;
+    }
+    .arcade-tab.loaded .arcade-dot { display: inline-block; }
+    .arcade-stage {
+      position: relative; flex: 1 1 auto; min-height: 0; width: 100%; overflow: hidden;
+      background: #f6f3ec;
+    }
+    .arcade-frame {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      border: 0; margin: 0; padding: 0; display: none; background: #f6f3ec;
+    }
+    .arcade-frame.active { display: block; }
+    .arcade-reset-confirm { background: #c93b2b !important; color: #ffffff !important; }
+    @media (max-width: 600px) {
+      .choose-grid { grid-template-columns: 1fr; }
+      .arcade-bar { padding: 0 6px; gap: 4px; }
+      .arcade-btn { padding: 0 7px; font-size: 11px; }
+      .arcade-tab { padding: 0 8px; font-size: 11px; }
+      .arcade-hide-sm { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -61,6 +214,30 @@
   </main>
 
   <div id="modal-root"></div>
+
+  <div class="arcade-shell" id="arcade-shell" role="dialog" aria-label="双游戏并联容器" aria-hidden="true">
+    <div class="arcade-bar">
+      <div class="arcade-bar-group">
+        <button class="arcade-btn" id="arcade-back-choose" type="button">← 选游戏</button>
+      </div>
+      <div class="arcade-tabs" role="tablist" aria-label="切换游戏">
+        <button class="arcade-tab" id="arcade-tab-crazy" data-game="crazy-er" type="button" role="tab" aria-selected="false">
+          <span class="arcade-dot" aria-hidden="true"></span><span>疯狂急诊室</span>
+        </button>
+        <button class="arcade-tab" id="arcade-tab-shift" data-game="er-shift" type="button" role="tab" aria-selected="false">
+          <span class="arcade-dot" aria-hidden="true"></span><span>床旁反制战</span>
+        </button>
+      </div>
+      <div class="arcade-bar-group">
+        <button class="arcade-btn" id="arcade-reset-btn" type="button" title="仅重开当前游戏">重开</button>
+        <a class="arcade-btn arcade-hide-sm" id="arcade-open-solo" href="crazy-er-pixel.html" target="_blank" rel="noopener noreferrer" title="在新标签页单独打开">单页</a>
+      </div>
+    </div>
+    <div class="arcade-stage" id="arcade-stage">
+      <iframe class="arcade-frame" id="frame-crazy-er" title="疯狂急诊室 · 像素回合制肉鸽" data-src="crazy-er-pixel.html" allow="autoplay"></iframe>
+      <iframe class="arcade-frame" id="frame-er-shift" title="疯狂急诊室 · 床旁反制战" data-src="er-shift.html" allow="autoplay"></iframe>
+    </div>
+  </div>
 
   <script src="game-data.js?v=7.3"></script>
   <script src="starter-decks.js?v=1.1.0"></script>
@@ -235,7 +412,7 @@
       if (board === "comments") cachedComments = rows;
       return rows;
     }
-    async function postMessage(board, name, tag, text) {
+    async function postBoardMessage(board, name, tag, text) {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/messages`, {
         method: "POST", headers: sbHeaders({ "Prefer": "return=minimal" }),
         body: JSON.stringify({ board, name, tag, text })
@@ -469,7 +646,11 @@
       const h = location.hash || "#splash";
       stopChatTimer();
       $modalRoot.innerHTML = "";
-      if (h === "#menu") renderMainMenu(false);
+      if (h === "#play/crazy-er") { openArcadeGame("crazy-er", false); return; }
+      if (h === "#play/er-shift") { openArcadeGame("er-shift", false); return; }
+      hideArcadeShell();
+      if (h === "#choose") renderGameChooser(false);
+      else if (h === "#menu") renderMainMenu(false);
       else if (h === "#hub") renderHub(false);
       else if (h === "#comments") renderCommentsPage("总评区", false);
       else if (h === "#finale") renderFinale(false);
@@ -774,8 +955,8 @@
           <p class="splash-sub">轻松回合制肉鸽 · 医院生态搞笑生存</p>
           <div class="splash-stat-inline loading" id="splash-hook">回合制像素肉鸽 · 公益免费</div>
           ${pkHtml}
-          <a class="btn btn-primary btn-full px-splash-cta" id="enter-crazy-er" href="crazy-er-pixel.html" style="font-size:15.5px;padding:13px;text-decoration:none;">
-            开始值班
+          <a class="btn btn-primary btn-full px-splash-cta" id="enter-crazy-er" href="#choose" style="font-size:15.5px;padding:13px;text-decoration:none;">
+            开始游戏
           </a>
           <button class="splash-sec-link" id="enter-menu" type="button" style="border-radius:999px;">
             更多玩法 ›
@@ -793,7 +974,231 @@
         if (state.soundOn) playSound("click");
       };
       document.getElementById("open-legal").onclick = () => openLegalModal();
+      document.getElementById("enter-crazy-er").onclick = e => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+        e.preventDefault();
+        playSound("click");
+        renderGameChooser();
+      };
       document.getElementById("enter-menu").onclick = () => { playSound("click"); pk ? renderHub() : renderMainMenu(); };
+    }
+
+    /* ========= PARALLEL GAME CHOOSER & ISOLATED IFRAME SHELL ========= */
+    const ARCADE_GAMES = {
+      "crazy-er": {
+        id: "crazy-er",
+        title: "疯狂急诊室",
+        subtitle: "像素回合制肉鸽 · 94 卡 3 档题库",
+        src: "crazy-er-pixel.html",
+        frameId: "frame-crazy-er",
+        tabId: "arcade-tab-crazy",
+        saveKey: "crazy_er_pixel_save_v1"
+      },
+      "er-shift": {
+        id: "er-shift",
+        title: "床旁反制战",
+        subtitle: "横版选 3 齐射 · 单元 1 剧情原型",
+        src: "er-shift.html",
+        frameId: "frame-er-shift",
+        tabId: "arcade-tab-shift",
+        saveKey: "er_shift_v2_profile"
+      }
+    };
+    const arcadeState = { active: null, loaded: {}, resetTimer: null, resetArmed: false };
+
+    function disarmArcadeReset() {
+      arcadeState.resetArmed = false;
+      clearTimeout(arcadeState.resetTimer);
+      const btn = document.getElementById("arcade-reset-btn");
+      if (btn) { btn.textContent = "重开"; btn.classList.remove("arcade-reset-confirm"); }
+    }
+
+    function hideArcadeShell() {
+      const shell = document.getElementById("arcade-shell");
+      if (!shell) return;
+      shell.classList.remove("open");
+      shell.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("arcade-open");
+      disarmArcadeReset();
+      Object.values(ARCADE_GAMES).forEach(g => {
+        const f = document.getElementById(g.frameId);
+        if (f) { f.classList.remove("active"); f.setAttribute("aria-hidden", "true"); f.setAttribute("tabindex", "-1"); }
+      });
+    }
+
+    function openArcadeGame(gameId, push = true) {
+      const cfg = ARCADE_GAMES[gameId];
+      if (!cfg) return;
+      stopChatTimer();
+      $modalRoot.innerHTML = "";
+      state.screen = "arcade";
+      arcadeState.active = gameId;
+      disarmArcadeReset();
+
+      const shell = document.getElementById("arcade-shell");
+      shell.classList.add("open");
+      shell.setAttribute("aria-hidden", "false");
+      document.body.classList.add("arcade-open");
+
+      Object.values(ARCADE_GAMES).forEach(g => {
+        const f = document.getElementById(g.frameId);
+        const t = document.getElementById(g.tabId);
+        const isOn = g.id === gameId;
+        if (isOn && f && !f.getAttribute("src")) {
+          f.setAttribute("src", f.dataset.src || g.src);
+          arcadeState.loaded[g.id] = true;
+        }
+        if (f) {
+          f.classList.toggle("active", isOn);
+          f.setAttribute("aria-hidden", isOn ? "false" : "true");
+          f.setAttribute("tabindex", isOn ? "0" : "-1");
+        }
+        if (t) {
+          t.classList.toggle("active", isOn);
+          t.classList.toggle("loaded", Boolean(arcadeState.loaded[g.id]));
+          t.setAttribute("aria-selected", isOn ? "true" : "false");
+        }
+      });
+
+      const soloLink = document.getElementById("arcade-open-solo");
+      if (soloLink) soloLink.href = cfg.src;
+
+      if (push) setHash("#play/" + gameId);
+      const activeFrame = document.getElementById(cfg.frameId);
+      if (activeFrame) {
+        try { activeFrame.focus(); } catch {}
+      }
+    }
+
+    function resetActiveArcadeFrame() {
+      const gameId = arcadeState.active;
+      const cfg = ARCADE_GAMES[gameId];
+      if (!cfg) return;
+      const btn = document.getElementById("arcade-reset-btn");
+      if (!arcadeState.resetArmed) {
+        arcadeState.resetArmed = true;
+        btn.textContent = "确认重开";
+        btn.classList.add("arcade-reset-confirm");
+        clearTimeout(arcadeState.resetTimer);
+        arcadeState.resetTimer = setTimeout(disarmArcadeReset, 3000);
+        return;
+      }
+      disarmArcadeReset();
+      const f = document.getElementById(cfg.frameId);
+      if (f) {
+        f.setAttribute("src", (f.dataset.src || cfg.src) + "?r=" + Date.now());
+        arcadeState.loaded[gameId] = true;
+      }
+      showToast(`已重开《${cfg.title}》，另一款进度不受影响`);
+    }
+
+    function readCrazyErSummary() {
+      try {
+        const r = JSON.parse(localStorage.getItem("crazy_er_pixel_save_v1") || "{}");
+        const endings = r.endings && typeof r.endings === "object"
+          ? Object.keys(r.endings).filter(k => r.endings[k]).length : 0;
+        return {
+          grade: r.bestGrade || "-",
+          endings,
+          stars: Number(r.stars) || 0
+        };
+      } catch {
+        return { grade: "-", endings: 0, stars: 0 };
+      }
+    }
+
+    function readErShiftSummary() {
+      try {
+        const r = JSON.parse(localStorage.getItem("er_shift_v2_profile") || "{}");
+        return {
+          wins: Number(r.wins) || 0,
+          medals: Number(r.medals) || 0,
+          kills: Number(r.kills) || 0
+        };
+      } catch {
+        return { wins: 0, medals: 0, kills: 0 };
+      }
+    }
+
+    function renderGameChooser(push = true) {
+      stopChatTimer();
+      hideArcadeShell();
+      state.screen = "choose"; state.mode = "normal";
+      if (push) setHash("#choose");
+      updateChrome();
+
+      const er = readCrazyErSummary();
+      const sh = readErShiftSummary();
+      const erLive = Boolean(arcadeState.loaded["crazy-er"]);
+      const shLive = Boolean(arcadeState.loaded["er-shift"]);
+
+      $screen.innerHTML = `
+        <div class="choose-head">
+          <div>
+            <h2 class="choose-title">选择游戏玩法</h2>
+            <p class="choose-sub">两款游戏完全独立运行，切换保留当前进度</p>
+          </div>
+          <button class="choose-back-btn" id="choose-back-splash" type="button">← 首页</button>
+        </div>
+
+        <div class="choose-grid">
+          <button class="choose-card" id="pick-crazy-er" type="button">
+            <div class="choose-card-top">
+              <div class="choose-thumb">
+                <img src="${stickerSrcMap["hakimi-yay.jpg"]}" alt="哈基米" onerror="this.parentElement.textContent='急'" />
+              </div>
+              <div class="choose-card-meta">
+                <div class="choose-badge-row">
+                  <span class="choose-tag">94 卡 · 像素肉鸽</span>
+                  ${erLive ? `<span class="choose-tag live">运行中</span>` : ""}
+                </div>
+                <h3 class="choose-name">疯狂急诊室</h3>
+              </div>
+            </div>
+            <p class="choose-desc">轻快接诊闯关 + 像素小剧场 + 急诊黄金窗与商店整备，纯回合制轻松刷局。</p>
+            <div class="choose-stats">
+              <span>最佳评级 <strong>${escapeHtml(String(er.grade))}</strong></span>
+              <span>结局 <strong>${escapeHtml(String(er.endings))}/6</strong></span>
+              <span>星币 <strong>${escapeHtml(String(er.stars))}</strong></span>
+            </div>
+            <div class="choose-cta">${erLive ? "继续游玩 ›" : "进入游戏 ›"}</div>
+          </button>
+
+          <button class="choose-card is-shift" id="pick-er-shift" type="button">
+            <div class="choose-card-top">
+              <div class="choose-thumb is-portrait">
+                <img src="assets/er-shift/partner-idle.webp" alt="猫耳实习医生" onerror="this.parentElement.textContent='战'" />
+              </div>
+              <div class="choose-card-meta">
+                <div class="choose-badge-row">
+                  <span class="choose-tag story">单元 1 · 剧情卡战</span>
+                  ${shLive ? `<span class="choose-tag live">运行中</span>` : ""}
+                </div>
+                <h3 class="choose-name">床旁反制战</h3>
+              </div>
+            </div>
+            <p class="choose-desc">横版左右对峙走廊，每回合选 3 张牌三连齐射、破防反制，含序章/证物/多结局。</p>
+            <div class="choose-stats">
+              <span>通关 <strong>${escapeHtml(String(sh.wins))}</strong></span>
+              <span>勋章 <strong>${escapeHtml(String(sh.medals))}</strong></span>
+              <span>击败 <strong>${escapeHtml(String(sh.kills))}</strong></span>
+            </div>
+            <div class="choose-cta">${shLive ? "继续游玩 ›" : "进入游戏 ›"}</div>
+          </button>
+        </div>
+
+        <div class="choose-note">
+          <span>电路并联 · 存档隔离 · 互不干扰</span>
+          <span class="choose-direct-links">
+            <a href="crazy-er-pixel.html" target="_blank" rel="noopener noreferrer">独立打开急诊室</a>
+            <a href="er-shift.html" target="_blank" rel="noopener noreferrer">独立打开反制战</a>
+          </span>
+        </div>`;
+      animatePanel();
+
+      document.getElementById("choose-back-splash").onclick = () => { playSound("click"); renderSplash(); };
+      document.getElementById("pick-crazy-er").onclick = () => { playSound("click"); openArcadeGame("crazy-er"); };
+      document.getElementById("pick-er-shift").onclick = () => { playSound("click"); openArcadeGame("er-shift"); };
     }
 
     const DAILY_KEY = "doctor_game_daily_v1";
@@ -1009,6 +1414,13 @@
       animatePanel();
 
       document.getElementById("menu-back-splash").onclick = () => { playSound("click"); renderSplash(); };
+      const menuCrazy = document.getElementById("menu-go-crazy-er");
+      if (menuCrazy) menuCrazy.onclick = e => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+        e.preventDefault();
+        playSound("click");
+        openArcadeGame("crazy-er");
+      };
       document.getElementById("menu-go-game").onclick = () => { playSound("click"); renderHub(); };
       document.getElementById("menu-go-night").onclick = () => startNightShift();
       document.getElementById("menu-open-endings").onclick = () => openEndingsModal();
@@ -1777,7 +2189,7 @@
         const n = document.getElementById("fb-name").value.trim() || ["热心同学","实话实说侠","临床体验官","规培小透明"][Math.floor(Math.random()*4)];
         btn.disabled = true; btn.textContent = "发送中…";
         try {
-          await postMessage("feedback", n, state.selectedFbTag, t);
+          await postBoardMessage("feedback", n, state.selectedFbTag, t);
           if (state.selectedFbTag === "#新关卡投稿") {
             [sScene, sTrap, sRight, sRef].forEach(i => { if (i) i.value = ""; });
             updateCasePreview();
@@ -1897,7 +2309,7 @@
         errEl.textContent = "";
         const n = document.getElementById("c-name").value.trim() || ["心内躲锤侠","急诊咖啡机","规培不哭","病房端水王"][Math.floor(Math.random()*4)];
         btn.disabled = true; btn.textContent = "发送中…";
-        try { await postMessage("comments", n, state.selectedTag, t); textEl.value = ""; playSound("click"); showToast("✅ 已发送！所有人都能看到"); await load(true); }
+        try { await postBoardMessage("comments", n, state.selectedTag, t); textEl.value = ""; playSound("click"); showToast("✅ 已发送！所有人都能看到"); await load(true); }
         catch { errEl.textContent = "发送失败，请稍后重试。"; }
         finally { btn.disabled = false; btn.textContent = "🚀 发送到聊天室"; }
       };
@@ -2646,10 +3058,30 @@
     };
     document.getElementById("footer-feedback").onclick = () => openFeedbackModal(false);
 
+    // Bind Parallel Arcade Shell controls (strictly isolated iframes)
+    document.getElementById("arcade-back-choose").onclick = () => { playSound("click"); renderGameChooser(); };
+    document.getElementById("arcade-tab-crazy").onclick = () => { playSound("click"); openArcadeGame("crazy-er"); };
+    document.getElementById("arcade-tab-shift").onclick = () => { playSound("click"); openArcadeGame("er-shift"); };
+    document.getElementById("arcade-reset-btn").onclick = () => resetActiveArcadeFrame();
+
+    // Accept navigation requests strictly from our own embedded game frames
+    window.addEventListener("message", e => {
+      const f1 = document.getElementById("frame-crazy-er");
+      const f2 = document.getElementById("frame-er-shift");
+      if (!e || !e.data || e.data.type !== "doctor-arcade-nav") return;
+      if (e.source !== (f1 && f1.contentWindow) && e.source !== (f2 && f2.contentWindow)) return;
+      if (e.data.to === "menu") { hideArcadeShell(); renderMainMenu(); }
+      else if (e.data.to === "choose") { renderGameChooser(); }
+      else if (e.data.to === "splash") { hideArcadeShell(); renderSplash(); }
+    });
+
     // Initial silent ending backfill & Hash Deep-Link Restoration
     syncDailyEndingQuietly();
     const initHash = location.hash || "";
-    if (initHash === "#menu") renderMainMenu(false);
+    if (initHash === "#play/crazy-er") openArcadeGame("crazy-er", false);
+    else if (initHash === "#play/er-shift") openArcadeGame("er-shift", false);
+    else if (initHash === "#choose") renderGameChooser(false);
+    else if (initHash === "#menu") renderMainMenu(false);
     else if (initHash === "#hub") renderHub(false);
     else if (initHash === "#comments") renderCommentsPage("总评区", false);
     else if (initHash === "#finale") renderFinale(false);
